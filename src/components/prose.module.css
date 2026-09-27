@@ -1,0 +1,27 @@
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.plus {
+  color: var(--text-3);
+  font-size: 12px;
+  padding: 0 2px;
+}
+.dim {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+  color: var(--hi);
+  white-space: nowrap;
+}
+.skill {
+  color: var(--accent);
+  border-bottom: 1px dashed rgba(106, 165, 247, 0.5);
+  text-decoration: none;
+}
+.skill:hover {
+  border-bottom-style: solid;
+  text-decoration: none;
+}

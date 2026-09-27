@@ -1,0 +1,132 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { authClient } from '@/lib/auth-client';
+import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
+import { Wordmark } from './Logo';
+import { NAV_SECTIONS, sectionFor, type NavSection } from './nav';
+import { SectionTabs } from './SectionTabs';
+import s from './shell.module.css';
+
+const ICONS: Record<NavSection['id'], (p: { size?: number }) => ReactNode> = {
+  home: IconDashboard,
+  learn: IconCurriculum,
+  practice: IconPractice,
+  progress: IconSkills,
+  work: IconPortfolio,
+};
+
+export function AppShell({ children, userName, isAdmin }: { children: ReactNode; userName: string; isAdmin: boolean }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const current = sectionFor(pathname);
+  const onTabRoot = Boolean(current?.tabs?.some((t) => t.href === pathname));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'SELECT');
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        router.push('/search');
+      }
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [router]);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+    } finally {
+      router.push('/sign-in');
+      router.refresh();
+    }
+  }
+
+  const close = () => setOpen(false);
+
+  return (
+    <div className={s.shell}>
+      <header className={s.mobileBar}>
+        <Link href="/dashboard" aria-label="Home" onClick={close}>
+          <Wordmark />
+        </Link>
+        <button type="button" className={s.menuButton} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="app-nav" aria-label={open ? 'Close navigation' : 'Open navigation'}>
+          {open ? <IconClose /> : <IconMenu />}
+        </button>
+      </header>
+
+      <nav id="app-nav" className={s.sidebar} data-open={open} aria-label="Main">
+        <Link href="/dashboard" className={s.brand} onClick={close}>
+          <Wordmark />
+        </Link>
+        <ul className={s.primary}>
+          {NAV_SECTIONS.map((n) => {
+            const Icon = ICONS[n.id];
+            const active = current?.id === n.id;
+            return (
+              <li key={n.id}>
+                <Link href={n.href} className={s.navItem} aria-current={active ? 'page' : undefined} onClick={close}>
+                  <Icon size={18} />
+                  <span>{n.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className={s.navFoot}>
+          <ul>
+            <li>
+              <Link href="/search" className={s.navItem} aria-current={pathname === '/search' ? 'page' : undefined} onClick={close}>
+                <IconSearch size={17} />
+                <span>Search</span>
+                <kbd className={s.hotkey}>/</kbd>
+              </Link>
+            </li>
+            <li>
+              <Link href="/settings" className={s.navItem} aria-current={pathname.startsWith('/settings') ? 'page' : undefined} onClick={close}>
+                <IconSettings size={17} />
+                <span>Settings</span>
+              </Link>
+            </li>
+            {isAdmin ? (
+              <li>
+                <Link href="/admin" className={s.navItem} aria-current={pathname.startsWith('/admin') ? 'page' : undefined} onClick={close}>
+                  <IconAdmin size={17} />
+                  <span>Admin</span>
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+          <div className={s.user}>
+            <span className={s.userName} title={userName}>
+              {userName}
+            </span>
+            <button type="button" className={s.signOut} onClick={signOut} disabled={signingOut} aria-label="Sign out" title="Sign out">
+              <IconSignOut size={16} />
+            </button>
+          </div>
+        </div>
+      </nav>
+      {open ? <div className={s.scrim} onClick={close} aria-hidden="true" /> : null}
+
+      <main id="main" className={s.main} tabIndex={-1}>
+        {onTabRoot && current ? (
+          <div className={s.tabsRow}>
+            <SectionTabs section={current.id} />
+          </div>
+        ) : null}
+        <div key={pathname} className={s.page}>
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}

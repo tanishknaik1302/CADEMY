@@ -1,0 +1,85 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .head {
+    grid-template-columns: 1fr;
+  }
+}
+.level {
+  font: 600 48px/1 var(--font-cond);
+  letter-spacing: 0.01em;
+  margin: 4px 0;
+}
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.levelRow {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 44px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.bar {
+  height: 8px;
+  background: var(--bg-3);
+  position: relative;
+}
+.bar::after {
+  /* 75 % pass mark */
+  content: '';
+  position: absolute;
+  left: 75%;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1px dashed var(--text-3);
+}
+.bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--line-3);
+}
+.levelRow[data-pass='true'] .bar span {
+  background: var(--ok);
+}
+.skillList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14.5px;
+}
+.path {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.path li::marker {
+  font: 500 12px var(--font-mono);
+  color: var(--text-3);
+}
+.review {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.review summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.review[open] summary {
+  margin-bottom: 14px;
+}

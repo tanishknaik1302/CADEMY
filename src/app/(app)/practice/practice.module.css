@@ -1,0 +1,151 @@
+.today {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.today li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(10, 14, 21, 0.75);
+}
+.today li a {
+  font: 600 18px/1.2 var(--font-cond);
+  color: var(--text);
+}
+.today li a:hover {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+.today .faint {
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .today {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tiers {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tiers label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tiers label[data-on='true'] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.tiers label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tiers input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tierName {
+  font: 600 14px/1.2 var(--font-sans);
+}
+.tierHelp {
+  font-size: 12.5px;
+  color: var(--text-3);
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .tiers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--hi);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+}
+.pickTitle {
+  font: 600 20px/1.2 var(--font-cond);
+  color: var(--text);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.planTitle {
+  font-weight: 600;
+  color: var(--text);
+}
+.planSteps {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.planSteps li::marker {
+  font: 500 12px var(--font-mono);
+  color: var(--text-3);
+}
+.planSteps li[data-done='true']::after {
+  content: ' ✓';
+  color: var(--ok);
+}
+
+.daily {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14.5px;
+}
+.daily li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}

@@ -1,0 +1,133 @@
+.sheet {
+  margin: 0;
+  background: var(--bg-inset);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  padding: 6px;
+  box-shadow:
+    0 0 0 1px rgba(59, 140, 255, 0.06),
+    0 18px 50px -24px rgba(59, 140, 255, 0.35);
+}
+.frame {
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding: 18px 14px 12px;
+}
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+  justify-content: center;
+  align-items: flex-end;
+}
+.view {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.viewScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.caption {
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--hi);
+  border-top: 1px solid var(--line-3);
+  padding-top: 6px;
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font: 400 11px/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  padding: 8px 4px 2px;
+}
+.visible {
+  stroke: var(--ink);
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.thin {
+  stroke: var(--ink-2);
+  fill: none;
+}
+.hidden {
+  stroke: var(--ink-2);
+  fill: none;
+}
+.center {
+  stroke: var(--ink-center);
+  fill: none;
+}
+.hatch {
+  stroke: var(--ink-hatch);
+}
+.dim {
+  stroke: var(--dim);
+  fill: none;
+  opacity: 0.9;
+}
+.arrow {
+  fill: var(--dim);
+  stroke: none;
+}
+.dimText {
+  fill: var(--dim);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.noteText {
+  fill: var(--text-2);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* Draw-on: outlines are drafted first, then dimensions and annotations fade in. */
+.sheet .visible {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawLine 1.25s var(--ease-in-out) 0.1s forwards;
+}
+@keyframes drawLine {
+  0% {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  99% {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+.sheet .thin,
+.sheet .hidden,
+.sheet .center {
+  animation: fade 0.6s ease 0.7s both;
+}
+.sheet .dim,
+.sheet .arrow,
+.sheet .dimText,
+.sheet .noteText {
+  animation: fade 0.6s ease 1.05s both;
+}

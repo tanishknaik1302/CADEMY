@@ -1,0 +1,498 @@
+/* ───────────────────────── Onshape CAD Academy · design tokens ─────────────────────────
+   Black foundation with a blue cast, cool white text, two blues:
+   --accent (interactive: links, buttons, "not yet defined" geometry) and
+   --hi (highlights: dimensions, hints, capstones). Green and red are reserved for status. */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #05070b;
+  --bg-1: #0a0e15;
+  --bg-2: #0f1520;
+  --bg-3: #16202e;
+  --bg-inset: #030509;
+  --line: #16202e;
+  --line-2: #22304a;
+  --line-3: #33476a;
+
+  --text: #e7eef8;
+  --text-2: #a7b4c7;
+  --text-3: #74839a;
+
+  --accent: #3b8cff;
+  --accent-strong: #6aa9ff;
+  --accent-dim: rgba(59, 140, 255, 0.14);
+  --accent-line: rgba(59, 140, 255, 0.5);
+  --accent-glow: 0 0 0 1px rgba(59, 140, 255, 0.35), 0 6px 24px -8px rgba(59, 140, 255, 0.55);
+  --on-accent: #02060d;
+  --hi: #5fc6ff;
+  --hi-dim: rgba(95, 198, 255, 0.12);
+  --hi-line: rgba(95, 198, 255, 0.45);
+  --ok: #4fd18b;
+  --ok-dim: rgba(79, 209, 139, 0.12);
+  --ok-line: rgba(79, 209, 139, 0.5);
+  --bad: #ff6b6b;
+  --bad-dim: rgba(255, 107, 107, 0.12);
+  --bad-line: rgba(255, 107, 107, 0.5);
+
+  --ink: #dce6f2;
+  --ink-2: #8fa2bb;
+  --ink-center: #4c6488;
+  --ink-hatch: #3f5577;
+  --dim: #6fb6ff;
+  --grid: rgba(59, 140, 255, 0.045);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --font-sans: 'Barlow', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --radius: 8px;
+  --radius-lg: 12px;
+  --surface: rgba(10, 14, 21, 0.74);
+  --sidebar: 236px;
+  --gutter: clamp(16px, 3vw, 32px);
+  --content: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* Backdrop: a faint drafting grid and two soft glows on a fixed layer (no repaint on scroll). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 92% -8%, rgba(59, 140, 255, 0.11), transparent 62%),
+    radial-gradient(760px 520px at -8% 108%, rgba(95, 198, 255, 0.06), transparent 60%),
+    linear-gradient(rgba(120, 160, 225, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(120, 160, 225, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgba(59, 140, 255, 0.4);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 2px solid var(--bg);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-3);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  letter-spacing: 0.005em;
+}
+h1 {
+  font: 600 clamp(26px, 3vw, 34px) / 1.1 var(--font-cond);
+  letter-spacing: 0.01em;
+}
+h2 {
+  font: 600 22px/1.2 var(--font-cond);
+  letter-spacing: 0.01em;
+}
+h3 {
+  font: 600 17px/1.3 var(--font-sans);
+}
+p {
+  margin: 0;
+}
+
+code,
+kbd,
+.mono {
+  font-family: var(--font-mono);
+}
+code {
+  font-size: 0.92em;
+  background: var(--bg-3);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+kbd {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 6px 1px;
+  border: 1px solid var(--line-3);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  text-align: left;
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-2);
+}
+td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='search'],
+input[type='url'],
+input[type='number'],
+select,
+textarea {
+  width: 100%;
+  background: var(--bg-inset);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  color: var(--text);
+  min-width: 0;
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--line-3);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.5;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+::placeholder {
+  color: var(--text-3);
+}
+
+/* ───── shared utilities ───── */
+.label {
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.muted {
+  color: var(--text-2);
+}
+.faint {
+  color: var(--text-3);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 960px) {
+  .grid-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prose-block {
+  max-width: 72ch;
+  color: var(--text);
+}
+.prose-block p + p {
+  margin-top: 10px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 100;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ───── motion ─────
+   .enter: fades and lifts content in when a page mounts; children of .enter-stagger follow in turn.
+   .reveal: sections rise into place as they scroll into view (where scroll-driven animations exist). */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 140, 255, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(59, 140, 255, 0);
+  }
+}
+.enter {
+  animation: enter 0.45s var(--ease-out) both;
+}
+.enter-stagger > * {
+  animation: enter 0.5s var(--ease-out) both;
+}
+.enter-stagger > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.enter-stagger > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.enter-stagger > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.enter-stagger > *:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.enter-stagger > *:nth-child(n + 6) {
+  animation-delay: 0.25s;
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* <details> opens and closes smoothly where the browser supports animating to auto height. */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size 0.35s var(--ease-out),
+    opacity 0.3s ease,
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* Collapsible regions driven by state: grid rows animate from 0fr to 1fr. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s var(--ease-out);
+}
+.collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.collapse > .collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.38s var(--ease-out);
+}
+.collapse[data-open='true'] > .collapse-inner {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cards that respond to hover without jumping around. */
+.lift {
+  transition:
+    transform 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-line);
+  box-shadow: 0 10px 30px -18px rgba(59, 140, 255, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

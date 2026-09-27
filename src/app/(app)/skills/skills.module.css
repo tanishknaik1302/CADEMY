@@ -1,0 +1,145 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(10, 14, 21, 0.72);
+}
+.bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  min-width: 4px;
+  animation: grow 0.9s var(--ease-out) both;
+  transform-origin: left;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.counts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+}
+.counts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.explain summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-size: 14px;
+  width: fit-content;
+}
+.legend {
+  list-style: none;
+  margin: 12px 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+.legend li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rule {
+  font-size: 13px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+@media (max-width: 640px) {
+  .legend {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grid {
+  columns: 3 320px;
+  column-gap: 16px;
+}
+.category {
+  break-inside: avoid;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.catHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 14px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.catHead h2 {
+  font: 500 11.5px/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.skills {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.skills li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  position: relative;
+}
+/* feature-tree connector */
+.skills li::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line-2);
+}
+.skills li:last-child::before {
+  bottom: 50%;
+}
+.skills li::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 5px;
+  border-top: 1px solid var(--line-2);
+}
+.skillName {
+  color: var(--text);
+  font-size: 14.5px;
+  min-width: 0;
+}
+.skills li[data-state='locked'] .skillName {
+  color: var(--text-3);
+}
+.skillMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}

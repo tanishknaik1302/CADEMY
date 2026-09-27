@@ -1,0 +1,143 @@
+.nav {
+  max-width: var(--content);
+  margin: 0 auto 18px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px;
+  border: 1px dashed var(--hi-line);
+  border-radius: var(--radius);
+}
+.navLabel {
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hi);
+  padding: 0 8px;
+}
+.nav a {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: 14px;
+}
+.nav a:hover {
+  background: var(--bg-2);
+  text-decoration: none;
+  color: var(--text);
+}
+.nav a[aria-current='page'] {
+  background: var(--hi-dim);
+  color: var(--hi);
+}
+
+.issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.issues li {
+  display: grid;
+  grid-template-columns: minmax(160px, 260px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.issues li:last-child {
+  border-bottom: 0;
+}
+.where {
+  font: 400 12.5px/1.5 var(--font-mono);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .issues li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.table {
+  font-size: 14px;
+}
+.table td,
+.table th {
+  padding-left: 12px;
+  padding-right: 12px;
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}
+.listRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.listRow:last-child {
+  border-bottom: 0;
+}
+.listFields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  background: linear-gradient(transparent, var(--bg) 30%);
+}
+.issueList {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+}
+.question {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+}
+.question summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.question[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.questionBody {
+  padding: 14px;
+}
