@@ -61,7 +61,7 @@ export default async function ModulePage({ params }: { params: Promise<{ level: 
             {mod.projects.map((p) => {
               const isNext = p.slug === nextProject?.slug;
               return (
-                <Link key={p.slug} href={`/projects/${p.slug}`} className={`${s.card} lift`} data-current={isNext} data-done={p.status === 'completed'}>
+                <Link key={p.slug} href={`/projects/${p.slug}`} className={`${s.card} lift ticks`} data-current={isNext} data-done={p.status === 'completed'}>
                   <div className={s.pTop}>
                     <span className={s.mark} data-status={p.status} aria-hidden="true" />
                     <span className={s.code}>{p.code}</span>
@@ -115,7 +115,7 @@ export default async function ModulePage({ params }: { params: Promise<{ level: 
 
         <nav className={s.pager} aria-label="Other modules">
           {prev ? (
-            <Link href={`/learn/${prev.course.slug}/${prev.m.slug}`} className={`${s.pagerLink} lift`}>
+            <Link href={`/learn/${prev.course.slug}/${prev.m.slug}`} className={`${s.pagerLink} lift ticks`}>
               <span className="label">Previous module</span>
               <span>
                 ← {prev.m.code} {prev.m.title}
@@ -125,7 +125,7 @@ export default async function ModulePage({ params }: { params: Promise<{ level: 
             <span />
           )}
           {next ? (
-            <Link href={`/learn/${next.course.slug}/${next.m.slug}`} className={`${s.pagerLink} ${s.pagerNext} lift`}>
+            <Link href={`/learn/${next.course.slug}/${next.m.slug}`} className={`${s.pagerLink} ${s.pagerNext} lift ticks`}>
               <span className="label">Next module</span>
               <span>
                 {next.m.code} {next.m.title} →

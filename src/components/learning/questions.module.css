@@ -18,10 +18,10 @@
   min-width: 0;
 }
 .question[data-correct='true'] {
-  box-shadow: inset 3px 0 0 var(--ok);
+  border-color: var(--ok-line);
 }
 .question[data-correct='false'] {
-  box-shadow: inset 3px 0 0 var(--hi);
+  border-color: var(--hi-line);
 }
 .question legend {
   display: contents;
@@ -113,17 +113,13 @@ label.choice:hover {
   color: var(--text-2);
   font-size: 14.5px;
   padding-left: 12px;
-  border-left: 2px solid var(--line-3);
+  border-left: 1px solid var(--line-3);
 }
 .ok {
-  font: 500 11px/1 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 600 13px/1 var(--font-sans);
   color: var(--ok);
 }
 .bad {
-  font: 500 11px/1 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 600 13px/1 var(--font-sans);
   color: var(--hi);
 }

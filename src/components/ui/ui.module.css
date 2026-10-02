@@ -4,17 +4,18 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 14px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 8px 16px;
   border-radius: var(--radius);
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
+  border: 2px solid var(--line-3);
+  background: rgba(13, 25, 37, 0.6);
   color: var(--text);
-  font: 600 14px/1 var(--font-sans);
+  font: 600 14px/1.25 var(--font-sans);
   letter-spacing: 0.01em;
+  text-align: center;
   cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
   transition:
     background 0.18s var(--ease-out),
     border-color 0.18s var(--ease-out),
@@ -23,14 +24,13 @@
     transform 0.18s var(--ease-out);
 }
 .btn:hover {
-  background: var(--bg-3);
-  border-color: var(--line-3);
+  background: var(--accent-dim);
+  border-color: var(--accent-line);
   color: var(--text);
   text-decoration: none;
-  transform: translateY(-1px);
 }
 .btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(1px);
 }
 .btn:disabled,
 .btn[aria-disabled='true'] {
@@ -38,16 +38,18 @@
   cursor: not-allowed;
   transform: none;
 }
+/* Primary: solid white, with a selection box on hover. */
 .primary {
-  background: linear-gradient(180deg, #4b97ff, var(--accent));
+  background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
 }
 .primary:hover {
-  background: linear-gradient(180deg, #7ab4ff, var(--accent-strong));
+  background: var(--accent-strong);
   border-color: var(--accent-strong);
   color: var(--on-accent);
-  box-shadow: var(--accent-glow);
+  outline: 1px dashed var(--accent-line);
+  outline-offset: 3px;
 }
 .ghost {
   background: transparent;
@@ -55,8 +57,8 @@
   color: var(--text-2);
 }
 .ghost:hover {
-  background: var(--bg-2);
-  border-color: var(--line);
+  background: var(--accent-dim);
+  border-color: var(--line-2);
   color: var(--text);
 }
 .danger {
@@ -70,8 +72,8 @@
   color: var(--bad);
 }
 .sm {
-  height: 30px;
-  padding: 0 10px;
+  min-height: 30px;
+  padding: 4px 11px;
   font-size: 13px;
 }
 .block {
@@ -80,16 +82,16 @@
 
 /* Panel: a bordered section with a header strip, like a CAD dialog */
 .panel {
-  background: linear-gradient(180deg, rgba(59, 140, 255, 0.025), transparent 120px), var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
   min-width: 0;
   transition:
     border-color 0.25s var(--ease-out),
     box-shadow 0.25s var(--ease-out);
 }
 .panel:hover {
-  border-color: var(--line-2);
+  border-color: var(--line-3);
 }
 .panelHead {
   display: flex;
@@ -97,13 +99,11 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px 9px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line-2);
 }
 .panelTitle {
-  font: 500 11px/1.3 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-2);
+  font: 600 14px/1.3 var(--font-sans);
+  color: var(--text);
 }
 .panelMeta {
   font: 400 12px/1.3 var(--font-mono);
@@ -116,8 +116,8 @@
   padding: 0;
 }
 .accentPanel {
-  border-color: var(--accent-line);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-color: var(--line-3);
+  border-color: var(--hi-line);
 }
 
 /* Tags */
@@ -128,10 +128,8 @@
   height: 22px;
   padding: 0 8px;
   border: 1px solid var(--line-2);
-  border-radius: 6px;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  border-radius: var(--radius);
+  font: 500 12.5px/1 var(--font-sans);
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -165,7 +163,7 @@
   background: var(--line-2);
 }
 .gauge i.on {
-  background: var(--accent-strong);
+  background: var(--text);
 }
 
 /* Progress rule: a dimension line with arrowheads and ticks */
@@ -186,8 +184,7 @@
   left: 0;
   top: 11px;
   height: 5px;
-  background: linear-gradient(90deg, var(--accent), var(--hi));
-  box-shadow: 0 0 12px -2px rgba(59, 140, 255, 0.7);
+  background: var(--text);
   transition: width 0.6s var(--ease-out);
   animation: ruleGrow 0.9s var(--ease-out) both;
   transform-origin: left center;
@@ -202,7 +199,6 @@
 }
 .ruleFill.done {
   background: var(--ok);
-  box-shadow: 0 0 12px -2px rgba(79, 209, 139, 0.6);
 }
 .ruleTick {
   position: absolute;
@@ -243,10 +239,10 @@
   border-style: dashed;
 }
 .s-learning {
-  color: var(--accent);
+  color: var(--text-2);
 }
 .s-practicing {
-  color: var(--accent);
+  color: var(--text);
 }
 .s-practicing .stateDot {
   background: linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -351,8 +347,8 @@
   border-right: 0;
 }
 .segmented button[aria-pressed='true'] {
-  background: var(--accent-dim);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .segmented button:hover {
   color: var(--text);

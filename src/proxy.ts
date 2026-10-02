@@ -33,6 +33,7 @@ export const config = {
     '/notes/:path*',
     '/search/:path*',
     '/settings/:path*',
+    '/report/:path*',
     '/admin/:path*',
   ],
 };

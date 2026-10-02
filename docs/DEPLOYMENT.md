@@ -62,7 +62,8 @@ Re-run `npm run db:setup` whenever you pull new migrations or curriculum changes
    | `DATABASE_URL` | the **pooled** connection string |
    | `BETTER_AUTH_SECRET` | your generated secret |
    | `BETTER_AUTH_URL` | the production URL, e.g. `https://your-app.vercel.app` |
-   | `ADMIN_EMAILS` | your email, to get the admin area |
+   | `CONTACT_EMAIL` | the address shown in the Privacy Policy and Terms for questions and data requests |
+   | `ADMIN_EMAILS` | your email (for example your Gmail), to get the admin area and its accounts list |
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, for password reset |
 
 3. Deploy, then open `https://your-app/api/v1/health`. It returns `{"ok":true,…}` when the app can reach the database.

@@ -17,12 +17,7 @@ export default async function SettingsPage() {
         <SettingsForm
           initial={{
             displayName: profile.displayName,
-            experienceLevel: profile.experienceLevel,
-            cadExperience: profile.cadExperience,
-            onshapeExperience: profile.onshapeExperience,
-            goals: profile.goals,
             units: profile.units,
-            weeklyTargetMinutes: profile.weeklyTargetMinutes,
             sessionMinutes: profile.sessionMinutes,
             dailyPractice: profile.dailyPractice,
             remindUnfinished: profile.remindUnfinished,

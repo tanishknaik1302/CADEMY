@@ -64,4 +64,6 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   assessment_completed: 'Took assessment',
   achievement_earned: 'Earned',
   personal_project_created: 'Logged personal project',
+  signed_in: 'Signed in',
+  terms_accepted: 'Accepted the terms and privacy policy',
 };

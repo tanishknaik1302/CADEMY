@@ -313,7 +313,7 @@ export function ProjectWorkspace({
           {error ? <Alert>{error}</Alert> : null}
 
           {/* ───────── overview: title block ───────── */}
-          <section id="overview" className={s.section} aria-labelledby="project-title">
+          <section id="overview" className={`${s.section} ticks`} aria-labelledby="project-title">
             <div className={s.titleBlock}>
               <div className={s.tbCell}>
                 <span className={s.tbLabel}>Dwg no.</span>
@@ -805,7 +805,7 @@ export function ProjectWorkspace({
 
         {/* ───────── sticky rail ───────── */}
         <aside className={s.rail} aria-label="Project progress">
-          <div className={s.railCard}>
+          <div className={`${s.railCard} ticks`}>
             <div className="spread">
               <span className="label">Progress</span>
               <span className="mono faint" style={{ fontSize: 12 }}>
@@ -848,7 +848,7 @@ export function ProjectWorkspace({
             </ul>
           </nav>
 
-          <div className={s.railCard}>
+          <div className={`${s.railCard} ticks`}>
             <span className="label">Your Onshape document</span>
             <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
               <input type="url" aria-label="Your Onshape document link" placeholder="Paste the document link" value={urlDraft} onChange={(e) => setUrlDraft(e.target.value)} />
@@ -871,8 +871,15 @@ export function ProjectWorkspace({
             </p>
           </div>
 
+          <div className={`${s.railCard} ticks`}>
+            <span className="label">Something wrong?</span>
+            <Link href={`/report?from=${encodeURIComponent(project.code + ' ' + project.title)}`} style={{ fontSize: 14 }}>
+              Report a problem with {project.code}
+            </Link>
+          </div>
+
           {project.related.length ? (
-            <div className={s.railCard}>
+            <div className={`${s.railCard} ticks`}>
               <span className="label">Related</span>
               {project.related.map((r) => (
                 <Link key={r.slug} href={`/projects/${r.slug}`} style={{ fontSize: 14 }}>

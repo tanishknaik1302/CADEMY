@@ -6,6 +6,8 @@ import s from './admin.module.css';
 
 const ITEMS = [
   { href: '/admin', label: 'Consistency' },
+  { href: '/admin/users', label: 'Accounts' },
+  { href: '/admin/reports', label: 'Reports' },
   { href: '/admin/projects', label: 'Projects' },
   { href: '/admin/lessons', label: 'Lessons' },
   { href: '/admin/skills', label: 'Skills' },
@@ -15,7 +17,7 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav className={s.nav} aria-label="Curriculum admin">
+    <nav className={s.nav} aria-label="Admin">
       <span className={s.navLabel}>Admin</span>
       {ITEMS.map((i) => {
         const active = i.href === '/admin' ? pathname === '/admin' : pathname.startsWith(i.href);

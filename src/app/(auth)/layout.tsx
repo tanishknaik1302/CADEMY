@@ -16,7 +16,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <main id="main" className={s.form}>
           {children}
         </main>
-        <p className={s.legal}>Independent learning platform. Not affiliated with Onshape or PTC.</p>
+        <p className={s.legal}>
+          Independent learning platform. Not affiliated with Onshape or PTC. <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/cookies">Cookies</Link>
+        </p>
       </div>
       {sample?.drawing ? (
         <aside className={s.visual} aria-label="Sample project drawing">

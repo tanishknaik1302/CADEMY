@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { DrawingSheet } from '@/components/drawing/DrawingSheet';
 import { Alert, ButtonLink } from '@/components/ui';
@@ -8,7 +9,7 @@ import s from './public.module.css';
 const STEPS = [
   {
     title: 'Read the brief and the drawing',
-    body: 'Every project has a purpose, requirements, a dimensioned drawing and a dimension table in millimetres (or inches, converted exactly).',
+    body: 'Every project has a purpose, requirements and a dimension table in millimetres (or inches, converted exactly). Parts with definite geometry also come with a dimensioned drawing.',
   },
   {
     title: 'Model it in Onshape',
@@ -77,15 +78,54 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
             </div>
           </dl>
         </div>
-        {sample?.drawing ? (
-          <figure className={s.heroFigure}>
-            <DrawingSheet drawing={sample.drawing} dims={sample.dimensions} units="metric" code={sample.code} title={sample.title} compact />
-            <figcaption>
-              {sample.code} {sample.title} · Level {sample.level} · {INDEPENDENCE_LABEL[sample.independence]}
-            </figcaption>
-          </figure>
-        ) : null}
+        <figure className={`${s.logoSheet} ticks`}>
+          <div className={s.logoField}>
+            <span className={s.dimTop} aria-hidden="true">
+              <span>{projects.length} projects</span>
+            </span>
+            <span className={s.dimSide} aria-hidden="true">
+              <span>{courses.length} levels</span>
+            </span>
+            <Image src="/brand/logo.png" alt="CAD Academy logo" width={588} height={566} priority className={s.logoImg} />
+          </div>
+          <figcaption className={s.titleBlock}>
+            <div>
+              <span>Title</span>
+              <strong>CAD Academy</strong>
+            </div>
+            <div>
+              <span>Subject</span>
+              <strong>CAD in Onshape</strong>
+            </div>
+            <div>
+              <span>Dwg no.</span>
+              <strong>CA-000</strong>
+            </div>
+            <div>
+              <span>Sheet</span>
+              <strong>1 of 1</strong>
+            </div>
+          </figcaption>
+        </figure>
       </section>
+
+      {sample?.drawing ? (
+        <section className={`${s.section} ${s.split}`} aria-labelledby="print-h">
+          <div className={s.splitText}>
+            <h2 id="print-h">Read the print, then model it</h2>
+            <p className={s.lede}>
+              Parts come with a dimension table and, where the geometry is definite, a dimensioned drawing like a print handed to you at work. Switch between millimetres and inches; the numbers
+              convert exactly.
+            </p>
+            <p className="faint">
+              {sample.code} {sample.title} · Level {sample.level} · {INDEPENDENCE_LABEL[sample.independence]}
+            </p>
+          </div>
+          <figure className={`${s.heroFigure} ticks`}>
+            <DrawingSheet drawing={sample.drawing} dims={sample.dimensions} units="metric" code={sample.code} title={sample.title} compact />
+          </figure>
+        </section>
+      ) : null}
 
       <section className={s.section} aria-labelledby="how-h">
         <h2 id="how-h">How a project works</h2>

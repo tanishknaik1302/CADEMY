@@ -5,9 +5,9 @@
 }
 
 .course {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(10, 14, 21, 0.72);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: rgba(12, 23, 34, 0.7);
   scroll-margin-top: 16px;
   transition:
     border-color 0.3s var(--ease-out),
@@ -15,7 +15,6 @@
 }
 .course[data-open='true'] {
   border-color: var(--accent-line);
-  box-shadow: 0 24px 60px -44px rgba(59, 140, 255, 0.6);
 }
 .courseHead {
   width: 100%;
@@ -29,10 +28,10 @@
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  border-radius: 14px;
+  border-radius: var(--radius);
 }
 .courseHead:hover {
-  background: rgba(22, 32, 46, 0.45);
+  background: rgba(226, 236, 244, 0.05);
 }
 .courseHead svg {
   color: var(--text-3);
@@ -85,14 +84,14 @@
   position: relative;
   width: 90px;
   height: 5px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--bg-3);
   overflow: hidden;
 }
 .miniBar span {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, var(--accent), var(--hi));
+  background: var(--text);
 }
 @media (max-width: 640px) {
   .courseHead {
@@ -137,9 +136,9 @@
 }
 
 .module {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(5, 7, 11, 0.55);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: rgba(10, 20, 30, 0.55);
   padding: 14px 16px 12px;
   display: flex;
   flex-direction: column;
@@ -181,7 +180,7 @@
   align-items: center;
   padding: 9px 8px;
   margin: 0 -8px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: var(--text);
   font-size: 14.5px;
   transition:
@@ -282,7 +281,7 @@
   display: inline-block;
   padding: 3px 10px;
   border: 1px solid var(--line-2);
-  border-radius: 999px;
+  border-radius: var(--radius);
   color: var(--text-2);
   transition:
     border-color 0.2s,
@@ -306,7 +305,7 @@
   width: 12px;
   height: 12px;
   border: 1.5px solid var(--line-3);
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .mark[data-status='in_progress'] {
   border-color: var(--accent);

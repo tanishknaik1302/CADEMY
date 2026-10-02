@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Field } from '@/components/ui';
+import { api } from '@/lib/api-client';
 import { authClient } from '@/lib/auth-client';
+import { LEGAL_VERSION } from '@/lib/legal';
 import s from '../auth.module.css';
 
 export function SignUpForm() {
@@ -12,6 +14,7 @@ export function SignUpForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +27,7 @@ export function SignUpForm() {
     setTouched(true);
     setError(null);
     if (!name.trim() || password.length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return;
+    if (!agreed) return setError('To create an account, tick the box to accept the terms and privacy policy.');
     setBusy(true);
     try {
       const { error: authError } = await authClient.signUp.email({ name: name.trim(), email: email.trim(), password });
@@ -37,6 +41,8 @@ export function SignUpForm() {
         );
         return;
       }
+      // Keep a record of which version was accepted. Sign-up already succeeded, so a failure here must not block the learner.
+      await api('/api/v1/me/consent', { method: 'POST', json: { version: LEGAL_VERSION } }).catch(() => undefined);
       router.push('/onboarding');
       router.refresh();
     } catch {
@@ -62,12 +68,27 @@ export function SignUpForm() {
       <Field label="Password" htmlFor="password" hint="At least 10 characters." error={passwordError}>
         <input id="password" type="password" autoComplete="new-password" required minLength={10} value={password} aria-invalid={Boolean(passwordError)} onChange={(e) => setPassword(e.target.value)} />
       </Field>
+      <label className={s.consent}>
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <span>
+          I am at least 13 and agree to the{' '}
+          <Link href="/terms" target="_blank">
+            Terms of Service
+          </Link>
+          . I have read the{' '}
+          <Link href="/privacy" target="_blank">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
       <Button type="submit" variant="primary" block busy={busy}>
         Create account
       </Button>
       <p className={s.alt}>
         Already have an account? <Link href="/sign-in">Sign in</Link>
       </p>
+      <p className={s.privacy}>The site&apos;s administrator can see your email address, when you joined and last signed in, and how many projects you have completed.</p>
     </form>
   );
 }

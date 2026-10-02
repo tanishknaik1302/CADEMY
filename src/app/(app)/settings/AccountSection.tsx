@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Field, Panel } from '@/components/ui';
@@ -13,7 +14,8 @@ export function AccountSection({ email }: { email: string }) {
         <div className="stack" style={{ gap: 10 }}>
           <p className="muted" style={{ fontSize: 14 }}>
             Download everything the academy stores about you as JSON: profile, progress, completions, hints, quiz and placement results, skills, notes, bookmarks, portfolio entries and
-            activity. Screenshot files are listed by id; download them from their portfolio entries.
+            activity. Screenshot files are listed by id; download them from their portfolio entries. What is stored and who can see it is set out in the{' '}
+            <Link href="/privacy">Privacy Policy</Link>.
           </p>
           <div>
             <a href="/api/v1/me/export" className="mono" style={{ fontSize: 14 }}>

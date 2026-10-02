@@ -9,7 +9,7 @@ The academy does not connect to Onshape and cannot see inside anyone's documents
 - **Curriculum**: 5 levels, 24 modules and 150 projects (tutorial → guided → partial → independent → challenge → capstone), 102 skills with short lessons, 12 quizzes and a 25-question placement test. Every project has a dimension table, 4 graded hints, a solution and checks on the learner's reported measurements; parts with definite geometry also have a dimensioned schematic drawing.
 - **Learning engine**: mastery states per skill based on evidence and independence, spaced review, weak-skill plans, a recommendation with a plain-language reason, and achievements.
 - **Learner tools**: notes, bookmarks, history, a private portfolio with screenshots, metric or imperial units.
-- **Admin area**: edit projects, lessons, skills and questions without redeploying. Admin edits survive re-seeding.
+- **Admin area**: an accounts list (every account, when it joined and last signed in, with a CSV download), and editing of projects, lessons, skills and questions without redeploying. Admin edits survive re-seeding.
 
 ## Requirements
 
@@ -90,7 +90,7 @@ All settings are environment variables; `.env.example` documents each one. Only 
 | `DATABASE_URL` | always | `postgres://…?sslmode=require` in production; `pglite:.data/pglite` locally |
 | `BETTER_AUTH_SECRET` | always | Random, at least 32 bytes; never reuse between environments |
 | `BETTER_AUTH_URL` | always | The site's public URL, e.g. `https://academy.example.com` |
-| `ADMIN_EMAILS` | admin area | Comma-separated |
+| `ADMIN_EMAILS` | admin area | Comma-separated; these accounts see the admin area, including the accounts list |
 | `RESEND_API_KEY`, `EMAIL_FROM` | password reset in production | Without them the reset link is hidden in production |
 
 ## License

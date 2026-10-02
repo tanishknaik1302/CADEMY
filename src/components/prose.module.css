@@ -13,12 +13,12 @@
 .dim {
   font-family: var(--font-mono);
   font-size: 0.93em;
-  color: var(--hi);
+  color: var(--dim);
   white-space: nowrap;
 }
 .skill {
   color: var(--accent);
-  border-bottom: 1px dashed rgba(106, 165, 247, 0.5);
+  border-bottom: 1px dashed var(--line-3);
   text-decoration: none;
 }
 .skill:hover {

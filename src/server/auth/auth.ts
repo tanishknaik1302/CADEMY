@@ -8,6 +8,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { getDb } from '../db/client';
 import { account, rateLimit, session, user, verification } from '../db/schema';
 import { isEmailConfigured, isPasswordResetAvailable, sendPasswordResetEmail } from '../email/mailer';
+import { logActivity } from '../services/activity';
 
 function createAuth() {
   const production = process.env.NODE_ENV === 'production';
@@ -55,6 +56,23 @@ function createAuth() {
     },
     advanced: {
       useSecureCookies: production,
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          // Data minimisation: nothing uses a session's IP address or browser string, so neither is stored.
+          before: async (s) => ({ data: { ...s, ipAddress: null, userAgent: null } }),
+          // Every new session is a sign-in (including the automatic one after sign-up).
+          // Recorded for the administrator's accounts page; a failure must never block signing in.
+          after: async (s) => {
+            try {
+              await logActivity(s.userId, 'signed_in');
+            } catch (error) {
+              console.error('[auth] could not record sign-in', error);
+            }
+          },
+        },
+      },
     },
     telemetry: { enabled: false },
   });

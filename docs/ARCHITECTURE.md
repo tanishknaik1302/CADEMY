@@ -39,6 +39,8 @@ Errors thrown as `ApiError` keep their status and code; database outages become 
 
 Better Auth (`src/server/auth/auth.ts`) provides email and password sign-up with scrypt hashing, 30-day database sessions, rate limits on sign-in, sign-up and password reset, password reset by email (Resend) and account deletion. Cookies are `Secure` in production. Admins are the emails in `ADMIN_EMAILS`, or profiles with the `admin` role.
 
+A session hook records every new session (each sign-in, including the automatic one after sign-up) as `signed_in` activity. The admin accounts page (`/admin/users`, API `GET /api/v1/admin/users`, `?format=csv` to download) lists each account with its join date, last sign-in and sign-in count. Sign-in events are kept out of the learner's own history but included in their data export, and the sign-up page tells people that administrators can see their email and sign-in dates.
+
 ## Content
 
 The curriculum is TypeScript in `src/curriculum`: structure, skills with lessons, 150 projects, quizzes, the placement test and achievements. It is validated (`src/curriculum/validate.ts`) before every build and seed, then upserted into the database by `src/server/db/seed.ts`. The app reads content from the database, not from the source files, so admins can edit it at runtime. Rows edited in the admin area are marked and are not overwritten by later seeds unless `--force` is used.
@@ -54,6 +56,15 @@ See [CURRICULUM.md](CURRICULUM.md) for how content is authored.
 - **Reviews**: each practice schedules the next review; strong performances push it further out.
 - **Recommendations**: the curriculum order is the backbone; candidates near the front are re-scored for weak skills, due reviews, session length and difficulty jumps, and the chosen project comes with a reason.
 - **Verification**: learners report measurements; `src/lib/evidence.ts` checks them against the spec (tolerances, ranges, unit slips) in the browser for instant feedback and again on the server before completion.
+
+## Visual design
+
+The interface is drawn like an engineering drawing sheet, in the logo's colours:
+
+- **Tokens** in `src/app/globals.css`: the logo's navy (`#0d1925`) as paper, near-white text and hairlines (`--line`, `--line-2`, `--line-3`), white for interactive elements, amber (`--hi`) only for "current" or "next" markers, pale blue (`--dim`) for dimensions, green and red for status. Corners are square (`--radius: 2px`).
+- **Sheet frame** (`src/components/shell/SheetFrame.tsx`): a fixed margin around every page with a trim line, the drawing border and ISO-style zone markers (1–8 across, A–F down). `--frame` sets its width and shrinks on small screens; sticky elements offset by it.
+- **Corner ticks**: add the global `ticks` class to a framed element to draw registration marks at its corners; they lengthen on hover.
+- **Logo**: `brand/logo-source.png` is the original. `npx tsx scripts/brand-assets.ts` regenerates the transparent site logo (`public/brand/logo.png`), the favicon (`src/app/icon.png`) and the touch icon (`src/app/apple-icon.png`) from it.
 
 ## Drawings
 

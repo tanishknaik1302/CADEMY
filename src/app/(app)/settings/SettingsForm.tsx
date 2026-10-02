@@ -5,28 +5,14 @@ import { useState, type FormEvent } from 'react';
 import { Alert, Button, Field, Panel, Segmented } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api-client';
 
-type Exp = 'none' | 'some' | 'regular' | 'professional';
-
 interface Values {
   displayName: string;
-  experienceLevel: Exp;
-  cadExperience: Exp;
-  onshapeExperience: Exp;
-  goals: string;
   units: 'metric' | 'imperial';
-  weeklyTargetMinutes: number;
   sessionMinutes: number;
   dailyPractice: boolean;
   remindUnfinished: boolean;
   remindReview: boolean;
 }
-
-const EXP: { value: Exp; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'some', label: 'A little' },
-  { value: 'regular', label: 'Regular' },
-  { value: 'professional', label: 'Professional' },
-];
 
 export function SettingsForm({ initial }: { initial: Values }) {
   const router = useRouter();
@@ -46,7 +32,7 @@ export function SettingsForm({ initial }: { initial: Values }) {
     }
     setBusy(true);
     try {
-      await api('/api/v1/me', { method: 'PATCH', json: { ...v, displayName: v.displayName.trim(), goals: v.goals.trim() } });
+      await api('/api/v1/me', { method: 'PATCH', json: { ...v, displayName: v.displayName.trim() } });
       setStatus({ tone: 'ok', text: 'Settings saved.' });
       router.refresh();
     } catch (err) {
@@ -62,21 +48,6 @@ export function SettingsForm({ initial }: { initial: Values }) {
         <div className="stack">
           <Field label="Display name" htmlFor="displayName">
             <input id="displayName" type="text" maxLength={60} value={v.displayName} onChange={(e) => set('displayName', e.target.value)} />
-          </Field>
-          <div className="stack" style={{ gap: 6 }}>
-            <span style={{ fontWeight: 600, fontSize: 14 }}>Engineering or design experience</span>
-            <Segmented label="General experience" value={v.experienceLevel} options={EXP} onChange={(x) => set('experienceLevel', x)} />
-          </div>
-          <div className="stack" style={{ gap: 6 }}>
-            <span style={{ fontWeight: 600, fontSize: 14 }}>CAD experience</span>
-            <Segmented label="CAD experience" value={v.cadExperience} options={EXP} onChange={(x) => set('cadExperience', x)} />
-          </div>
-          <div className="stack" style={{ gap: 6 }}>
-            <span style={{ fontWeight: 600, fontSize: 14 }}>Onshape experience</span>
-            <Segmented label="Onshape experience" value={v.onshapeExperience} options={EXP} onChange={(x) => set('onshapeExperience', x)} />
-          </div>
-          <Field label="Goals" htmlFor="goals">
-            <textarea id="goals" maxLength={600} rows={3} value={v.goals} onChange={(e) => set('goals', e.target.value)} />
           </Field>
         </div>
       </Panel>
@@ -101,14 +72,9 @@ export function SettingsForm({ initial }: { initial: Values }) {
 
       <Panel title="Pace and dashboard">
         <div className="stack">
-          <div className="grid-2">
-            <Field label="Weekly target (hours)" htmlFor="weekly">
-              <input id="weekly" type="number" min={0} max={40} step={0.5} value={v.weeklyTargetMinutes / 60} onChange={(e) => set('weeklyTargetMinutes', Math.max(0, Math.min(2400, Math.round(Number(e.target.value || 0) * 60))))} />
-            </Field>
-            <Field label="Typical session (minutes)" htmlFor="session" hint="Recommendations prefer projects that fit in one session.">
-              <input id="session" type="number" min={10} max={480} step={5} value={v.sessionMinutes} onChange={(e) => set('sessionMinutes', Math.max(10, Math.min(480, Number(e.target.value || 45))))} />
-            </Field>
-          </div>
+          <Field label="Typical session (minutes)" htmlFor="session" hint="Recommendations prefer projects that fit in one session.">
+            <input id="session" type="number" min={10} max={480} step={5} value={v.sessionMinutes} onChange={(e) => set('sessionMinutes', Math.max(10, Math.min(480, Number(e.target.value || 45))))} />
+          </Field>
           <label className="row" style={{ gap: 8 }}>
             <input type="checkbox" checked={v.dailyPractice} onChange={(e) => set('dailyPractice', e.target.checked)} />
             Daily practice plan on the dashboard and practice page

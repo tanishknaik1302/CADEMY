@@ -35,7 +35,7 @@ export default async function LearnPage() {
             const isCurrent = c.level === current;
             const complete = total > 0 && done === total;
             return (
-              <Link key={c.slug} href={`/learn/${c.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
+              <Link key={c.slug} href={`/learn/${c.slug}`} className={`${s.card} lift ticks`} data-current={isCurrent} data-done={complete}>
                 <div className={s.cardTop}>
                   <span className={s.levelNo}>{c.level}</span>
                   <span className={s.badge} data-tone={complete ? 'ok' : isCurrent ? 'accent' : undefined}>

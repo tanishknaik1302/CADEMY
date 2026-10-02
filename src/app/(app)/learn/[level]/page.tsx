@@ -49,7 +49,7 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
             const isCurrent = m.slug === current;
             const complete = mt > 0 && md === mt;
             return (
-              <Link key={m.slug} href={`/learn/${course.slug}/${m.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
+              <Link key={m.slug} href={`/learn/${course.slug}/${m.slug}`} className={`${s.card} lift ticks`} data-current={isCurrent} data-done={complete}>
                 <div className={s.cardTop}>
                   <span className={s.code}>Module {m.code}</span>
                   <span className={s.badge} data-tone={complete ? 'ok' : isCurrent ? 'accent' : undefined}>
@@ -76,7 +76,7 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
 
         <nav className={s.pager} aria-label="Other levels">
           {prev ? (
-            <Link href={`/learn/${prev.slug}`} className={`${s.pagerLink} lift`}>
+            <Link href={`/learn/${prev.slug}`} className={`${s.pagerLink} lift ticks`}>
               <span className="label">Previous level</span>
               <span>
                 ← Level {prev.level}: {prev.title}
@@ -86,7 +86,7 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
             <span />
           )}
           {next ? (
-            <Link href={`/learn/${next.slug}`} className={`${s.pagerLink} ${s.pagerNext} lift`}>
+            <Link href={`/learn/${next.slug}`} className={`${s.pagerLink} ${s.pagerNext} lift ticks`}>
               <span className="label">Next level</span>
               <span>
                 Level {next.level}: {next.title} →

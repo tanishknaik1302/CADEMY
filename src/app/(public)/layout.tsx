@@ -20,17 +20,21 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     <div className={s.page}>
       <header className={s.top}>
         <Link href="/" className={s.brand} aria-label="CAD Academy home">
-          <Wordmark />
+          <Wordmark priority />
         </Link>
         <nav className={s.topNav} aria-label="Site">
-          <Link href="/curriculum">Curriculum</Link>
+          <Link href="/curriculum" className={`${s.navLink} ${s.wideOnly}`}>
+            Curriculum
+          </Link>
           {authed ? (
             <ButtonLink href="/dashboard" variant="primary" size="sm">
               Open dashboard
             </ButtonLink>
           ) : (
             <>
-              <Link href="/sign-in">Sign in</Link>
+              <Link href="/sign-in" className={s.navLink}>
+                Sign in
+              </Link>
               <ButtonLink href="/sign-up" variant="primary" size="sm">
                 Create account
               </ButtonLink>
@@ -46,6 +50,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         <span className="row" style={{ gap: 14 }}>
           <Link href="/curriculum">Curriculum</Link>
           <Link href="/sign-in">Sign in</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/cookies">Cookies</Link>
         </span>
       </footer>
     </div>

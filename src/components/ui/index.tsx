@@ -33,11 +33,20 @@ export function ButtonLink({
   href,
   children,
   external,
+  download,
   ...props
-}: Omit<ComponentProps<typeof Link>, 'href'> & { href: string; variant?: ButtonVariant; size?: 'md' | 'sm'; block?: boolean; external?: boolean }) {
+}: Omit<ComponentProps<typeof Link>, 'href'> & { href: string; variant?: ButtonVariant; size?: 'md' | 'sm'; block?: boolean; external?: boolean; download?: boolean }) {
   if (external) {
     return (
       <a href={href} className={buttonClass(variant, size, block, className)} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  }
+  if (download) {
+    // a file from an API route: a plain link, so Next.js does not try to prefetch or route it
+    return (
+      <a href={href} className={buttonClass(variant, size, block, className)} download>
         {children}
       </a>
     );
@@ -72,7 +81,7 @@ export function Panel({
 }) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <Tag className={[s.panel, accent && s.accentPanel, className].filter(Boolean).join(' ')} id={id} aria-labelledby={title ? labelledBy ?? headingId : undefined}>
+    <Tag className={[s.panel, 'ticks', accent && s.accentPanel, className].filter(Boolean).join(' ')} id={id} aria-labelledby={title ? labelledBy ?? headingId : undefined}>
       {title || meta ? (
         <div className={s.panelHead}>
           {title ? (

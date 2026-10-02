@@ -5,30 +5,13 @@
   flex-direction: column;
   gap: 14px;
   padding: 26px 28px;
-  border: 1px solid var(--accent-line);
-  border-radius: 14px;
-  background:
-    radial-gradient(600px 220px at 100% 0%, rgba(59, 140, 255, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(15, 21, 32, 0.95), rgba(10, 14, 21, 0.95));
-  box-shadow: 0 30px 80px -50px rgba(59, 140, 255, 0.6);
-  overflow: hidden;
-}
-.hero::after {
-  /* a thin sketch-blue line along the top edge */
-  content: '';
-  position: absolute;
-  left: 28px;
-  right: 28px;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0.8;
+  border: 1px solid var(--line-3);
+  border-radius: var(--radius);
+  background: rgba(14, 27, 39, 0.82);
 }
 .kicker {
-  font: 500 11.5px/1.3 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--hi);
+  font: 500 14px/1.3 var(--font-sans);
+  color: var(--text-2);
 }
 .heroTitle {
   font: 600 clamp(26px, 3.2vw, 36px) / 1.1 var(--font-cond);
@@ -71,8 +54,8 @@
   gap: 6px;
   padding: 16px 18px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
-  background: rgba(5, 7, 11, 0.6);
+  border-radius: var(--radius);
+  background: rgba(10, 20, 30, 0.55);
   color: var(--text-2);
 }
 .choice strong {
@@ -97,10 +80,10 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
   color: var(--text-2);
-  background: rgba(10, 14, 21, 0.6);
+  background: rgba(12, 23, 34, 0.6);
   transition:
     border-color 0.2s,
     color 0.2s;
@@ -130,9 +113,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(10, 14, 21, 0.75);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: rgba(12, 23, 34, 0.7);
   color: var(--text);
   min-height: 118px;
 }
@@ -160,9 +143,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(10, 14, 21, 0.6);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: rgba(12, 23, 34, 0.6);
 }
 .more {
   font-size: 14px;
@@ -191,9 +174,9 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(5, 7, 11, 0.5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: rgba(10, 20, 30, 0.5);
   color: var(--text);
   font-size: 13px;
 }
@@ -202,15 +185,16 @@
   color: var(--text);
 }
 .levels li[data-current='true'] .levelLink {
-  border-color: var(--accent-line);
+  border-color: var(--hi-line);
+  --tick: var(--hi);
 }
 .levelTitle {
   font: 600 15px/1.2 var(--font-cond);
   letter-spacing: 0.01em;
 }
 .levels li[data-current='true'] .levelNo {
-  border-color: var(--accent);
-  color: var(--accent-strong);
+  border-color: var(--hi);
+  color: var(--hi);
 }
 .levelNo {
   width: 26px;
@@ -226,15 +210,15 @@
 .levelBar {
   position: relative;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--bg-3);
   overflow: hidden;
 }
 .levelBar span {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent), var(--hi));
+  border-radius: var(--radius);
+  background: var(--text);
   animation: grow 0.9s var(--ease-out) both;
   transform-origin: left;
 }

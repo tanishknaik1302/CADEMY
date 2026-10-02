@@ -48,7 +48,6 @@ const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
 /* ───────────────────────────── enums ───────────────────────────── */
 
 export const userRole = pgEnum('user_role', ['learner', 'admin']);
-export const experienceLevel = pgEnum('experience_level', ['none', 'some', 'regular', 'professional']);
 export const unitSystem = pgEnum('unit_system', ['metric', 'imperial']);
 export const projectType = pgEnum('project_type', [
   'part',
@@ -181,14 +180,8 @@ export const profile = pgTable('profile', {
     .references(() => user.id, { onDelete: 'cascade' }),
   displayName: text('display_name').notNull(),
   role: userRole('role').default('learner').notNull(),
-  experienceLevel: experienceLevel('experience_level').default('none').notNull(),
-  cadExperience: experienceLevel('cad_experience').default('none').notNull(),
-  onshapeExperience: experienceLevel('onshape_experience').default('none').notNull(),
-  interests: jsonb('interests').$type<string[]>().default([]).notNull(),
-  goals: text('goals').default('').notNull(),
   avatarMediaId: uuid('avatar_media_id').references(() => media.id, { onDelete: 'set null' }),
   units: unitSystem('units').default('metric').notNull(),
-  weeklyTargetMinutes: integer('weekly_target_minutes').default(180).notNull(),
   sessionMinutes: integer('session_minutes').default(45).notNull(),
   dailyPractice: boolean('daily_practice').default(true).notNull(),
   remindUnfinished: boolean('remind_unfinished').default(true).notNull(),
@@ -802,6 +795,23 @@ export const activity = pgTable(
     createdAt: created(),
   },
   (t) => [index('activity_user_created_idx').on(t.userId, t.createdAt)],
+);
+
+/** Problems learners report (wrong values, broken pages, typos). Read by administrators. */
+export const problemReport = pgTable(
+  'problem_report',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    page: text('page'),
+    message: text('message').notNull(),
+    status: text('status').$type<'open' | 'resolved'>().default('open').notNull(),
+    createdAt: created(),
+    resolvedAt: ts('resolved_at'),
+  },
+  (t) => [index('problem_report_status_created_idx').on(t.status, t.createdAt)],
 );
 
 export const apiRateLimit = pgTable('api_rate_limit', {

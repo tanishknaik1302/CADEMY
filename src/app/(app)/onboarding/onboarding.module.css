@@ -22,7 +22,7 @@
   cursor: pointer;
 }
 .chip[data-on='true'] {
-  border-color: rgba(106, 165, 247, 0.55);
+  border-color: var(--line-3);
   color: var(--text);
   background: var(--accent-dim);
 }

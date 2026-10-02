@@ -1,46 +1,55 @@
 /* ───────────────────────── Onshape CAD Academy · design tokens ─────────────────────────
-   Black foundation with a blue cast, cool white text, two blues:
-   --accent (interactive: links, buttons, "not yet defined" geometry) and
-   --hi (highlights: dimensions, hints, capstones). Green and red are reserved for status. */
+   The whole site is a drawing sheet. Paper is the logo's navy (#0d1925), linework is
+   near-white, structure is drawn with hairlines. Interactive elements are white like a
+   selected entity; one markup colour (amber) marks what is current or next. Green and
+   red are reserved for status. */
+
+/* Corner-tick length on framed elements; registered so hover can animate it. */
+@property --tick-len {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 8px;
+}
 
 :root {
   color-scheme: dark;
 
-  --bg: #05070b;
-  --bg-1: #0a0e15;
-  --bg-2: #0f1520;
-  --bg-3: #16202e;
-  --bg-inset: #030509;
-  --line: #16202e;
-  --line-2: #22304a;
-  --line-3: #33476a;
+  --bg: #0d1925;
+  --bg-1: #10202e;
+  --bg-2: #142636;
+  --bg-3: #1a2e41;
+  --bg-inset: #0a141e;
+  --line: rgba(226, 236, 244, 0.16);
+  --line-2: rgba(226, 236, 244, 0.28);
+  --line-3: rgba(226, 236, 244, 0.46);
+  --tick: rgba(236, 242, 247, 0.88);
 
-  --text: #e7eef8;
-  --text-2: #a7b4c7;
-  --text-3: #74839a;
+  --text: #eef3f7;
+  --text-2: #b2c1ce;
+  --text-3: #7a91a5;
 
-  --accent: #3b8cff;
-  --accent-strong: #6aa9ff;
-  --accent-dim: rgba(59, 140, 255, 0.14);
-  --accent-line: rgba(59, 140, 255, 0.5);
-  --accent-glow: 0 0 0 1px rgba(59, 140, 255, 0.35), 0 6px 24px -8px rgba(59, 140, 255, 0.55);
-  --on-accent: #02060d;
-  --hi: #5fc6ff;
-  --hi-dim: rgba(95, 198, 255, 0.12);
-  --hi-line: rgba(95, 198, 255, 0.45);
-  --ok: #4fd18b;
-  --ok-dim: rgba(79, 209, 139, 0.12);
-  --ok-line: rgba(79, 209, 139, 0.5);
-  --bad: #ff6b6b;
-  --bad-dim: rgba(255, 107, 107, 0.12);
-  --bad-line: rgba(255, 107, 107, 0.5);
+  --accent: #e9f0f5;
+  --accent-strong: #ffffff;
+  --accent-dim: rgba(233, 240, 245, 0.07);
+  --accent-line: rgba(233, 240, 245, 0.45);
+  --accent-glow: 0 0 0 1px rgba(233, 240, 245, 0.5);
+  --on-accent: #0d1925;
+  --hi: #f2c879;
+  --hi-dim: rgba(242, 200, 121, 0.1);
+  --hi-line: rgba(242, 200, 121, 0.45);
+  --ok: #86d9a9;
+  --ok-dim: rgba(134, 217, 169, 0.1);
+  --ok-line: rgba(134, 217, 169, 0.45);
+  --bad: #ff8f86;
+  --bad-dim: rgba(255, 143, 134, 0.1);
+  --bad-line: rgba(255, 143, 134, 0.45);
 
-  --ink: #dce6f2;
-  --ink-2: #8fa2bb;
-  --ink-center: #4c6488;
-  --ink-hatch: #3f5577;
-  --dim: #6fb6ff;
-  --grid: rgba(59, 140, 255, 0.045);
+  --ink: #eef3f7;
+  --ink-2: #9fb3c3;
+  --ink-center: #5f7a90;
+  --ink-hatch: #4b6377;
+  --dim: #9fd1ee;
+  --grid: rgba(226, 236, 244, 0.035);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -49,12 +58,24 @@
   --font-cond: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  --radius: 8px;
-  --radius-lg: 12px;
-  --surface: rgba(10, 14, 21, 0.74);
+  --radius: 2px;
+  --radius-lg: 3px;
+  --surface: rgba(16, 32, 46, 0.6);
   --sidebar: 236px;
   --gutter: clamp(16px, 3vw, 32px);
   --content: 1180px;
+  /* Width of the margin around the drawing frame (see .sheet-frame). */
+  --frame: 22px;
+}
+@media (max-width: 900px) {
+  :root {
+    --frame: 10px;
+  }
+}
+@media (max-width: 560px) {
+  :root {
+    --frame: 5px;
+  }
 }
 
 *,
@@ -70,18 +91,19 @@ html {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: calc(var(--frame) + 72px);
 }
 
 body {
   margin: 0;
+  padding: var(--frame);
   background: var(--bg);
   color: var(--text);
   font: 400 15px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* Backdrop: a faint drafting grid and two soft glows on a fixed layer (no repaint on scroll). */
+/* Paper: a drafting grid (24 mm minor, 96 mm major, so to speak) on a fixed layer. */
 body::before {
   content: '';
   position: fixed;
@@ -89,12 +111,134 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 520px at 92% -8%, rgba(59, 140, 255, 0.11), transparent 62%),
-    radial-gradient(760px 520px at -8% 108%, rgba(95, 198, 255, 0.06), transparent 60%),
-    linear-gradient(rgba(120, 160, 225, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(120, 160, 225, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(rgba(226, 236, 244, 0.045) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(90deg, rgba(226, 236, 244, 0.045) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(rgba(226, 236, 244, 0.02) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(226, 236, 244, 0.02) 1px, transparent 1px) 0 0 / 24px 24px,
     var(--bg);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* ───── the drawing frame: a fixed mat with trim line, border and zone markers ───── */
+.sheet-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  font: 500 9px/1 var(--font-mono);
+  color: var(--text-3);
+}
+.sheet-mat {
+  position: absolute;
+  inset: 0;
+  border: var(--frame) solid var(--bg);
+}
+.sheet-trim {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line);
+}
+.sheet-border {
+  position: absolute;
+  inset: calc(var(--frame) - 2px);
+  border: 2px solid var(--line-3);
+  /* heavier marks at the four corners */
+  background:
+    linear-gradient(var(--tick), var(--tick)) -1px -1px / 18px 2px,
+    linear-gradient(var(--tick), var(--tick)) -1px -1px / 2px 18px,
+    linear-gradient(var(--tick), var(--tick)) calc(100% + 1px) -1px / 18px 2px,
+    linear-gradient(var(--tick), var(--tick)) calc(100% + 1px) -1px / 2px 18px,
+    linear-gradient(var(--tick), var(--tick)) -1px calc(100% + 1px) / 18px 2px,
+    linear-gradient(var(--tick), var(--tick)) -1px calc(100% + 1px) / 2px 18px,
+    linear-gradient(var(--tick), var(--tick)) calc(100% + 1px) calc(100% + 1px) / 18px 2px,
+    linear-gradient(var(--tick), var(--tick)) calc(100% + 1px) calc(100% + 1px) / 2px 18px;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.sheet-band {
+  position: absolute;
+  display: flex;
+}
+.sheet-band span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  letter-spacing: 0.1em;
+}
+.sheet-band span:first-child {
+  border-left: 0;
+}
+.sheet-band.top,
+.sheet-band.bottom {
+  left: var(--frame);
+  right: var(--frame);
+  height: calc(var(--frame) - 6px);
+}
+.sheet-band.top {
+  top: 6px;
+}
+.sheet-band.bottom {
+  bottom: 6px;
+}
+.sheet-band.left,
+.sheet-band.right {
+  top: var(--frame);
+  bottom: var(--frame);
+  width: calc(var(--frame) - 6px);
+  flex-direction: column;
+}
+.sheet-band.left span,
+.sheet-band.right span {
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.sheet-band.left span:first-child,
+.sheet-band.right span:first-child {
+  border-top: 0;
+}
+.sheet-band.left {
+  left: 6px;
+}
+.sheet-band.right {
+  right: 6px;
+}
+@media (max-width: 900px) {
+  .sheet-band,
+  .sheet-trim {
+    display: none;
+  }
+}
+
+/* Corner ticks for framed elements: add class="ticks" (the element needs position: relative). */
+.ticks {
+  position: relative;
+  transition: --tick-len 0.3s var(--ease-out);
+}
+/* doubled class: outweighs the single-class border rules in component styles */
+.ticks.ticks {
+  border-width: 2px;
+}
+.ticks::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tick), var(--tick)) 0 0 / var(--tick-len) 2px,
+    linear-gradient(var(--tick), var(--tick)) 0 0 / 2px var(--tick-len),
+    linear-gradient(var(--tick), var(--tick)) 100% 0 / var(--tick-len) 2px,
+    linear-gradient(var(--tick), var(--tick)) 100% 0 / 2px var(--tick-len),
+    linear-gradient(var(--tick), var(--tick)) 0 100% / var(--tick-len) 2px,
+    linear-gradient(var(--tick), var(--tick)) 0 100% / 2px var(--tick-len),
+    linear-gradient(var(--tick), var(--tick)) 100% 100% / var(--tick-len) 2px,
+    linear-gradient(var(--tick), var(--tick)) 100% 100% / 2px var(--tick-len);
+  background-repeat: no-repeat;
+}
+a.ticks:hover,
+.ticks.lift:hover,
+.ticks:focus-within {
+  --tick-len: 16px;
 }
 
 img,
@@ -106,20 +250,27 @@ a {
   color: var(--accent);
   text-decoration: none;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+/* Plain text links carry a faint underline; styled links (cards, buttons) set their own. */
+a:not([class]) {
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
 }
 a:hover {
   color: var(--accent-strong);
   text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
+/* Focus looks like a CAD selection box. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: rgba(59, 140, 255, 0.4);
+  background: rgba(233, 240, 245, 0.24);
 }
 
 ::-webkit-scrollbar {
@@ -132,7 +283,7 @@ a:hover {
 ::-webkit-scrollbar-thumb {
   background: var(--line-2);
   border: 2px solid var(--bg);
-  border-radius: 6px;
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--line-3);
@@ -229,9 +380,9 @@ select,
 textarea {
   width: 100%;
   background: var(--bg-inset);
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   border-radius: var(--radius);
-  padding: 9px 11px;
+  padding: 8px 10px;
   color: var(--text);
   min-width: 0;
 }
@@ -244,7 +395,7 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-line);
   box-shadow: 0 0 0 3px var(--accent-dim);
 }
 input[aria-invalid='true'],
@@ -267,11 +418,39 @@ input[type='radio'] {
   color: var(--text-3);
 }
 
+/* ───── wordmark ───── */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.wordmark img {
+  display: block;
+  flex: none;
+}
+.wordmark-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1;
+}
+.wordmark-name {
+  font: 600 14px/1 var(--font-sans);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  margin-right: -0.34em;
+}
+.wordmark-sub {
+  font: 500 9px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
 /* ───── shared utilities ───── */
 .label {
-  font: 500 11px/1.3 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13px/1.3 var(--font-sans);
   color: var(--text-3);
 }
 .muted {
@@ -395,10 +574,10 @@ input[type='radio'] {
 }
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(59, 140, 255, 0.45);
+    box-shadow: 0 0 0 0 rgba(233, 240, 245, 0.4);
   }
   100% {
-    box-shadow: 0 0 0 10px rgba(59, 140, 255, 0);
+    box-shadow: 0 0 0 10px rgba(233, 240, 245, 0);
   }
 }
 .enter {
@@ -479,9 +658,7 @@ details[open]::details-content {
     box-shadow 0.3s var(--ease-out);
 }
 .lift:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-line);
-  box-shadow: 0 10px 30px -18px rgba(59, 140, 255, 0.55);
+  border-color: var(--line-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { authClient } from '@/lib/auth-client';
-import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
+import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconFlag, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
 import { Wordmark } from './Logo';
 import { NAV_SECTIONS, sectionFor, type NavSection } from './nav';
 import { SectionTabs } from './SectionTabs';
@@ -56,7 +56,7 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
     <div className={s.shell}>
       <header className={s.mobileBar}>
         <Link href="/dashboard" aria-label="Home" onClick={close}>
-          <Wordmark />
+          <Wordmark size={34} />
         </Link>
         <button type="button" className={s.menuButton} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="app-nav" aria-label={open ? 'Close navigation' : 'Open navigation'}>
           {open ? <IconClose /> : <IconMenu />}
@@ -88,6 +88,12 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
                 <IconSearch size={17} />
                 <span>Search</span>
                 <kbd className={s.hotkey}>/</kbd>
+              </Link>
+            </li>
+            <li>
+              <Link href={`/report?from=${encodeURIComponent(pathname)}`} className={s.navItem} aria-current={pathname === '/report' ? 'page' : undefined} onClick={close}>
+                <IconFlag size={17} />
+                <span>Report a problem</span>
               </Link>
             </li>
             <li>

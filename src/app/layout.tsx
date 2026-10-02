@@ -8,6 +8,7 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
+import { SheetFrame } from '@/components/shell/SheetFrame';
 import './globals.css';
 
 const siteUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#05070b',
+  themeColor: '#0d1925',
   colorScheme: 'dark',
 };
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
+        <SheetFrame />
       </body>
     </html>
   );

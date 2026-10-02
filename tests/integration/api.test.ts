@@ -94,4 +94,87 @@ describe('admin API', () => {
     const res = await GET(call('/api/v1/admin/projects', { user: 'api-user' }), params({}));
     expect(res.status).toBe(403);
   });
+
+  it('lists accounts only for administrators, as JSON or CSV', async () => {
+    const { GET } = await import('@/app/api/v1/admin/users/route');
+    expect((await GET(call('/api/v1/admin/users', { user: 'api-user' }), params({}))).status).toBe(403);
+
+    const before = process.env.ADMIN_EMAILS;
+    process.env.ADMIN_EMAILS = 'other-user@example.test';
+    try {
+      const res = await GET(call('/api/v1/admin/users', { user: 'other-user' }), params({}));
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      expect(data.map((a: { email: string }) => a.email)).toEqual(expect.arrayContaining(['api-user@example.test', 'other-user@example.test']));
+
+      const csv = await GET(call('/api/v1/admin/users?format=csv', { user: 'other-user' }), params({}));
+      expect(csv.headers.get('content-type')).toContain('text/csv');
+      expect((await csv.text()).split(/\r?\n/)[0]).toContain('"Email"');
+    } finally {
+      process.env.ADMIN_EMAILS = before;
+    }
+  });
+});
+
+describe('consent', () => {
+  it('records acceptance of the current terms version only', async () => {
+    const { POST } = await import('@/app/api/v1/me/consent/route');
+    const { LEGAL_VERSION } = await import('@/lib/legal');
+    const ok = await POST(call('/api/v1/me/consent', { method: 'POST', user: 'api-user', body: { version: LEGAL_VERSION }, origin: ORIGIN }), params({}));
+    expect(ok.status).toBe(200);
+    const old = await POST(call('/api/v1/me/consent', { method: 'POST', user: 'api-user', body: { version: '1999-01-01' }, origin: ORIGIN }), params({}));
+    expect(old.status).toBe(400);
+  });
+});
+
+describe('setup', () => {
+  it('can be skipped', async () => {
+    const { POST } = await import('@/app/api/v1/me/onboarding/skip/route');
+    const res = await POST(call('/api/v1/me/onboarding/skip', { method: 'POST', user: 'api-user', origin: ORIGIN }), params({}));
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.onboardedAt).toBeTruthy();
+  });
+});
+
+describe('problem reports', () => {
+  it('stores a learner\'s report and shows it only to them and the administrator', async () => {
+    const mine = await import('@/app/api/v1/reports/route');
+    const admin = await import('@/app/api/v1/admin/reports/route');
+    const item = await import('@/app/api/v1/admin/reports/[id]/route');
+
+    const short = await mine.POST(call('/api/v1/reports', { method: 'POST', user: 'api-user', body: { message: 'broken' }, origin: ORIGIN }), params({}));
+    expect(short.status).toBe(400);
+
+    const created = await mine.POST(
+      call('/api/v1/reports', { method: 'POST', user: 'api-user', body: { page: '/learn', message: 'The level 2 card links to the wrong module.' }, origin: ORIGIN }),
+      params({}),
+    );
+    expect(created.status).toBe(200);
+    const { data } = await created.json();
+    expect(data).toMatchObject({ page: '/learn', status: 'open' });
+
+    const own = await (await mine.GET(call('/api/v1/reports', { user: 'api-user' }), params({}))).json();
+    expect(own.data.map((r: { id: string }) => r.id)).toContain(data.id);
+    const others = await (await mine.GET(call('/api/v1/reports', { user: 'other-user' }), params({}))).json();
+    expect(others.data.map((r: { id: string }) => r.id)).not.toContain(data.id);
+
+    expect((await admin.GET(call('/api/v1/admin/reports', { user: 'api-user' }), params({}))).status).toBe(403);
+    const patchAs = (user: string, id: string, status: string) =>
+      item.PATCH(call(`/api/v1/admin/reports/${id}`, { method: 'PATCH', user, body: { status }, origin: ORIGIN }), params({ id }));
+    expect((await patchAs('api-user', data.id, 'resolved')).status).toBe(403);
+
+    const before = process.env.ADMIN_EMAILS;
+    process.env.ADMIN_EMAILS = 'other-user@example.test';
+    try {
+      const list = await (await admin.GET(call('/api/v1/admin/reports', { user: 'other-user' }), params({}))).json();
+      expect(list.data.find((r: { id: string }) => r.id === data.id)).toMatchObject({ email: 'api-user@example.test', status: 'open' });
+
+      const resolved = await patchAs('other-user', data.id, 'resolved');
+      expect((await resolved.json()).data).toMatchObject({ status: 'resolved' });
+      expect((await patchAs('other-user', data.id, 'deleted')).status).toBe(400);
+      expect((await patchAs('other-user', 'not-a-uuid', 'resolved')).status).toBe(404);
+    } finally {
+      process.env.ADMIN_EMAILS = before;
+    }
+  });
 });
