@@ -2,23 +2,27 @@
  * Runs before `next build` on Vercel (the `vercel-build` script): applies any new database
  * migrations, so a release never runs against tables that are missing its columns.
  * Production deployments only: a preview of another branch must not change the live database.
- * Uses Neon's direct connection (DATABASE_URL_UNPOOLED, set by the Vercel Neon integration) when
- * present, otherwise DATABASE_URL. Content is not re-seeded here; `npm run db:setup` still does that.
+ * Prefers a direct (unpooled) address, then the app's own; see src/server/db/url.ts for the
+ * variable names accepted. Content is not re-seeded here; `npm run db:setup` still does that.
  */
 import { createConnection } from '../src/server/db/client';
 import { runMigrations } from '../src/server/db/migrate';
+import { DIRECT_VARS, POOLED_VARS, describeDatabaseVars, findDatabaseUrl } from '../src/server/db/url';
 
 async function main() {
   if (process.env.VERCEL_ENV !== 'production') {
     console.log(`Skipping migrations (VERCEL_ENV=${process.env.VERCEL_ENV ?? 'unset'}; only production deployments migrate).`);
     return;
   }
-  const url = (process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '').trim();
-  if (!url.startsWith('postgres://') && !url.startsWith('postgresql://')) {
-    throw new Error('DATABASE_URL is not a PostgreSQL connection string, so migrations cannot be applied.');
+  const found = findDatabaseUrl(process.env, [...DIRECT_VARS, ...POOLED_VARS]);
+  if (!found || found.url.startsWith('pglite:')) {
+    throw new Error(
+      `no PostgreSQL connection string is available to the build.\nDatabase variables seen by the build:\n${describeDatabaseVars(process.env)}\n` +
+        'In Vercel → Settings → Environment Variables, make sure DATABASE_URL (a postgres:// address, no quotes) is set for the Production environment.',
+    );
   }
-  const conn = createConnection(url);
-  console.log(`Applying migrations (${process.env.DATABASE_URL_UNPOOLED ? 'direct' : 'pooled'} connection)…`);
+  const conn = createConnection(found.url);
+  console.log(`Applying migrations using ${found.name}…`);
   try {
     await runMigrations(conn);
   } finally {

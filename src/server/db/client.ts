@@ -17,6 +17,7 @@ import { drizzle as drizzlePostgres } from 'drizzle-orm/postgres-js';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import postgres from 'postgres';
 import * as schema from './schema';
+import { DIRECT_VARS, POOLED_VARS, describeDatabaseVars, findDatabaseUrl } from './url';
 
 export type Schema = typeof schema;
 export type Database = PgDatabase<PgQueryResultHKT, Schema>;
@@ -27,12 +28,11 @@ type Connection = { db: Database; kind: 'postgres' | 'pglite'; close: () => Prom
 const globalForDb = globalThis as unknown as { __academyDb?: Connection };
 
 export function resolveDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const url = env.DATABASE_URL?.trim();
-  if (url) return url;
+  // DATABASE_URL first; hosts' own names (POSTGRES_URL…) and then direct addresses as fallbacks
+  const found = findDatabaseUrl(env, [...POOLED_VARS, ...DIRECT_VARS]);
+  if (found) return found.url;
   if (env.NODE_ENV === 'production') {
-    throw new Error(
-      'DATABASE_URL is not set. Set it to a PostgreSQL connection string (see .env.example and docs/DEPLOYMENT.md).',
-    );
+    throw new Error(`No PostgreSQL connection string found. Set DATABASE_URL (see .env.example and docs/DEPLOYMENT.md).\n${describeDatabaseVars(env)}`);
   }
   return 'pglite:.data/pglite';
 }
