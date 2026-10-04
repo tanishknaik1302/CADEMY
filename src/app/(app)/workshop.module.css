@@ -23,7 +23,7 @@
   color: var(--accent-strong);
 }
 .rowMeta {
-  font: 400 12.5px/1 var(--font-mono);
+  font: 400 12.5px/1 var(--font-sans);
   color: var(--text-3);
   white-space: nowrap;
 }
@@ -41,7 +41,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text-3);
@@ -67,8 +67,8 @@
   gap: 12px;
 }
 .note {
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
   padding: 12px 14px;
   display: flex;
@@ -123,8 +123,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border: 1px dashed var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   color: var(--text-3);
   font-size: 13.5px;
 }
@@ -139,4 +139,41 @@
 }
 .achievement[data-earned='true'] strong {
   color: var(--hi);
+}
+
+/* Secondary lists opened on request (milestones still to earn). */
+.fold > summary {
+  cursor: pointer;
+  font: 600 14px/1.4 var(--font-sans);
+  list-style: none;
+  width: fit-content;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 16px;
+  color: var(--text-3);
+  transition: transform 0.2s var(--ease-out);
+}
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.fold > summary .faint {
+  font-weight: 400;
+}
+.toEarn {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px 24px;
+  font-size: 14px;
+}
+.toEarn strong {
+  font-weight: 600;
+  color: var(--text-2);
 }

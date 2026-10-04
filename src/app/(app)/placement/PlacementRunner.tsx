@@ -9,6 +9,7 @@ import { Button, ButtonLink, Panel } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api-client';
 import { formatDate } from '@/lib/format';
 import s from './placement.module.css';
+import { PointList } from '@/components/PointList';
 
 interface PlacementSummary {
   level: number;
@@ -32,7 +33,7 @@ interface Names {
   levels: Record<string, string>;
 }
 
-export function PlacementRunner({ questions, previous, names }: { questions: QuestionView[]; previous: PlacementSummary | null; names: Names }) {
+export function PlacementRunner({ questions, previous, names, first = false }: { questions: QuestionView[]; previous: PlacementSummary | null; names: Names; first?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<'intro' | 'test' | 'result'>(previous ? 'result' : 'intro');
   const [result, setResult] = useState<PlacementSummary | null>(previous);
@@ -59,14 +60,17 @@ export function PlacementRunner({ questions, previous, names }: { questions: Que
     return (
       <Panel title="Before you start">
         <div className="stack" style={{ gap: 12 }}>
-          <p>
-            {questions.length} questions, about {Math.max(10, Math.round(questions.length * 0.6))} minutes. Answer from what you know; guessing only places you somewhere you will
-            struggle. You can retake it later.
-          </p>
-          <p className="muted">
-            The result sets your starting level, marks the earlier levels as known for recommendations, and gives skills you answered correctly a small head start. Skill states above
-            &ldquo;practicing&rdquo; still have to be earned in projects.
-          </p>
+          <ul className="points">
+            <li>
+              {questions.length} questions, about {Math.max(10, Math.round(questions.length * 0.6))} minutes.
+            </li>
+            <li>Answer from what you know: guessing only places you somewhere you will struggle.</li>
+            <li>You can retake it later.</li>
+          </ul>
+          <PointList
+            className="muted"
+            text="The result sets your starting level and marks the earlier levels as known for recommendations. Skills you answered correctly get a small head start. Skill states above “practicing” still have to be earned in projects."
+          />
           <div>
             <Button variant="primary" onClick={() => setMode('test')}>
               Start the test
@@ -94,13 +98,13 @@ export function PlacementRunner({ questions, previous, names }: { questions: Que
           <div className={s.levels} role="table" aria-label="Score by level">
             {result.byLevel.map((b) => (
               <div key={b.level} role="row" className={s.levelRow} data-pass={b.total > 0 && b.correct / b.total >= 0.75}>
-                <span role="cell" className="mono">
+                <span role="cell" className="num">
                   L{b.level}
                 </span>
                 <span role="cell" className={s.bar}>
                   <span style={{ width: b.total ? `${(b.correct / b.total) * 100}%` : 0 }} />
                 </span>
-                <span role="cell" className="mono num faint">
+                <span role="cell" className="num faint">
                   {b.correct}/{b.total}
                 </span>
               </div>
@@ -166,7 +170,7 @@ export function PlacementRunner({ questions, previous, names }: { questions: Que
                 Start {names.projects[result.recommendedProject] ?? 'the first project'} <IconArrowRight size={16} />
               </ButtonLink>
             ) : null}
-            <ButtonLink href="/dashboard">Dashboard</ButtonLink>
+            <ButtonLink href={first ? '/dashboard?tour=1' : '/dashboard'}>{first ? 'Go to Home' : 'Home'}</ButtonLink>
             <Button variant="ghost" onClick={() => setMode('test')}>
               Retake the test
             </Button>

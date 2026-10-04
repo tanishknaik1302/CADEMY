@@ -301,7 +301,7 @@ export function ProjectEditor({
           addLabel="Add check"
           render={(item, update, i) => (
             <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <span className="mono faint" style={{ width: 34, fontSize: 12 }}>
+              <span className="num faint" style={{ width: 34, fontSize: 12 }}>
                 {item.id}
               </span>
               <input type="text" aria-label={`Check ${i + 1}`} value={item.text} onChange={(e) => update({ text: e.target.value })} />

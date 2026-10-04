@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/shell/Logo';
+import { ThemeToggle } from '@/components/shell/ThemeToggle';
 import { ButtonLink } from '@/components/ui';
 import { getCurrentUser } from '@/server/auth/session';
 import s from './public.module.css';
@@ -19,10 +20,11 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <Link href="/" className={s.brand} aria-label="CAD Academy home">
-          <Wordmark priority />
+        <Link href="/" className={s.brand} aria-label="CADEMY home">
+          <Wordmark />
         </Link>
         <nav className={s.topNav} aria-label="Site">
+          <ThemeToggle className={s.themeButton} />
           <Link href="/curriculum" className={`${s.navLink} ${s.wideOnly}`}>
             Curriculum
           </Link>

@@ -1,24 +1,24 @@
-/* Home: one main action, three tiles, the path. */
+/* Home: one main action (the framed card), then a strip of three glances, then the path. */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 26px 28px;
-  border: 1px solid var(--line-3);
-  border-radius: var(--radius);
-  background: rgba(14, 27, 39, 0.82);
+  padding: 24px 26px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 .kicker {
   font: 500 14px/1.3 var(--font-sans);
   color: var(--text-2);
 }
 .heroTitle {
-  font: 600 clamp(26px, 3.2vw, 36px) / 1.1 var(--font-cond);
-  letter-spacing: 0.01em;
+  font: 600 clamp(22px, 2.7vw, 28.5px) / 1.1 var(--font-sans);
+  letter-spacing: -0.01em;
 }
 .code {
-  font: 500 0.55em/1 var(--font-mono);
+  font: 500 0.55em/1 var(--font-sans);
   color: var(--text-3);
   vertical-align: 0.3em;
   margin-right: 4px;
@@ -35,7 +35,7 @@
   flex-wrap: wrap;
 }
 .also {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-3);
 }
 .choices {
@@ -53,10 +53,11 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px 18px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(10, 20, 30, 0.55);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-1);
   color: var(--text-2);
+  transition: border-color 0.15s var(--ease-out);
 }
 .choice strong {
   color: var(--text);
@@ -65,13 +66,14 @@
 .choice:hover {
   text-decoration: none;
   color: var(--text-2);
+  border-color: var(--accent-line);
 }
 .choiceGo {
   margin-top: 4px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent-strong);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -80,16 +82,15 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   color: var(--text-2);
-  background: rgba(12, 23, 34, 0.6);
   transition:
-    border-color 0.2s,
-    color 0.2s;
+    border-color 0.15s,
+    color 0.15s;
 }
 .upNext:hover {
-  border-color: var(--accent-line);
+  border-color: var(--box-line-strong);
   color: var(--text);
   text-decoration: none;
 }
@@ -97,55 +98,54 @@
   flex: 1;
 }
 
-.tiles {
+/* At a glance: one bordered strip split into three links, rather than three cards. */
+.glance {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-@media (max-width: 860px) {
-  .tiles {
-    grid-template-columns: 1fr;
-  }
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 .tile {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 18px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(12, 23, 34, 0.7);
+  gap: 3px;
+  padding: 14px 18px;
   color: var(--text);
-  min-height: 118px;
+  transition: background 0.15s var(--ease-out);
+}
+.tile + .tile {
+  border-left: 1px solid var(--line);
 }
 .tile:hover {
   text-decoration: none;
   color: var(--text);
+  background: var(--accent-dim);
 }
 .tile strong {
-  font: 600 19px/1.2 var(--font-cond);
-  letter-spacing: 0.01em;
+  font: 600 18px/1.25 var(--font-sans);
 }
 .tile .faint {
-  font-size: 13px;
+  font-size: 14px;
 }
-.tileIcon {
-  position: absolute;
-  right: 16px;
-  top: 16px;
-  color: var(--accent);
-  opacity: 0.85;
+@media (max-width: 860px) {
+  .glance {
+    grid-template-columns: 1fr;
+  }
+  .tile + .tile {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
 }
 
+/* The path: the five levels as cells of one strip; the current level is marked in amber. */
 .path {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px 20px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(12, 23, 34, 0.6);
+}
+.pathTitle {
+  font: 600 16px/1.3 var(--font-sans);
 }
 .more {
   font-size: 14px;
@@ -156,60 +156,69 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.levels li + li {
+  border-left: 1px solid var(--line);
 }
 @media (max-width: 960px) {
   .levels {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
-}
-@media (max-width: 560px) {
-  .levels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .levels li + li {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
 .levelLink {
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(10, 20, 30, 0.5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'no title'
+    'bar bar'
+    'count count';
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 14px;
   color: var(--text);
   font-size: 13px;
+  transition: background 0.15s var(--ease-out);
 }
 .levelLink:hover {
   text-decoration: none;
   color: var(--text);
+  background: var(--accent-dim);
 }
 .levels li[data-current='true'] .levelLink {
-  border-color: var(--hi-line);
-  --tick: var(--hi);
+  box-shadow: inset 0 3px 0 var(--hi);
 }
 .levelTitle {
-  font: 600 15px/1.2 var(--font-cond);
-  letter-spacing: 0.01em;
-}
-.levels li[data-current='true'] .levelNo {
-  border-color: var(--hi);
-  color: var(--hi);
+  grid-area: title;
+  font: 600 15px/1.2 var(--font-sans);
 }
 .levelNo {
+  grid-area: no;
   width: 26px;
   height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: 50%;
-  font: 600 13px/1 var(--font-mono);
+  font: 600 13px/1 var(--font-sans);
   color: var(--text-2);
 }
+.levels li[data-current='true'] .levelNo {
+  border-color: var(--hi);
+  color: var(--hi);
+}
 .levelBar {
+  grid-area: bar;
   position: relative;
-  height: 6px;
+  height: 5px;
   border-radius: var(--radius);
   background: var(--bg-3);
   overflow: hidden;
@@ -219,14 +228,9 @@
   inset: 0 auto 0 0;
   border-radius: var(--radius);
   background: var(--text);
-  animation: grow 0.9s var(--ease-out) both;
-  transform-origin: left;
 }
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.levelCount {
+  grid-area: count;
+  font: 500 12.5px/1 var(--font-sans);
+  color: var(--text-3);
 }

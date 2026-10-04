@@ -16,37 +16,18 @@
   flex-direction: column;
   gap: 10px;
   padding: 18px 18px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   min-height: 100%;
-  /* backwards, not both: the finished animation must not pin transform, or the hover lift stops working */
-  animation: enter 0.45s var(--ease-out) backwards;
 }
 .card:hover {
   text-decoration: none;
   color: var(--text);
 }
-.grid > *:nth-child(2),
-.gridWide > *:nth-child(2) {
-  animation-delay: 0.04s;
-}
-.grid > *:nth-child(3),
-.gridWide > *:nth-child(3) {
-  animation-delay: 0.08s;
-}
-.grid > *:nth-child(4),
-.gridWide > *:nth-child(4) {
-  animation-delay: 0.12s;
-}
-.grid > *:nth-child(n + 5),
-.gridWide > *:nth-child(n + 5) {
-  animation-delay: 0.16s;
-}
 .card[data-current='true'] {
   border-color: var(--hi-line);
-  --tick: var(--hi);
 }
 .card[data-done='true'] {
   border-color: var(--ok-line);
@@ -64,9 +45,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: 50%;
-  font: 600 23px/1 var(--font-cond);
+  font: 600 19.5px/1 var(--font-sans);
 }
 .card[data-current='true'] .levelNo {
   border-color: var(--hi);
@@ -76,7 +57,7 @@
   font: 600 12.5px/1 var(--font-sans);
   padding: 5px 8px;
   border-radius: var(--radius);
-  border: 2px solid var(--line-2);
+  border: 1px solid var(--line);
   color: var(--text-3);
   white-space: nowrap;
 }
@@ -90,11 +71,11 @@
   color: var(--ok);
 }
 .title {
-  font: 600 21px/1.15 var(--font-cond);
-  letter-spacing: 0.01em;
+  font: 600 17.5px/1.15 var(--font-sans);
+  letter-spacing: -0.01em;
 }
 .code {
-  font: 500 13px/1 var(--font-mono);
+  font: 500 13px/1 var(--font-sans);
   color: var(--text-3);
 }
 .sub {
@@ -111,8 +92,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 400 12.5px/1 var(--font-mono);
+  font: 500 13px/1 var(--font-sans);
   color: var(--text-3);
+  white-space: nowrap;
 }
 .bar {
   flex: 1;
@@ -128,25 +110,16 @@
   border-radius: var(--radius);
   background: var(--text);
   transform-origin: left;
-  animation: grow 0.9s 0.1s var(--ease-out) both;
 }
 .card[data-done='true'] .bar span {
   background: var(--ok);
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 .next {
   font-size: 13px;
   color: var(--text-2);
 }
 .next strong {
-  color: var(--accent-strong);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -159,9 +132,12 @@
 .mark {
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius);
   flex: none;
+}
+.mark[data-status='not_started'] {
+  display: none;
 }
 .mark[data-status='in_progress'] {
   border-color: var(--accent);
@@ -172,8 +148,8 @@
   background: var(--ok);
 }
 .pTitle {
-  font: 600 18px/1.2 var(--font-cond);
-  letter-spacing: 0.01em;
+  font: 600 15px/1.2 var(--font-sans);
+  letter-spacing: -0.01em;
 }
 .intro {
   font-size: 13px;
@@ -200,33 +176,55 @@
   align-items: baseline;
   gap: 10px;
 }
-.lessons {
+.lessonsBox {
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.lessonsBox > summary {
   display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.lessonsBox > summary::-webkit-details-marker {
+  display: none;
+}
+.lessonsBox > summary > span:first-child::before {
+  content: '▸';
+  display: inline-block;
+  width: 16px;
+  color: var(--text-3);
+  transition: transform 0.2s var(--ease-out);
+}
+.lessonsBox[open] > summary > span:first-child::before {
+  transform: rotate(90deg);
+}
+.lessonsBox > summary .faint {
+  font-weight: 400;
+  font-size: 14px;
+}
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2px 18px;
+  padding: 4px 16px 14px 32px;
 }
 .lesson {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  padding: 5px 0;
   color: var(--text-2);
-  font-size: 14px;
-  background: var(--surface);
-  transition:
-    border-color 0.2s,
-    color 0.2s,
-    transform 0.2s var(--ease-out);
+  font-size: 14.5px;
 }
 .lesson:hover {
-  border-color: var(--accent-line);
   color: var(--text);
-  text-decoration: none;
-}
-.lesson[data-done='true'] {
-  border-color: var(--ok-line);
 }
 .lesson[data-done='true']::after {
   content: '✓';
@@ -238,19 +236,17 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+/* plain links, not boxes: the floating platforms above are the menu */
 .pagerLink {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 12px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 6px 0;
   color: var(--text);
 }
 .pagerLink:hover {
   text-decoration: none;
-  color: var(--text);
+  color: var(--link);
 }
 .pagerNext {
   grid-column: 2;

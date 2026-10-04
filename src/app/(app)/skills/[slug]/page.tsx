@@ -16,6 +16,7 @@ import { statsFromRow } from '@/server/services/learner';
 import { getNote } from '@/server/services/notes';
 import { getLessonStatus } from '@/server/services/progress';
 import d from './skill.module.css';
+import { PointList } from '@/components/PointList';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -61,7 +62,7 @@ export default async function SkillPage({ params }: { params: Promise<{ slug: st
       >
         <div className="row" style={{ gap: 12 }}>
           <StateBadge state={view.state} available={view.available} />
-          <span className="mono faint" style={{ fontSize: 12 }}>
+          <span className="num faint" style={{ fontSize: 12 }}>
             Tier {skill.tier} of 5
           </span>
           {view.weak ? <Tag tone="bad">needs work</Tag> : null}
@@ -79,7 +80,7 @@ export default async function SkillPage({ params }: { params: Promise<{ slug: st
                       <li key={p.slug}>
                         <span className={d.check}>{p.completed ? <IconCheck size={14} /> : null}</span>
                         <Link href={`/projects/${p.slug}`}>
-                          <span className="mono faint">{p.code}</span> {p.title}
+                          <span className="num faint">{p.code}</span> {p.title}
                         </Link>
                         <span className="faint" style={{ fontSize: 13 }}>
                           {INDEPENDENCE_LABEL[p.independence]}
@@ -116,20 +117,21 @@ export default async function SkillPage({ params }: { params: Promise<{ slug: st
                   {next.requirements.map((r) => (
                     <li key={r.label} data-met={r.met}>
                       <span>{r.label}</span>
-                      <span className="mono num">
+                      <span className="num">
                         {r.current} / {r.target}
                       </span>
                     </li>
                   ))}
                 </ul>
-                <p className="faint" style={{ fontSize: 13, marginTop: 10 }}>
-                  Evidence grows with each completion: more for harder projects, for projects that apply the skill rather than introduce it, and for work done without the solution. Repeating the
-                  same project counts for less each time.
-                </p>
+                <PointList
+                  className="faint"
+                  style={{ fontSize: 13, marginTop: 10 }}
+                  text="Evidence grows with each completion: more for harder projects, for projects that apply the skill rather than introduce it, and for work done without the solution. Repeating the same project counts for less each time."
+                />
               </Panel>
             ) : (
               <Panel title="Mastered">
-                <p className="muted">This skill is at the top state. Keep it there by passing its reviews.</p>
+                <PointList className="muted" text="This skill is at the top state. Keep it there by passing its reviews." />
               </Panel>
             )}
             <Panel title="Notes">

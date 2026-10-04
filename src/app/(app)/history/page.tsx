@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageBody, PageHeader } from '@/components/shell/PageHeader';
-import { EmptyState, Panel, Tag } from '@/components/ui';
+import { ButtonLink, EmptyState, Panel, Tag, Why } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { requireUser } from '@/server/auth/session';
 import { listAchievements } from '@/server/services/achievements';
 import { getHistory } from '@/server/services/history';
 import s from '../workshop.module.css';
+import { PointList } from '@/components/PointList';
 
 export const metadata: Metadata = { title: 'History' };
 
@@ -21,15 +22,19 @@ export default async function HistoryPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<span>Workshop</span>}
         title="History"
-        lede="Your full record: every completion with the help it took, quiz and placement results, milestones, and where hints were needed most. Hints are diagnostic: they lower how much a completion counts as independent work and decide what comes back for review."
+        lede="Every completion with the help it took, your quiz and placement results, and your milestones."
         actions={
-          <a href="/api/v1/me/export" className="mono" style={{ fontSize: 13 }}>
-            Download all data (JSON)
-          </a>
+          <ButtonLink href="/api/v1/me/export" download size="sm" variant="ghost">
+            Download my data
+          </ButtonLink>
         }
-      />
+      >
+        <Why label="What does the independence score mean?">
+          100 % means no hints, no solution and full confidence. A completion counts as independent at 85 % or more. Below that, the skills involved come back for review sooner, so the
+          schedule follows what you can actually do unaided.
+        </Why>
+      </PageHeader>
       <PageBody>
         <Panel title="Completions" meta={`${h.completions.length}`} flush>
           {h.completions.length ? (
@@ -47,15 +52,15 @@ export default async function HistoryPage() {
                 <tbody>
                   {h.completions.map((c) => (
                     <tr key={c.id}>
-                      <td className="mono faint" style={{ whiteSpace: 'nowrap' }}>
+                      <td className="num faint" style={{ whiteSpace: 'nowrap' }}>
                         {formatDate(c.completedAt)}
                       </td>
                       <td>
                         <Link href={`/projects/${c.projectSlug}`}>{c.title}</Link>
                       </td>
-                      <td>{c.solutionViewed ? <Tag tone="amber">solution</Tag> : HELP[c.hintsUsed] ?? `${c.hintsUsed} hints`}</td>
-                      <td className="mono">{c.confidence}/5</td>
-                      <td className={`${s.right} mono`}>{c.independent ? <Tag tone="ok">independent</Tag> : `${Math.round(c.performance * 100)}%`}</td>
+                      <td>{c.solutionViewed ? <Tag tone="amber">Solution</Tag> : HELP[c.hintsUsed] ?? `${c.hintsUsed} hints`}</td>
+                      <td className="num">{c.confidence}/5</td>
+                      <td className={`${s.right} num`}>{c.independent ? <Tag tone="ok">Independent</Tag> : `${Math.round(c.performance * 100)}%`}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -97,7 +102,7 @@ export default async function HistoryPage() {
                   <li key={a.id}>
                     <Link href="/placement">{a.title}</Link>
                     <span className={s.rowMeta}>{formatDate(a.completedAt)}</span>
-                    <span className="mono">
+                    <span className="num">
                       L{a.result.level} · {a.score}/{a.total}
                     </span>
                   </li>
@@ -106,7 +111,7 @@ export default async function HistoryPage() {
                   <li key={q.id}>
                     <Link href={`/quizzes/${q.quizSlug}`}>{q.title}</Link>
                     <span className={s.rowMeta}>{formatDate(q.completedAt)}</span>
-                    <span className="mono">
+                    <span className="num">
                       {q.score}/{q.total}
                     </span>
                   </li>
@@ -120,16 +125,40 @@ export default async function HistoryPage() {
           </Panel>
         </div>
 
-        <Panel title="Milestones" meta={`${earned.length}/${achievements.length}`}>
-          <ul className={s.achievements}>
-            {achievements.map((a) => (
-              <li key={a.slug} className={s.achievement} data-earned={Boolean(a.earnedAt)}>
-                <strong>{a.title}</strong>
-                <span>{a.description}</span>
-                {a.earnedAt ? <span className="mono" style={{ fontSize: 11.5 }}>{formatDate(a.earnedAt)}</span> : null}
-              </li>
-            ))}
-          </ul>
+        <Panel title="Milestones" meta={`${earned.length} of ${achievements.length}`}>
+          <div className="stack" style={{ gap: 12 }}>
+            {earned.length ? (
+              <ul className={s.achievements}>
+                {earned.map((a) => (
+                  <li key={a.slug} className={s.achievement} data-earned="true">
+                    <strong>{a.title}</strong>
+                    <span>{a.description}</span>
+                    <span className="faint" style={{ fontSize: 13 }}>
+                      {formatDate(a.earnedAt!)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <PointList className="faint" style={{ fontSize: 14 }} text="None earned yet. Milestones come from completed projects." />
+            )}
+            {earned.length < achievements.length ? (
+              <details className={s.fold}>
+                <summary>
+                  Still to earn <span className="faint">({achievements.length - earned.length})</span>
+                </summary>
+                <ul className={s.toEarn}>
+                  {achievements
+                    .filter((a) => !a.earnedAt)
+                    .map((a) => (
+                      <li key={a.slug}>
+                        <strong>{a.title}</strong> <span className="faint">{a.description}</span>
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            ) : null}
+          </div>
         </Panel>
 
         {abandoned.length ? (

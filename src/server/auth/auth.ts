@@ -14,7 +14,7 @@ function createAuth() {
   const production = process.env.NODE_ENV === 'production';
   const baseURL = process.env.BETTER_AUTH_URL;
   return betterAuth({
-    appName: 'Onshape CAD Academy',
+    appName: 'CADEMY for Onshape',
     baseURL,
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: baseURL ? [baseURL] : undefined,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { renderProse } from '../Prose';
+import { Points, renderProse } from '../Prose';
 import { Alert, Button } from '../ui';
 import s from './questions.module.css';
 
@@ -83,7 +83,7 @@ export function QuestionForm({
         <Button type="submit" variant="primary" busy={busy}>
           {confirmPartial && answered < questions.length ? 'Submit anyway' : submitLabel}
         </Button>
-        <span className="mono faint" style={{ fontSize: 13 }}>
+        <span className="num faint" style={{ fontSize: 13 }}>
           {answered}/{questions.length} answered
         </span>
       </div>
@@ -111,7 +111,7 @@ export function QuestionReview({ results }: { results: ReviewedQuestion[] }) {
                 </li>
               ))}
             </ul>
-            <p className={s.explanation}>{renderProse(r.explanation, {}, `rx${qi}`)}</p>
+            <Points className={s.explanation} text={r.explanation} />
           </div>
         </li>
       ))}

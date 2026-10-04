@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
+import { SketchSpinner } from '../shell/CadLoader';
+import { asPoints } from '../PointList';
 import s from './ui.module.css';
 
 type ButtonVariant = 'default' | 'primary' | 'ghost' | 'danger';
 
 function buttonClass(variant: ButtonVariant = 'default', size: 'md' | 'sm' = 'md', block = false, extra?: string) {
-  return [s.btn, variant !== 'default' && s[variant], size === 'sm' && s.sm, block && s.block, extra].filter(Boolean).join(' ');
+  // drafted*: the drawing-frame look shared by every button (globals.css)
+  const frame = variant === 'primary' ? 'drafted drafted-fill' : variant === 'ghost' ? 'drafted drafted-quiet' : 'drafted';
+  return [s.btn, frame, variant !== 'default' && s[variant], size === 'sm' && s.sm, block && s.block, extra].filter(Boolean).join(' ');
 }
 
 export function Button({
@@ -19,7 +23,7 @@ export function Button({
 }: ComponentProps<'button'> & { variant?: ButtonVariant; size?: 'md' | 'sm'; block?: boolean; busy?: boolean }) {
   return (
     <button type="button" className={buttonClass(variant, size, block, className)} aria-busy={busy || undefined} disabled={props.disabled || busy} {...props}>
-      {busy ? <span className={s.spinner} aria-hidden="true" /> : null}
+      {busy ? <SketchSpinner /> : null}
       {children}
     </button>
   );
@@ -64,6 +68,7 @@ export function Panel({
   children,
   flush,
   accent,
+  primary,
   className,
   id,
   as: Tag = 'section',
@@ -74,6 +79,8 @@ export function Panel({
   children: ReactNode;
   flush?: boolean;
   accent?: boolean;
+  /** The page's main element: gets the drawing-sheet corner ticks. Use once per page at most. */
+  primary?: boolean;
   className?: string;
   id?: string;
   as?: 'section' | 'div' | 'aside';
@@ -81,7 +88,7 @@ export function Panel({
 }) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <Tag className={[s.panel, 'ticks', accent && s.accentPanel, className].filter(Boolean).join(' ')} id={id} aria-labelledby={title ? labelledBy ?? headingId : undefined}>
+    <Tag className={[s.panel, primary && 'ticks', accent && s.accentPanel, className].filter(Boolean).join(' ')} id={id} aria-labelledby={title ? labelledBy ?? headingId : undefined}>
       {title || meta ? (
         <div className={s.panelHead}>
           {title ? (
@@ -114,19 +121,15 @@ export function DifficultyGauge({ value, max = 10 }: { value: number; max?: numb
   );
 }
 
-/** Progress drawn as a dimension line: ticks every 25 %, value label above the fill end. */
+/** Progress: a rounded bar with the percentage beside it. */
 export function ProgressRule({ value, label, done }: { value: number; label?: string; done?: boolean }) {
   const v = Math.max(0, Math.min(100, value));
   return (
-    <div className={s.rule} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} aria-label={label ?? 'Progress'}>
-      <div className={s.ruleTrack} />
-      {[0, 25, 50, 75, 100].map((tk) => (
-        <span key={tk} className={s.ruleTick} style={{ left: `calc(${tk}% - ${tk === 100 ? 1 : 0}px)` }} />
-      ))}
-      <div className={[s.ruleFill, done && s.done].filter(Boolean).join(' ')} style={{ width: `${v}%` }} />
-      <span className={s.ruleLabel} style={{ left: `${Math.min(96, Math.max(4, v))}%` }}>
-        {Math.round(v)}%
-      </span>
+    <div className={s.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} aria-label={label ?? 'Progress'}>
+      <div className={s.track}>
+        <div className={[s.fill, done && s.done].filter(Boolean).join(' ')} style={{ width: `${v}%` }} />
+      </div>
+      <span className={s.pct}>{Math.round(v)}%</span>
     </div>
   );
 }
@@ -157,7 +160,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
       <div className="stack" style={{ gap: 8 }}>
         <div>
           <strong>{title}</strong>
-          {children ? <div>{children}</div> : null}
+          {children ? <div>{asPoints(children)}</div> : null}
         </div>
         {action}
       </div>
@@ -215,6 +218,20 @@ export function KeyValues({ items }: { items: [ReactNode, ReactNode][] }) {
   );
 }
 
+/** Small busy indicator: a sketch rectangle being traced (see shell/CadLoader). */
 export function Spinner() {
-  return <span className={s.spinner} aria-hidden="true" />;
+  return <SketchSpinner />;
+}
+
+/**
+ * A short explanation for something that may look odd at first ("Why can't it see my
+ * model?"), closed until asked for so it never adds to the page's reading load.
+ */
+export function Why({ children, label = 'Why?', className }: { children: ReactNode; label?: string; className?: string }) {
+  return (
+    <details className={[s.why, className].filter(Boolean).join(' ')}>
+      <summary>{label}</summary>
+      <span className={s.whyBody}>{asPoints(children)}</span>
+    </details>
+  );
 }

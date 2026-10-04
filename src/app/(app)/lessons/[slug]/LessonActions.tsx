@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IconArrowRight, IconCheck } from '@/components/icons';
 import { Alert, Button, ButtonLink } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api-client';
+import { PointList } from '@/components/PointList';
 
 /** Records that the lesson was opened, and lets the learner mark it as learned. */
 export function LessonActions({ slug, initialStatus, nextProject }: { slug: string; initialStatus: 'started' | 'completed' | null; nextProject: { slug: string; code: string; title: string } | null }) {
@@ -57,9 +58,7 @@ export function LessonActions({ slug, initialStatus, nextProject }: { slug: stri
           </ButtonLink>
         ) : null}
       </div>
-      <p className="faint" style={{ fontSize: 13 }}>
-        Lessons only record that you have seen a tool. Skill levels come from projects and quizzes.
-      </p>
+      <PointList className="faint" style={{ fontSize: 13 }} text="Lessons only record that you have seen a tool. Skill levels come from projects and quizzes." />
     </div>
   );
 }

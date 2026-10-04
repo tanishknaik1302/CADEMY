@@ -4,7 +4,7 @@ import { contactEmail, siteOwner } from '@/lib/contact';
 import { LEGAL_UPDATED } from '@/lib/legal';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = { title: 'Privacy Policy', description: 'What the CAD Academy stores about you, why, who can see it, and how to get it or delete it.' };
+export const metadata: Metadata = { title: 'Privacy Policy', description: 'What CADEMY stores about you, why, who can see it, and how to get it or delete it.' };
 
 export default function PrivacyPage() {
   const email = contactEmail();
@@ -14,18 +14,21 @@ export default function PrivacyPage() {
       <header className={s.head}>
         <h1>Privacy Policy</h1>
         <p className={s.meta}>Last updated {LEGAL_UPDATED}</p>
-        <p className={s.summary}>
-          In short: we store your account and your learning progress so the site works, nothing else. No analytics, no advertising, no tracking, and nothing is sold or shared for marketing. You can
-          download or delete everything at any time.
-        </p>
+        <ul className={s.summary}>
+          <li>We store your account and your learning progress so the site works, nothing else.</li>
+          <li>No analytics, no advertising, no tracking, and nothing is sold or shared for marketing.</li>
+          <li>You can download or delete everything at any time.</li>
+        </ul>
       </header>
 
       <section>
         <h2>Who runs this site</h2>
-        <p>
-          CAD Academy is an independent learning site, not affiliated with Onshape or PTC. It is run by <strong>{owner}</strong>, who is responsible for your data and can be reached at{' '}
-          <a href={`mailto:${email}`}>{email}</a>.
-        </p>
+        <ul>
+          <li>CADEMY is an independent learning site, not affiliated with Onshape or PTC.</li>
+          <li>
+            It is run by <strong>{owner}</strong>, who is responsible for your data and can be reached at <a href={`mailto:${email}`}>{email}</a>.
+          </li>
+        </ul>
       </section>
 
       <section>
@@ -51,10 +54,11 @@ export default function PrivacyPage() {
             <strong>An activity log:</strong> what you did and when, including when you signed in and when you accepted these terms.
           </li>
         </ul>
-        <p>
-          We ask only for what the site uses. To stop abuse, the site counts requests per account, or per network address for sign-in attempts and signed-out requests. Each counter holds only
-          that key, a number and a time, restarts after at most an hour, and is not linked to your learning records.
-        </p>
+        <ul>
+          <li>We ask only for what the site uses.</li>
+          <li>To stop abuse, the site counts requests per account, or per network address for sign-in attempts and signed-out requests.</li>
+          <li>Each counter holds only that key, a number and a time, restarts after at most an hour, and is not linked to your learning records.</li>
+        </ul>
       </section>
 
       <section>
@@ -69,10 +73,10 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Why we use it</h2>
-        <p>
-          To provide the service you sign up for: keeping you signed in, saving your progress, recommending what to do next and showing your history. Rate limiting and sign-in records are kept to
-          protect accounts and the site from abuse.
-        </p>
+        <ul>
+          <li>To provide the service you sign up for: keeping you signed in, saving your progress, recommending what to do next and showing your history.</li>
+          <li>Rate limiting and sign-in records are kept to protect accounts and the site from abuse.</li>
+        </ul>
       </section>
 
       <section>
@@ -93,10 +97,12 @@ export default function PrivacyPage() {
 
       <section>
         <h2>How long we keep it</h2>
-        <p>
-          For as long as you have an account. Deleting your account removes everything listed above from the live database straight away; copies in the hosting provider&apos;s backups expire
-          on their normal schedule. Sessions end after 30 days, and password reset links after one hour.
-        </p>
+        <ul>
+          <li>For as long as you have an account.</li>
+          <li>Deleting your account removes everything listed above from the live database straight away.</li>
+          <li>Copies in the hosting provider&apos;s backups expire on their normal schedule.</li>
+          <li>Sessions end after 30 days, and password reset links after one hour.</li>
+        </ul>
       </section>
 
       <section>
@@ -121,19 +127,29 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Cookies</h2>
-        <p>
-          The site uses a single cookie that keeps you signed in. See the <Link href="/cookies">Cookie Policy</Link>.
-        </p>
+        <ul>
+          <li>The site uses a single cookie that keeps you signed in.</li>
+          <li>Two small settings stay in your browser only: your light or dark choice, and whether you have already been offered the tutorial.</li>
+          <li>
+            Details are in the <Link href="/cookies">Cookie Policy</Link>.
+          </li>
+        </ul>
       </section>
 
       <section>
         <h2>Age</h2>
-        <p>You must be at least 13 to create an account. If you are under the age where you can consent to this yourself in your country, ask a parent or guardian first.</p>
+        <ul>
+          <li>You must be at least 13 to create an account.</li>
+          <li>If you are under the age where you can consent to this yourself in your country, ask a parent or guardian first.</li>
+        </ul>
       </section>
 
       <section>
         <h2>Changes</h2>
-        <p>If this policy changes, the date at the top changes too. If a change affects what we store or who sees it, we will say so on the site before it applies.</p>
+        <ul>
+          <li>If this policy changes, the date at the top changes too.</li>
+          <li>If a change affects what we store or who sees it, we will say so on the site before it applies.</li>
+        </ul>
       </section>
     </article>
   );

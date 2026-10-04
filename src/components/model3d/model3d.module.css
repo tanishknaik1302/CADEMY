@@ -1,0 +1,207 @@
+/* Parts in 3D: the interactive viewer on project pages, the floating stages (Learn pages and
+   the landing page) and the jet beside the sign-in and sign-up forms. */
+
+/* the viewer */
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.viewerCanvas {
+  position: relative;
+  height: clamp(280px, 46vh, 460px);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--ws-bg-top), var(--ws-bg-bottom));
+  overflow: hidden;
+  touch-action: none;
+}
+.viewerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.viewerHint {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.viewerButton {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: var(--bg-1);
+  color: var(--text);
+  font: 500 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+.viewerButton:hover {
+  background: var(--bg-2);
+}
+.viewerNote {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* floating stages */
+.stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  height: clamp(300px, 44vh, 440px);
+  margin-bottom: 18px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--ws-bg-top), var(--ws-bg-bottom));
+}
+.stageHint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text-3);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(-9999px, 0, 0);
+  will-change: transform;
+}
+.labelInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+}
+.tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 11px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-1);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  max-width: var(--tag-max, 240px);
+  overflow-wrap: break-word;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.tag:hover {
+  text-decoration: none;
+  color: var(--text);
+}
+.tag[data-state='hover'],
+.tag[data-state='active'],
+.tag[data-state='current'] {
+  border-color: var(--hi-line);
+}
+.tagName {
+  font: 600 13px/1.25 var(--font-sans);
+}
+.tagSub {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-3);
+}
+.tagCurrent {
+  margin-top: 2px;
+  font: 600 11.5px/1.2 var(--font-sans);
+  color: var(--hi);
+}
+@media (max-width: 640px) {
+  .stage {
+    height: clamp(260px, 40vh, 360px);
+  }
+}
+
+/* the landing page: the same part as a 3D model and as a drawing */
+.printAndModel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.printAndModel > :not(:first-child) {
+  align-self: stretch;
+}
+
+/* while the part is being built */
+.viewerLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+/* the jet beside the sign-in and sign-up forms */
+.jet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  touch-action: none;
+  cursor: grab;
+}
+.jet:active {
+  cursor: grabbing;
+}
+
+/* a stage that is the whole page's menu (Learn, levels, modules) */
+.stageTall {
+  height: clamp(440px, 72vh, 760px);
+}
+.tagLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+}
+.tagLine > * {
+  white-space: nowrap;
+}
+/* touch screens: one finger scrolls the page (camera-controls sets touch-action: none inline on
+   the canvas's container, so this needs !important); two fingers turn the stage */
+.stage[data-touch] > div:first-child,
+.stage[data-touch] canvas {
+  touch-action: pan-y !important;
+}
+/* phones: two platforms across, so the menu grows with its rows instead of squeezing them */
+@media (max-width: 560px) {
+  .stageTall {
+    height: max(440px, calc(var(--rows, 3) * 165px + 60px));
+  }
+}

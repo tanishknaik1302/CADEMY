@@ -23,7 +23,7 @@ export default async function SavedPage() {
 
   return (
     <>
-      <PageHeader eyebrow={<span>Workshop</span>} title="Saved" lede="Projects, lessons and skills you bookmarked. Use the Save button on any of them to add it here." />
+      <PageHeader title="Saved" lede="Projects, lessons and skills you saved with their Save button." />
       <PageBody>
         {items.length === 0 ? (
           <EmptyState icon={<IconBookmark />} title="Nothing saved yet">

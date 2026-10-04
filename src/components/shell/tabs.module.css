@@ -1,25 +1,27 @@
 .tabs {
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border: 2px solid var(--line-2);
+  gap: 2px;
+  padding: 3px;
+  border: var(--box-w) solid var(--box-line);
   border-radius: var(--radius);
-  background: rgba(13, 25, 37, 0.7);
+  background: var(--surface);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-  animation: fade 0.3s ease both;
 }
 .tab {
   position: relative;
-  padding: 7px 14px;
-  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: var(--radius-sm);
   color: var(--text-2);
   font: 500 14px/1.2 var(--font-sans);
   white-space: nowrap;
   transition:
-    color 0.2s var(--ease-out),
-    background 0.25s var(--ease-out);
+    color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out);
 }
 .tab:hover {
   color: var(--text);
@@ -27,6 +29,10 @@
   text-decoration: none;
 }
 .tab[aria-current='page'] {
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-dim);
+  font-weight: 600;
+}
+.tab[aria-current='page']:hover {
+  color: var(--accent-text);
 }

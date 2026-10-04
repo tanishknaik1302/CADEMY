@@ -5,9 +5,9 @@
 }
 
 .course {
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(12, 23, 34, 0.7);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   scroll-margin-top: 16px;
   transition:
     border-color 0.3s var(--ease-out),
@@ -31,7 +31,7 @@
   border-radius: var(--radius);
 }
 .courseHead:hover {
-  background: rgba(226, 236, 244, 0.05);
+  background: var(--accent-dim);
 }
 .courseHead svg {
   color: var(--text-3);
@@ -48,9 +48,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: 50%;
-  font: 600 22px/1 var(--font-cond);
+  font: 600 18.5px/1 var(--font-sans);
   transition:
     border-color 0.3s,
     color 0.3s;
@@ -66,8 +66,8 @@
   min-width: 0;
 }
 .courseTitle {
-  font: 600 21px/1.15 var(--font-cond);
-  letter-spacing: 0.01em;
+  font: 600 17.5px/1.15 var(--font-sans);
+  letter-spacing: -0.01em;
 }
 .courseSub {
   color: var(--text-2);
@@ -136,9 +136,9 @@
 }
 
 .module {
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(10, 20, 30, 0.55);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
   padding: 14px 16px 12px;
   display: flex;
   flex-direction: column;
@@ -158,7 +158,7 @@
   font-size: 16px;
 }
 .moduleCode {
-  font: 500 13px/1 var(--font-mono);
+  font: 500 13px/1 var(--font-sans);
   color: var(--text-3);
   margin-right: 4px;
 }
@@ -197,7 +197,7 @@
   color: var(--accent-strong);
 }
 .pCode {
-  font: 400 12.5px/1 var(--font-mono);
+  font: 400 12.5px/1 var(--font-sans);
   color: var(--text-3);
 }
 .pTitle {
@@ -227,7 +227,7 @@
   justify-content: flex-end;
 }
 .pMin {
-  font: 400 12.5px/1 var(--font-mono);
+  font: 400 12.5px/1 var(--font-sans);
   color: var(--text-3);
   text-align: right;
 }
@@ -280,7 +280,7 @@
 .lessons li a {
   display: inline-block;
   padding: 3px 10px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text-2);
   transition:
@@ -304,7 +304,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius);
 }
 .mark[data-status='in_progress'] {

@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { authClient } from '@/lib/auth-client';
-import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconFlag, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
+import { ONSHAPE_DOCUMENTS_URL } from '@/lib/onshape-url';
+import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconExternal, IconFlag, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
 import { Wordmark } from './Logo';
 import { NAV_SECTIONS, sectionFor, type NavSection } from './nav';
 import { SectionTabs } from './SectionTabs';
+import { SiteTourButton, TourButton, TourProvider } from '../tour/Tour';
+import { ThemeToggle } from './ThemeToggle';
 import s from './shell.module.css';
 
 const ICONS: Record<NavSection['id'], (p: { size?: number }) => ReactNode> = {
@@ -53,6 +56,7 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
   const close = () => setOpen(false);
 
   return (
+    <TourProvider setMenuOpen={setOpen}>
     <div className={s.shell}>
       <header className={s.mobileBar}>
         <Link href="/dashboard" aria-label="Home" onClick={close}>
@@ -67,12 +71,12 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
         <Link href="/dashboard" className={s.brand} onClick={close}>
           <Wordmark />
         </Link>
-        <ul className={s.primary}>
+        <ul className={s.primary} data-tour="nav">
           {NAV_SECTIONS.map((n) => {
             const Icon = ICONS[n.id];
             const active = current?.id === n.id;
             return (
-              <li key={n.id}>
+              <li key={n.id} data-tour={`nav-${n.id}`}>
                 <Link href={n.href} className={s.navItem} aria-current={active ? 'page' : undefined} onClick={close}>
                   <Icon size={18} />
                   <span>{n.label}</span>
@@ -80,9 +84,17 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
               </li>
             );
           })}
+          {/* Onshape itself, one click away: every project is modelled there, in another tab */}
+          <li data-tour="nav-onshape">
+            <a href={ONSHAPE_DOCUMENTS_URL} target="_blank" rel="noopener noreferrer" className={s.navItem} onClick={close}>
+              <IconExternal size={18} />
+              <span>Open Onshape</span>
+              <span className="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </li>
         </ul>
         <div className={s.navFoot}>
-          <ul>
+          <ul data-tour="nav-tools">
             <li>
               <Link href="/search" className={s.navItem} aria-current={pathname === '/search' ? 'page' : undefined} onClick={close}>
                 <IconSearch size={17} />
@@ -102,6 +114,12 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
                 <span>Settings</span>
               </Link>
             </li>
+            <li>
+              <TourButton className={s.navItem} onStart={close} />
+            </li>
+            <li>
+              <SiteTourButton className={s.navItem} onStart={close} />
+            </li>
             {isAdmin ? (
               <li>
                 <Link href="/admin" className={s.navItem} aria-current={pathname.startsWith('/admin') ? 'page' : undefined} onClick={close}>
@@ -115,7 +133,8 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
             <span className={s.userName} title={userName}>
               {userName}
             </span>
-            <button type="button" className={s.signOut} onClick={signOut} disabled={signingOut} aria-label="Sign out" title="Sign out">
+            <ThemeToggle className={s.iconButton} />
+            <button type="button" className={s.iconButton} onClick={signOut} disabled={signingOut} aria-label="Sign out" title="Sign out">
               <IconSignOut size={16} />
             </button>
           </div>
@@ -134,5 +153,6 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
         </div>
       </main>
     </div>
+    </TourProvider>
   );
 }

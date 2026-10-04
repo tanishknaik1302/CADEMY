@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BookmarkButton } from '@/components/learning/BookmarkButton';
+import { MODEL_VIEW_MAX_DIFFICULTY, modelFor } from '@/curriculum/models';
 import type { DrawingItem } from '@/curriculum/types';
 import { proseToText } from '@/lib/prose-text';
 import { requireUser } from '@/server/auth/session';
@@ -39,6 +40,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const prev = pos > 0 ? ordered[pos - 1] : undefined;
   const next = pos >= 0 && pos < ordered.length - 1 ? ordered[pos + 1] : undefined;
 
+  // the 3D model sits beside the drawing on the easier projects; later, the drawing stands alone
+  const model = p.difficulty <= MODEL_VIEW_MAX_DIFFICULTY ? modelFor(slug, p.dimensions) : null;
   const drawing = p.drawing ? { views: p.drawing.views.map((v) => ({ name: v.name, items: v.items as DrawingItem[] })), notes: p.drawing.notes } : null;
 
   return (
@@ -75,6 +78,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         related: detail.related,
       }}
       drawing={drawing}
+      model={model}
       initialProgress={progress}
       note={note?.body ?? ''}
       units={profile.units}

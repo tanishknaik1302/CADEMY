@@ -37,3 +37,6 @@ Thumbs.db
 
 # the original single-page prototype, kept on disk for reference only
 legacy/
+
+# notes for the next Claude session
+HANDOFF.md

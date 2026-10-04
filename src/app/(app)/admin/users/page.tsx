@@ -80,8 +80,8 @@ export default async function AdminAccountsPage({ searchParams }: { searchParams
                           <span className="faint">never</span>
                         )}
                       </td>
-                      <td className="mono num">{a.signIns}</td>
-                      <td className="mono num">{a.projectsCompleted}</td>
+                      <td className="num">{a.signIns}</td>
+                      <td className="num">{a.projectsCompleted}</td>
                       <td>{a.setupDone ? 'Done' : <span className="faint">Not yet</span>}</td>
                     </tr>
                   ))}

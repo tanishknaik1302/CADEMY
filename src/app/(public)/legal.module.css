@@ -14,13 +14,13 @@
   flex-direction: column;
   gap: 10px;
   padding-bottom: 18px;
-  border-bottom: 2px solid var(--line-3);
+  border-bottom: 1px solid var(--line-2);
 }
 .head h1 {
-  font: 600 clamp(30px, 4vw, 40px) / 1.05 var(--font-cond);
+  font: 600 clamp(25px, 3.4vw, 33.5px) / 1.05 var(--font-sans);
 }
 .meta {
-  font: 500 12px/1.4 var(--font-mono);
+  font: 500 12px/1.4 var(--font-sans);
   color: var(--text-3);
 }
 .summary {
@@ -34,14 +34,14 @@
   counter-increment: clause;
 }
 .doc h2 {
-  font: 600 21px/1.2 var(--font-cond);
+  font: 600 17.5px/1.2 var(--font-sans);
 }
 .doc h2::before {
   content: counter(clause) '.';
   display: inline-block;
   min-width: 1.8em;
   color: var(--text-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 15px;
 }
 .doc p,
@@ -70,5 +70,5 @@
 }
 .scroll {
   overflow-x: auto;
-  border: 2px solid var(--line-2);
+  border: var(--box-w) solid var(--box-line);
 }

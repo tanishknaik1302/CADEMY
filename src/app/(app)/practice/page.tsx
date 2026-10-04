@@ -19,7 +19,7 @@ export default async function PracticePage() {
 
   return (
     <>
-      <PageHeader eyebrow={<span>Practice</span>} title="Practice" lede="Short, deliberate practice outside the main sequence." />
+      <PageHeader title="Practice" lede="Short practice outside the main sequence: today's plan, a random challenge, and skills due for review." />
       <PageBody>
         {daily ? (
           <ol className={s.today} aria-label="Today's practice">

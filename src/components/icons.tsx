@@ -186,3 +186,26 @@ export const IconFlag = (p: IconProps) => (
     <path d="M4.5 17.5V3M4.5 3.5h10l-2.5 3.5 2.5 3.5h-10" />
   </Icon>
 );
+export const IconSun = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="10" r="3.25" />
+    <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" />
+  </Icon>
+);
+export const IconMoon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M15.5 12.3A6 6 0 017.7 4.5a6 6 0 107.8 7.8z" />
+  </Icon>
+);
+export const IconHelp = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="10" r="7.25" />
+    <path d="M7.9 7.7a2.2 2.2 0 014.2.9c0 1.5-2.1 1.8-2.1 3.1M10 14.4v.1" />
+  </Icon>
+);
+export const IconCompass = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="10" r="7.25" />
+    <path d="M12.8 7.2l-1.6 4-4 1.6 1.6-4z" />
+  </Icon>
+);

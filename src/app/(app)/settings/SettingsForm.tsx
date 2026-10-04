@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, Field, Panel, Segmented } from '@/components/ui';
+import { Alert, Button, Field, Panel, Segmented, Why } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api-client';
+import { PointList } from '@/components/PointList';
 
 interface Values {
   displayName: string;
@@ -63,10 +64,11 @@ export function SettingsForm({ initial }: { initial: Values }) {
             ]}
             onChange={(x) => set('units', x)}
           />
-          <p className="faint" style={{ fontSize: 13 }}>
-            Every project is specified in millimetres. Imperial display converts drawings and dimension tables to inches (three decimals) and keeps the exact metric value beside it in the
-            text. Measurements you report are always entered in millimetres, as Onshape shows them in a metric document.
-          </p>
+          <PointList className="faint" style={{ fontSize: 14 }} text="Imperial converts drawings and dimension tables to inches. Measurements you report are always entered in millimetres." />
+          <Why label="Why millimetres for measurements?">
+            Every project is designed in millimetres and its Onshape document is set to millimetres, so the values Onshape&apos;s Measure and Mass properties tools show you match the drawing
+            exactly. Converting them by hand would only add rounding.
+          </Why>
         </div>
       </Panel>
 
@@ -87,7 +89,7 @@ export function SettingsForm({ initial }: { initial: Values }) {
             <input type="checkbox" checked={v.remindReview} onChange={(e) => set('remindReview', e.target.checked)} />
             Show skills due for review on the dashboard
           </label>
-          <p className="faint" style={{ fontSize: 13 }}>The academy does not send reminder emails. These settings only change what the dashboard shows.</p>
+          <p className="faint" style={{ fontSize: 13 }}>CADEMY does not send reminder emails. These settings only change what the dashboard shows.</p>
         </div>
       </Panel>
 

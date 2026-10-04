@@ -12,16 +12,13 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  animation: enter 0.4s var(--ease-out) both;
 }
 .crumbs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
-  font: 500 11.5px/1.3 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 14px/1.3 var(--font-sans);
   color: var(--text-3);
 }
 .crumbs a {
@@ -33,34 +30,114 @@
   text-decoration: underline;
 }
 
+/* The rail's area spans both rows, so it stays sticky from the overview down to prev/next. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 24px;
+  grid-template-areas:
+    'lead rail'
+    'main rail';
+  column-gap: 24px;
+  row-gap: 28px;
   align-items: start;
 }
+.lead,
 .main {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 28px;
   min-width: 0;
 }
+.lead {
+  grid-area: lead;
+}
+.main {
+  grid-area: main;
+}
 .rail {
+  grid-area: rail;
   position: sticky;
   top: calc(var(--frame) + 18px);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  animation: enter 0.5s 0.15s var(--ease-out) both;
 }
 .railCard {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--line-2);
+  gap: 12px;
+  padding: 18px;
+  border: var(--box-w) solid var(--box-line);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.railTitle {
+  font: 600 15px/1.3 var(--font-sans);
+}
+.railStatus {
+  font: 500 13px/1.3 var(--font-sans);
+  color: var(--text-3);
+}
+.reportLink {
+  font-size: 14px;
+  color: var(--text-2);
+  padding: 0 4px;
+}
+.related {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 72ch;
+  color: var(--text-2);
+  font-size: 14.5px;
+}
+/* the same reading measure as the step text, evidence help and the solution */
+.reading {
+  max-width: 72ch;
+}
+.blindRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fold {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.fold > summary {
+  cursor: pointer;
+  font: 600 14px/1.4 var(--font-sans);
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 16px;
+  color: var(--text-3);
+  transition: transform 0.2s var(--ease-out);
+}
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.fold > summary .faint {
+  font-weight: 400;
+}
+.fold > ul {
+  margin-top: 10px;
+}
+.foldBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
 }
 .nextAction {
   font-size: 13.5px;
@@ -72,10 +149,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 .toc ul {
   list-style: none;
@@ -84,7 +159,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-left: 1px solid var(--line-2);
+  border-left: 1px solid var(--line);
 }
 .toc a {
   position: relative;
@@ -104,13 +179,13 @@
 .toc a::before {
   content: '';
   position: absolute;
-  left: -1px;
+  left: -2px;
   top: 50%;
   width: 2px;
   height: 0;
   background: var(--accent);
   transform: translateY(-50%);
-  transition: height 0.3s var(--ease-out);
+  transition: height 0.2s var(--ease-out);
 }
 .toc a:hover {
   color: var(--text);
@@ -130,7 +205,7 @@
   gap: 6px;
 }
 .count {
-  font: 400 11.5px/1 var(--font-mono);
+  font: 500 12.5px/1 var(--font-sans);
   color: var(--text-3);
 }
 
@@ -140,8 +215,13 @@
 }
 
 @media (max-width: 1100px) {
+  /* look, then start and the Onshape link, then do */
   .layout {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'lead'
+      'rail'
+      'main';
   }
   .rail {
     position: static;
@@ -161,7 +241,7 @@
     padding: 8px 2px;
     margin: 0 -2px;
     background: var(--bg);
-    border-bottom: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line);
     scrollbar-width: none;
   }
   .jumpBar a {
@@ -169,10 +249,10 @@
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    border: 1px solid var(--line-2);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     color: var(--text-2);
-    font-size: 13px;
+    font-size: 13.5px;
     text-decoration: none;
     white-space: nowrap;
     transition:
@@ -189,8 +269,6 @@
     text-decoration: none;
   }
 }
-@media (max-width: 900px) {
-}
 @media (max-width: 640px) {
   .rail {
     grid-template-columns: 1fr;
@@ -201,10 +279,10 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  gap: 16px;
+  padding: 24px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   scroll-margin-top: calc(var(--frame) + 18px);
 }
@@ -216,86 +294,70 @@
 @media (max-width: 900px) {
   .section {
     scroll-margin-top: calc(var(--frame) + 118px);
-    padding: 14px;
+    padding: 16px;
   }
   /* below the sticky mobile bar */
   .jumpBar {
     top: calc(var(--frame) + 55px);
   }
 }
+/* no rule under the heading: the section card already frames it */
 .sectionHead {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
 }
 .sectionHead h2 {
+  margin-right: auto;
   font: 600 22px/1.2 var(--font-sans);
   letter-spacing: -0.01em;
 }
 
-/* Title block, styled like the block in the corner of a drawing sheet */
-.titleBlock {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line-3);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--bg-inset);
-  animation: enter 0.5s var(--ease-out) both;
-}
-.tbCell {
+/* Project header: code and name, what you are making, then four quiet facts. */
+.header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 9px 12px;
-  border-right: 1px solid var(--line-2);
-  border-bottom: 1px solid var(--line-2);
-  min-width: 0;
+  gap: 10px;
 }
-.tbLabel {
-  font: 500 10px/1.2 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.headCode {
+  font: 600 13px/1 var(--font-sans);
+  color: var(--accent-text);
+}
+.headTitle {
+  font: 650 clamp(24px, 2.8vw, 32px) / 1.15 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 2px 0 0;
+}
+.facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.facts dt {
+  font: 500 12.5px/1.2 var(--font-sans);
   color: var(--text-3);
 }
-.tbValue {
+.facts dd {
+  margin: 0;
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  font: 500 15px/1.2 var(--font-mono);
-  color: var(--text);
+  gap: 8px;
+  font: 600 14.5px/1.3 var(--font-sans);
 }
 .nowrap {
   white-space: nowrap;
 }
-.tbTitle {
-  grid-column: span 3;
-}
-.tbTitle h1 {
-  font: 600 clamp(26px, 3.2vw, 38px) / 1.05 var(--font-cond);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.tbWide {
-  grid-column: 1 / -1;
-  border-bottom: 0;
-}
-/* Row 1: drawing number + title. Row 2: six attribute cells. Row 3: skill chips. */
-@media (max-width: 760px) {
-  .titleBlock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row dense;
-  }
-  .tbTitle,
-  .tbWide {
-    grid-column: 1 / -1;
-  }
+.newSkills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .chips {
   display: flex;
@@ -307,9 +369,9 @@
   align-items: center;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
-  background: var(--accent-dim);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text);
   font-size: 13px;
   transition:
@@ -317,12 +379,12 @@
     transform 0.2s var(--ease-out);
 }
 .chip:hover {
-  background: rgba(233, 240, 245, 0.14);
+  background: var(--bg-2);
   text-decoration: none;
   color: var(--text);
 }
 .guidanceNote {
-  font: 400 12.5px/1.4 var(--font-mono);
+  font: 400 14px/1.45 var(--font-sans);
   color: var(--text-3);
 }
 .goalGrid {
@@ -338,6 +400,7 @@
 .summary {
   font-size: 17px;
   color: var(--text);
+  max-width: 62ch;
 }
 .prereq {
   font-size: 14px;
@@ -358,47 +421,14 @@
   color: var(--accent);
 }
 .numbered li::marker {
-  font: 500 12px var(--font-mono);
+  font: 500 12px var(--font-sans);
   color: var(--accent-strong);
 }
 
-/* drawing section */
-.dimDetails {
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--bg-inset);
-}
-.dimDetails summary {
-  cursor: pointer;
-  padding: 10px 14px;
-  font-weight: 600;
-  font-size: 14px;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dimDetails summary::-webkit-details-marker {
-  display: none;
-}
-.dimDetails summary::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
-  transform: rotate(-45deg);
-  transition: transform 0.2s var(--ease-out);
-}
-.dimDetails[open] summary::before {
-  transform: rotate(45deg);
-}
-.dimDetails[open] .tableScroll {
-  animation: enter 0.35s var(--ease-out) both;
-}
+/* drawing section: the dimension table uses the page's one disclosure style (.fold) */
 .tableScroll {
   overflow-x: auto;
-  border-top: 1px solid var(--line);
+  margin-top: 10px;
 }
 .dimTable td,
 .dimTable th {
@@ -434,9 +464,11 @@
   }
 }
 .concepts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.concepts .label {
+  margin-right: 6px;
 }
 
 /* steps */
@@ -447,9 +479,14 @@
   gap: 14px;
   flex-wrap: wrap;
   padding: 12px 14px;
-  border: 1px dashed var(--accent-line);
   border-radius: var(--radius);
   background: var(--accent-dim);
+}
+/* at this width the rail's Start button sits just above the steps; one is enough */
+@media (max-width: 1100px) {
+  .startStrip > :not(p) {
+    display: none;
+  }
 }
 .blindToggle {
   display: grid;
@@ -462,34 +499,33 @@
 .blindToggle input {
   margin-top: 3px;
 }
+/* Steps are rows of one list, separated by rules, not a stack of separate boxes. */
 .steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
-.steps li {
+/* only the step rows: the point-form text inside a step has its own plain list items */
+.steps > li {
   display: grid;
   grid-template-columns: 22px 30px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
-  padding: 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--bg-inset);
-  transition:
-    border-color 0.25s var(--ease-out),
-    background 0.25s var(--ease-out),
-    opacity 0.25s var(--ease-out);
+  padding: 14px 6px;
+  transition: background 0.15s var(--ease-out);
 }
-.steps li:hover {
-  border-color: var(--line-3);
+.steps > li + li {
+  border-top: 1px solid var(--line);
 }
-.steps li[data-done='true'] {
-  border-color: var(--accent-line);
-  background: var(--bg-inset);
+/* the step to continue from; the accent is kept for this, so rows have no hover tint */
+.steps > li[aria-current='step'] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.steps > li[aria-current='step'] .stepNo {
+  border-color: var(--accent);
+  color: var(--text);
 }
 .stepCheck {
   padding-top: 5px;
@@ -500,9 +536,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--line-3);
+  border: 1px solid var(--line-2);
   border-radius: 50%;
-  font: 600 13px/1 var(--font-mono);
+  font: 600 13px/1 var(--font-sans);
   color: var(--text-2);
   transition:
     background 0.25s var(--ease-out),
@@ -510,7 +546,7 @@
     color 0.25s var(--ease-out),
     transform 0.3s var(--ease-out);
 }
-.steps li[data-done='true'] .stepNo {
+.steps > li[data-done='true'] .stepNo {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
@@ -526,8 +562,9 @@
 .stepTitle {
   font-size: 16px;
 }
-.steps li[data-done='true'] .stepTitle,
-.steps li[data-done='true'] .stepBody p {
+.steps > li[data-done='true'] .stepTitle,
+.steps > li[data-done='true'] .stepBody p,
+.steps > li[data-done='true'] .stepBody li {
   color: var(--text-3);
 }
 .allDone {
@@ -556,16 +593,15 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-width: 72ch;
 }
+/* one left rule per hint, like the mistakes list, so revealed hints do not stack as boxes */
 .hint {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 14px;
-  border: 1px solid var(--hi-line);
-  border-left: 1px solid var(--line-3);
-  border-radius: var(--radius);
-  background: var(--hi-dim);
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--hi-line);
   font-size: 14.5px;
   animation: pop 0.45s var(--ease-out) both;
 }
@@ -573,9 +609,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 500 11px/1.3 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 500 12.5px/1.3 var(--font-sans);
   color: var(--hi);
 }
 .confirm {
@@ -596,6 +630,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-width: 72ch;
 }
 .checkRow {
   display: grid;
@@ -616,14 +651,19 @@
 .checkRow input {
   margin-top: 3px;
 }
+/* measurements read as one ruled list rather than a stack of inset boxes */
 .evidence {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--bg-inset);
+}
+.evidence + .evidence {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.optional {
+  font: 400 13px/1.3 var(--font-sans);
+  color: var(--text-3);
 }
 .evLabel {
   display: flex;
@@ -669,6 +709,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-width: 72ch;
 }
 .mistakes li {
   display: flex;
@@ -683,7 +724,7 @@
 .completeBox {
   padding: 14px;
   border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-inset);
 }
 .confidence {
@@ -710,7 +751,7 @@
   align-items: flex-start;
   gap: 4px;
   padding: 8px 10px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
   font-size: 13px;
@@ -769,8 +810,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
   color: var(--text);
   transition:
@@ -791,7 +832,7 @@
 /* completion report */
 .report {
   border: 1px solid var(--ok-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
   animation: pop 0.55s var(--ease-out) both;
 }

@@ -25,7 +25,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader eyebrow={<span>Workshop</span>} title="Notes" lede="Everything you have written on projects, lessons and skills, newest first. Edit a note from its page; it saves as you type." />
+      <PageHeader title="Notes" lede="Everything you have written on projects, lessons and skills, newest first. Edit a note on its page." />
       <PageBody>
         <form className={s.filters} role="search" action="/notes">
           <input type="search" name="q" defaultValue={q ?? ''} placeholder="Search your notes" aria-label="Search your notes" style={{ maxWidth: 320 }} />
@@ -38,7 +38,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
           <button type="submit" className="visually-hidden">
             Filter
           </button>
-          <span className="mono faint" style={{ fontSize: 12.5 }}>
+          <span className="num faint" style={{ fontSize: 12.5 }}>
             {notes.length} of {all.length}
           </span>
         </form>
@@ -56,7 +56,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
                   <Link href={HREF[n.targetType]!(n.targetSlug)}>{n.title}</Link>
                   <span className="row" style={{ gap: 8 }}>
                     <Tag>{n.targetType}</Tag>
-                    <span className="mono faint" style={{ fontSize: 12 }}>
+                    <span className="num faint" style={{ fontSize: 12 }}>
                       {timeAgo(n.updatedAt)}
                     </span>
                   </span>

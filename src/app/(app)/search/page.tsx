@@ -28,15 +28,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const { query, invalid } = parse(params);
   const filtered = Boolean(query.q || query.level || query.minDifficulty || query.maxDifficulty || query.maxMinutes || query.type || query.skill || query.independence);
+  // The project filters stay folded until one is in use.
+  const filterCount = [query.level, query.minDifficulty, query.maxDifficulty, query.maxMinutes, query.type, query.skill, query.independence].filter((x) => x !== undefined && x !== '').length;
   const [results, index] = await Promise.all([search(query), getContentIndex()]);
   const skills = [...index.skills.values()].map((sk) => ({ slug: sk.slug, name: sk.name, category: sk.categoryName }));
 
   return (
     <>
-      <PageHeader eyebrow={<span>Search</span>} title="Search" lede="Find projects, lessons and skills by name, Onshape feature or topic, and filter projects by level, difficulty, time and type." />
+      <PageHeader title="Search" lede="Find projects, lessons and skills by name, Onshape feature or topic." />
       <PageBody>
         <form action="/search" role="search" className={s.form}>
           <SearchBox defaultValue={query.q} />
+          <details className={s.filterBox} open={filterCount > 0}>
+            <summary>
+              Filter projects <span className="faint">{filterCount ? `(${filterCount} on)` : 'by level, difficulty, time, type, guidance or skill'}</span>
+            </summary>
           <div className={s.filters}>
             <label>
               <span className="label">Level</span>
@@ -122,11 +128,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </label>
           </div>
           <div className="row">
-            <button type="submit" className={s.submit}>
+            <button type="submit" className={`${s.submit} drafted drafted-fill`}>
               Apply
             </button>
             {filtered ? <Link href="/search">Clear all</Link> : null}
           </div>
+          </details>
         </form>
 
         {invalid ? <p className="faint">Some filters in the address were not valid and were ignored.</p> : null}
@@ -171,7 +178,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <ul className={s.results}>
               {results.projects.map((p) => (
                 <li key={p.slug}>
-                  <span className="mono faint" style={{ fontSize: 12.5 }}>
+                  <span className="num faint" style={{ fontSize: 12.5 }}>
                     {p.code}
                   </span>
                   <Link href={`/projects/${p.slug}`}>{p.title}</Link>
@@ -181,7 +188,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     {p.type !== 'part' ? <Tag>{TYPE_LABEL[p.type]}</Tag> : null}
                   </span>
                   <DifficultyGauge value={p.difficulty} />
-                  <span className="mono faint" style={{ fontSize: 12.5 }}>
+                  <span className="num faint" style={{ fontSize: 12.5 }}>
                     {formatMinutes(p.minutes)}
                   </span>
                 </li>

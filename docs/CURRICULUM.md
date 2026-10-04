@@ -23,7 +23,7 @@ The curriculum teaches people a real tool and real engineering, so:
 
 - **Onshape specifics** (tool names, options, shortcuts, menu locations) are checked against Onshape's official help (<https://cad.onshape.com/help/>) before they are written. Shortcut keys come from the official list: <https://cad.onshape.com/help/Content/shortcut_keys.htm>.
 - **Standard values** name their standard: ISO 273 clearance holes, ISO 286 fit tolerances, ISO 4032 nuts, DIN 6885 keys, and so on. Rules of thumb (rib thickness, overhang angles, hole-to-bend distances) are called rules of thumb, and the text says the supplier's or fabricator's own guide wins.
-- **Checks never overclaim.** The academy cannot open Onshape documents. It compares numbers the learner reports; a matching volume confirms overall sizes, not the position of every feature.
+- **Checks never overclaim.** CADEMY cannot open Onshape documents. It compares numbers the learner reports; a matching volume confirms overall sizes, not the position of every feature.
 
 ## Anatomy of a project
 

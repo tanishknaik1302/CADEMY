@@ -82,7 +82,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['dv', 0, 0, 0, v.a, 10, '{a}'],
               ['dh', 0, 0, v.b, 0, 10, '{b}'],
               ['dr', v.R, v.R, v.R, 225, 'R{R}'],
-              ['ld', -v.T / 2, v.a * 0.7, -v.a * 0.5, v.a * 0.8, 'T {T}'],
+              ['ld', -v.T / 2, v.a * 0.7, -v.a * 0.5, v.a * 0.8, 'THK {T}'],
             ],
           },
         ],
@@ -147,8 +147,15 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
       drawing: {
         views: [
           {
-            name: 'SECTION',
+            name: 'FRONT',
             items: [
+              ['p', [v.T, v.H, v.T, v.R + v.T], false],
+              ['a', v.R + v.T, v.R + v.T, v.R, 180, 270],
+              ['p', [v.R + v.T, v.T, v.B - v.R - v.T, v.T], false],
+              ['a', v.B - v.R - v.T, v.R + v.T, v.R, 270, 360],
+              ['p', [v.B - v.T, v.R + v.T, v.B - v.T, v.H], false],
+              ['l', 0, v.H, v.T, v.H],
+              ['l', v.B - v.T, v.H, v.B, v.H],
               ['p', [0, v.H, 0, v.R + v.T], false],
               ['a', v.R + v.T, v.R + v.T, v.R + v.T, 180, 270],
               ['p', [v.R + v.T, 0, v.B - v.R - v.T, 0], false],
@@ -156,7 +163,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['p', [v.B, v.R + v.T, v.B, v.H], false],
               ['dh', 0, 0, v.B, 0, -8, '{B}'],
               ['dv', v.B, 0, v.B, v.H, v.B + 8, '{H}'],
-              ['ld', v.T / 2, v.H * 0.7, -14, v.H * 0.8, 'T {T}'],
+              ['ld', v.T / 2, v.H * 0.7, -14, v.H * 0.8, 'THK {T}'],
             ],
           },
         ],
@@ -218,8 +225,8 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
             name: 'TOP',
             items: [
               ['r', 0, 0, v.Lb, v.Wb],
-              ['r', v.T, v.T, v.Lb - 2 * v.T, v.Wb - 2 * v.T, 't'],
-              ['ld', v.T, v.T, -18, -12, 'corner relief ×4'],
+              ['r', v.T, v.T, v.Lb - 2 * v.T, v.Wb - 2 * v.T],
+              ['ld', v.T, v.T, -18, -12, '4X CORNER RELIEF'],
               ['dh', 0, 0, v.Lb, 0, -10, '{Lb}'],
               ['dv', v.Lb, 0, v.Lb, v.Wb, v.Lb + 10, '{Wb}'],
             ],
@@ -231,7 +238,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['p', [v.T, v.H, v.T, v.T, v.Lb - v.T, v.T, v.Lb - v.T, v.H], false, 'h'],
               ['l', 0, v.H, v.Lb, v.H],
               ['dv', v.Lb, 0, v.Lb, v.H, v.Lb + 10, '{H}'],
-              ['ld', 0, v.H * 0.6, -16, v.H * 0.9, 'T {T}'],
+              ['ld', 0, v.H * 0.6, -16, v.H * 0.9, 'THK {T}'],
             ],
           },
         ],
@@ -347,7 +354,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
       drawing: {
         views: [
           {
-            name: 'SECTION',
+            name: 'FRONT',
             items: [
               // web
               ['l', v.T + v.R, 0, v.B - v.T - v.R, 0],
@@ -368,7 +375,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['dv', v.B, 0, v.B, v.H1, v.B + 8, '{H1}'],
               ['dv', 0, v.T, 0, v.T - v.H2, -8, '{H2}'],
               ['dr', v.B - v.T - v.R, v.T + v.R, v.R, 315, 'R{R}'],
-              ['ld', v.B - v.T / 2, v.H1 * 0.7, v.B + 20, v.H1 * 0.85, 'T {T}'],
+              ['ld', v.B - v.T / 2, v.H1 * 0.7, v.B + 20, v.H1 * 0.85, 'THK {T}'],
             ],
           },
         ],
@@ -626,9 +633,21 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['dh', 0, v.pw, v.em, v.pw, v.pw + 8, '{em}'],
               ['dh', v.em + px, v.pw - v.em, v.em + px + v.web, v.pw - v.em, v.pw + 8, '{web}'],
               ['dv', v.hx, 0, v.hx, v.hx, -8, '{hx}'],
-              ['dd', v.pl - v.hx, v.pw - v.hx, v.hd / 2, 45, '4× Ø{hd}'],
+              ['dd', v.pl - v.hx, v.pw - v.hx, v.hd / 2, 80, '4X Ø{hd} THRU', 6],
               ['dr', v.em + v.rin, v.em + v.rin, v.rin, 225, 'R{rin}'],
-              ['t', v.pl / 2, -22, 'pockets {depth} deep', 'm'],
+              ['t', v.pl / 2, -22, '4X POCKET {depth} DEEP', 'm'],
+            ],
+          },
+          {
+            name: 'FRONT',
+            items: [
+              ['r', 0, 0, v.pl, v.pt],
+              ['r', v.em, v.pt - v.depth, px, v.depth, 'h'],
+              ['r', v.em + px + v.web, v.pt - v.depth, px, v.depth, 'h'],
+              ...[v.hx, v.pl - v.hx].flatMap((x) => [x - v.hd / 2, x + v.hd / 2]).map((x) => ['l', x, 0, x, v.pt, 'h'] as DrawingItem),
+              ['dv', v.pl, 0, v.pl, v.pt, v.pl + 10, '{pt}'],
+              // outside the part: inside it, the label sat on the holes' hidden lines
+              ['dv', v.em, v.pt - v.depth, v.em, v.pt, -10, '{depth}'],
             ],
           },
         ],
@@ -659,14 +678,8 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
   const r = v.D / 2;
   const top = v.Hc - v.wall;
   const bossEnd = 4;
-  const bossItems = (x: number): DrawingItem[] => [
-    ['l', x - v.boss / 2, top, x - v.boss / 2, bossEnd],
-    ['l', x + v.boss / 2, top, x + v.boss / 2, bossEnd],
-    ['l', x - v.boss / 2, bossEnd, x - v.hole / 2, bossEnd],
-    ['l', x + v.hole / 2, bossEnd, x + v.boss / 2, bossEnd],
-    ['l', x - v.hole / 2, bossEnd, x - v.hole / 2, top],
-    ['l', x + v.hole / 2, bossEnd, x + v.hole / 2, top],
-  ];
+  // a boss hanging from the inside of the top, with its screw hole, traced right to left along the top
+  const bossNotch = (x: number) => [x + v.boss / 2, top, x + v.boss / 2, bossEnd, x + v.hole / 2, bossEnd, x + v.hole / 2, top, x - v.hole / 2, top, x - v.hole / 2, bossEnd, x - v.boss / 2, bossEnd, x - v.boss / 2, top];
   P.push(
     project({
       slug: 'molded-cap',
@@ -712,19 +725,14 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
           {
             name: 'SECTION THROUGH THE BOSSES',
             items: [
-              ['p', [-r, 0, -r, v.Hc, r, v.Hc, r, 0], false],
-              ['p', [-r + v.wall, 0, -r + v.wall, top, r - v.wall, top, r - v.wall, 0], false],
-              ['l', -r, 0, -r + v.wall, 0],
-              ['l', r - v.wall, 0, r, 0],
+              ['hatch', [-r, 0, -r, v.Hc, r, v.Hc, r, 0, r - v.wall, 0, r - v.wall, top, ...bossNotch(v.bx), ...bossNotch(-v.bx), -r + v.wall, top, -r + v.wall, 0]],
               ['cl', 0, -4, 0, v.Hc + 4],
-              ...bossItems(-v.bx),
-              ...bossItems(v.bx),
               ['dh', -r, 0, r, 0, -8, 'Ø{D}'],
               ['dv', r, 0, r, v.Hc, r + 8, '{Hc}'],
               ['dh', -r, v.Hc / 2, -r + v.wall, v.Hc / 2, v.Hc / 2, '{wall}'],
               ['dh', 0, v.Hc, v.bx, v.Hc, v.Hc + 6, '{bx}'],
               ['dd', v.bx, bossEnd + 4, v.boss / 2, 20, 'Ø{boss}'],
-              ['t', 0, -18, 'draft {draft} on walls, ribs and bosses (not drawn)', 'm'],
+              ['t', 0, -18, 'DRAFT {draft} ON WALLS, RIBS AND BOSSES (NOT SHOWN)', 'm'],
             ],
           },
         ],
@@ -816,7 +824,8 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
   const half = 20;
   const plateLeft = [-half, 0, -half, v.pt, -v.cb / 2, v.pt, -v.cb / 2, v.pt - v.cbd, -v.clear / 2, v.pt - v.cbd, -v.clear / 2, 0];
   const plateRight = plateLeft.map((n, i) => (i % 2 === 0 ? -n : n));
-  const block = [-half, 0, -half, -30, half, -30, half, 0, v.tap / 2, 0, v.tap / 2, -drill, -v.tap / 2, -drill, -v.tap / 2, 0];
+  // tap-drill hole with its 118° drill point
+  const block = [-half, 0, -half, -30, half, -30, half, 0, v.tap / 2, 0, v.tap / 2, -drill, 0, -drill - (v.tap / 2) / Math.tan((59 * Math.PI) / 180), -v.tap / 2, -drill, -v.tap / 2, 0];
   P.push(
     project({
       slug: 'bolted-joint',
@@ -857,14 +866,11 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
       drawing: {
         views: [
           {
-            name: 'SECTION THROUGH ONE SCREW',
+            name: 'SECTION THROUGH A SCREW HOLE',
             items: [
               ['hatch', plateLeft],
               ['hatch', plateRight],
-              ['hatch', block],
-              ['p', plateLeft, true],
-              ['p', plateRight, true],
-              ['p', block, true],
+              ['hatch', block, 135],
               ['l', -v.m / 2, 0, -v.m / 2, -v.engage, 't'],
               ['l', v.m / 2, 0, v.m / 2, -v.engage, 't'],
               ['cl', 0, v.pt + 6, 0, -drill - 6],
@@ -873,7 +879,7 @@ const bendAllowance = (R: number, T: number, K: number) => (PI / 2) * (R + K * T
               ['dh', -v.clear / 2, 2, v.clear / 2, 2, 2, 'Ø{clear}'],
               ['dv', half, 0, half, v.pt, half + 8, '{pt}'],
               ['dv', -v.m / 2, 0, -v.m / 2, -v.engage, -half - 8, '{engage}'],
-              ['ld', v.m / 2, -v.engage / 2, half + 6, -v.engage, 'M6 × 1 thread'],
+              ['ld', v.m / 2, -v.engage / 2, half + 6, -v.engage, 'M6 × 1 TAPPED'],
             ],
           },
         ],

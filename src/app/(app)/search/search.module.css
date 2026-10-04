@@ -18,6 +18,37 @@
   padding: 12px 14px 12px 40px;
   font-size: 16px;
 }
+/* The project filters fold away under the search box until one is used. */
+.filterBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.filterBox > summary {
+  cursor: pointer;
+  font: 600 14px/1.4 var(--font-sans);
+  list-style: none;
+  width: fit-content;
+}
+.filterBox > summary::-webkit-details-marker {
+  display: none;
+}
+.filterBox > summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 16px;
+  color: var(--text-3);
+  transition: transform 0.2s var(--ease-out);
+}
+.filterBox[open] > summary::before {
+  transform: rotate(90deg);
+}
+.filterBox > summary .faint {
+  font-weight: 400;
+}
+.filterBox > .filters {
+  margin-top: 10px;
+}
 .filters {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -44,10 +75,10 @@
   }
 }
 .submit {
-  height: 34px;
+  min-height: var(--control-h);
   padding: 0 16px;
   border-radius: var(--radius);
-  border: 1px solid var(--accent);
+  border: 1px solid transparent;
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;

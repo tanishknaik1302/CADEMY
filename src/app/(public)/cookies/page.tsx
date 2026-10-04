@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LEGAL_UPDATED } from '@/lib/legal';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = { title: 'Cookie Policy', description: 'The one cookie CAD Academy sets, and why there is no cookie banner.' };
+export const metadata: Metadata = { title: 'Cookie Policy', description: 'The one cookie CADEMY sets, the two settings kept in your browser, and why there is no cookie banner.' };
 
 export default function CookiesPage() {
   return (
@@ -11,7 +11,10 @@ export default function CookiesPage() {
       <header className={s.head}>
         <h1>Cookie Policy</h1>
         <p className={s.meta}>Last updated {LEGAL_UPDATED}</p>
-        <p className={s.summary}>One cookie, only to keep you signed in. No analytics, advertising or third-party cookies, which is why there is no cookie banner to click through.</p>
+        <ul className={s.summary}>
+          <li>One cookie, only to keep you signed in.</li>
+          <li>No analytics, advertising or third-party cookies, which is why there is no cookie banner to click through.</li>
+        </ul>
       </header>
 
       <section>
@@ -34,17 +37,40 @@ export default function CookiesPage() {
             </tbody>
           </table>
         </div>
-        <p>It is strictly necessary: without it you could not stay signed in. It is set only when you sign in or create an account, and is removed when you sign out.</p>
+        <ul>
+          <li>It is strictly necessary: without it you could not stay signed in.</li>
+          <li>It is set only when you sign in or create an account, and is removed when you sign out.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Two settings kept in your browser</h2>
+        <ul>
+          <li>
+            <code>theme</code>: your light or dark choice, so the site looks the same next time. Removed when you pick &quot;Match device&quot; in Settings.
+          </li>
+          <li>
+            <code>cademy-tutorial-offered</code>: notes that the tutorial was offered on Home, so the offer does not appear again. You can still start the tutorial from the sidebar or Settings.
+          </li>
+          <li>Both are in your browser&apos;s local storage: they are not cookies and are never sent to the site.</li>
+          <li>They stay on that device until you clear the site&apos;s data in your browser.</li>
+        </ul>
       </section>
 
       <section>
         <h2>What we do not use</h2>
-        <p>No analytics, advertising, social media or tracking cookies, and no similar storage in your browser. Fonts and images are served from this site, so no third party sees your visit.</p>
+        <ul>
+          <li>No analytics, advertising, social media or tracking cookies, and no other storage in your browser.</li>
+          <li>Fonts and images are served from this site, so no third party sees your visit.</li>
+        </ul>
       </section>
 
       <section>
         <h2>Controlling cookies</h2>
-        <p>You can delete or block cookies in your browser settings. If you block this one, you will not be able to sign in.</p>
+        <ul>
+          <li>You can delete or block cookies in your browser settings.</li>
+          <li>If you block this one, you will not be able to sign in.</li>
+        </ul>
       </section>
 
       <section>

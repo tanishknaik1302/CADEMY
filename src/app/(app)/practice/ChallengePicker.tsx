@@ -66,11 +66,11 @@ export function ChallengePicker() {
         <div className={s.pick} aria-live="polite">
           <div className="spread">
             <Link href={`/projects/${pick.project.slug}`} className={s.pickTitle}>
-              <span className="mono faint">{pick.project.code}</span> {pick.project.title}
+              <span className="num faint">{pick.project.code}</span> {pick.project.title}
             </Link>
             <span className="row" style={{ gap: 10 }}>
               <DifficultyGauge value={pick.project.difficulty} />
-              <span className="mono faint" style={{ fontSize: 12 }}>
+              <span className="num faint" style={{ fontSize: 12 }}>
                 {formatMinutes(pick.project.minutes)}
               </span>
             </span>

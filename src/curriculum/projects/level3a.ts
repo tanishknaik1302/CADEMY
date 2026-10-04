@@ -1,6 +1,6 @@
 /* LEVEL 3 · Modules 3.1 Curves and Complex Shapes, 3.2 Surface Modeling */
 import { L, N, A, check, checklist, countEvidence, dims, lengthEvidence, mistakes, project, steps, urlEvidence, volumeEvidence } from '../define';
-import { PI, circleArea, cosd, range, revolvedVolume, rrArea, simpson, sind } from '../geometry';
+import { PI, arcPts, circleArea, cosd, range, revolvedVolume, rrArea, simpson, sind } from '../geometry';
 import type { DrawingItem, EvidenceSpec, ProjectSource } from '../types';
 
 const P: ProjectSource[] = [];
@@ -79,10 +79,10 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       drawing: {
         views: [
           {
-            name: 'FRONT (HALF PROFILE)',
+            name: 'SKETCH (REVOLVE PROFILE)',
             items: [
               ['p', [0, 0, v.rb, 0, v.rb, v.zb], false],
-              ['p', [v.rb, v.zb, v.rw, v.zw, v.rs, v.zs, v.rn1, v.zn1, v.rn, v.zn], false, 't'],
+              ['p', [v.rb, v.zb, v.rw, v.zw, v.rs, v.zs, v.rn1, v.zn1, v.rn, v.zn], false],
               ['p', [v.rn, v.zn, v.rn, v.H, 0, v.H], false],
               ['cl', 0, -4, 0, v.H + 4],
               ...([[v.rw, v.zw], [v.rs, v.zs], [v.rn1, v.zn1]] as const).map(([x, y]) => ['c', x, y, 1] as DrawingItem),
@@ -97,7 +97,7 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
               ['dv', v.rs, 0, v.rs, v.zs, v.rw + 30, '{zs}'],
               ['dv', v.rn1, 0, v.rn1, v.zn1, v.rw + 40, '{zn1}'],
               ['dv', v.rn, 0, v.rn, v.zn, v.rw + 50, '{zn}'],
-              ['t', v.rw + 6, v.zs + 12, 'SPLINE, TANGENT AT BOTH ENDS', 's'],
+              ['ld', (v.rs + v.rn1) / 2, (v.zs + v.zn1) / 2, v.rw + 6, v.H + 16, 'SPLINE, TANGENT AT BOTH ENDS'],
             ],
           },
         ],
@@ -163,7 +163,7 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       drawing: {
         views: [
           {
-            name: 'FRONT',
+            name: 'CONSTRUCTION SKETCH',
             items: [
               ['r', -v.D / 2, -40, v.D, 80, 't'],
               ['l', -a * cosd(v.ang), -a * sind(v.ang), a * cosd(v.ang), a * sind(v.ang)],
@@ -243,13 +243,24 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
               ['a', 0, 0, v.R + v.st / 2, 0, v.sweepAng],
               ['a', 0, 0, v.R - v.st / 2, 0, v.sweepAng],
               ['a', 0, 0, v.R, 0, v.sweepAng, 'c'],
-              ...stakeAngles.map((ang) => ['c', v.R * cosd(ang), v.R * sind(ang), v.pd / 2, 'h'] as DrawingItem),
+              ...stakeAngles.flatMap((ang) => {
+                const cx = v.R * cosd(ang);
+                const cy = v.R * sind(ang);
+                const k = (Math.acos(v.st / v.pd) * 180) / Math.PI; // where the stake circle passes under the strip edges
+                return [
+                  ['a', cx, cy, v.pd / 2, ang - k, ang + k],
+                  ['a', cx, cy, v.pd / 2, ang + 180 - k, ang + 180 + k],
+                  ['a', cx, cy, v.pd / 2, ang + k, ang + 180 - k, 'h'],
+                  ['a', cx, cy, v.pd / 2, ang + 180 + k, ang + 360 - k, 'h'],
+                ] as DrawingItem[];
+              }),
+              ['cp', (v.R - 14) * cosd(stakeAngles[1]!), (v.R - 14) * sind(stakeAngles[1]!), (v.R + 14) * cosd(stakeAngles[1]!), (v.R + 14) * sind(stakeAngles[1]!), 'A', stakeAngles[1]! + 90],
               ['dr', 0, 0, v.R, 45, 'R{R}'],
               ['da', 0, 0, 40, 0, v.sweepAng, '{sweepAng}'],
-              ['t', v.R * 0.5, -14, '{n}× STAKES ALONG THE PATH', 'm'],
+              ['t', v.R * 0.5, -14, '{n}X STAKES ALONG THE PATH', 'm'],
             ],
           },
-          { name: 'SECTION', items: [['r', -v.st / 2, 0, v.st, v.sh], ['r', -v.pd / 2, -v.pl, v.pd, v.pl, 't'], ['dv', v.st / 2, 0, v.st / 2, v.sh, 10, '{sh}'], ['dh', -v.st / 2, v.sh, v.st / 2, v.sh, v.sh + 6, '{st}'], ['dv', v.pd / 2, -v.pl, v.pd / 2, 0, 12, '{pl}']] },
+          { name: 'SECTION A-A', items: [['hatch', [-v.pd / 2, -v.pl, v.pd / 2, -v.pl, v.pd / 2, 0, v.st / 2, 0, v.st / 2, v.sh, -v.st / 2, v.sh, -v.st / 2, 0, -v.pd / 2, 0]], ['dv', v.st / 2, 0, v.st / 2, v.sh, 18, '{sh}'], ['dh', -v.st / 2, v.sh, v.st / 2, v.sh, v.sh + 10, '{st}'], ['dv', v.pd / 2, -v.pl, v.pd / 2, 0, 18, '{pl}']] },
         ],
       },
       checks: [check(v.n >= 2, 'At least two stakes.'), check(v.pd > v.st, 'Stake wider than the strip, so it supports it.')],
@@ -312,7 +323,7 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       solution: 'Square profile on Top, Ø{{dim:D}} circle split into four arcs on a plane {{dim:H}} up, lofted with each corner connected to the matching 45° vertex, then shelled {{dim:t}} with both end faces removed.',
       drawing: {
         views: [
-          { name: 'FRONT', items: [['p', [-v.S / 2, 0, v.S / 2, 0, v.D / 2, v.H, -v.D / 2, v.H], true], ['cl', 0, -4, 0, v.H + 4], ['dh', -v.S / 2, 0, v.S / 2, 0, -8, '{S}'], ['dh', -v.D / 2, v.H, v.D / 2, v.H, v.H + 8, 'Ø{D}'], ['dv', v.S / 2, 0, v.S / 2, v.H, v.S / 2 + 10, '{H}']] },
+          { name: 'FRONT', items: [['p', [-v.S / 2, 0, v.S / 2, 0, v.D / 2, v.H, -v.D / 2, v.H], true], ['cl', 0, -4, 0, v.H + 4], ['dh', -v.S / 2, 0, v.S / 2, 0, -16, '{S}'], ['dh', -v.D / 2, v.H, v.D / 2, v.H, v.H + 14, 'Ø{D}'], ['dv', v.S / 2, 0, v.S / 2, v.H, v.S / 2 + 16, '{H}']] },
           { name: 'TOP', items: [['r', -v.S / 2, -v.S / 2, v.S, v.S], ['c', 0, 0, v.D / 2], ['l', -v.S / 2, -v.S / 2, v.S / 2, v.S / 2, 'c'], ['l', -v.S / 2, v.S / 2, v.S / 2, -v.S / 2, 'c']] },
         ],
       },
@@ -379,7 +390,7 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       solution: 'Half-sections at x = 0 and {{dim:xm}}, a bow point at {{dim:Lh}}, keel and sheer splines through the section corners, lofted with both guides and mirrored about the Front plane.',
       drawing: {
         views: [
-          { name: 'SIDE', items: [['p', [0, 0, v.xm, -(v.Dp - v.Dt), v.Lh, 0], false, 't'], ['l', 0, v.Dt, v.Lh, v.Dt], ['l', 0, 0, 0, v.Dt], ['dh', 0, v.Dt, v.Lh, v.Dt, v.Dt + 10, '{Lh}'], ['dh', 0, 0, v.xm, 0, -v.Dp, '{xm}'], ['dv', 0, 0, 0, v.Dt, -10, '{Dt}']] },
+          { name: 'PROFILE (GUIDE CURVES)', items: [['p', [0, 0, v.xm, -(v.Dp - v.Dt), v.Lh, 0], false, 't'], ['l', 0, v.Dt, v.Lh, v.Dt], ['l', 0, 0, 0, v.Dt], ['dh', 0, v.Dt, v.Lh, v.Dt, v.Dt + 10, '{Lh}'], ['dh', 0, 0, v.xm, 0, -v.Dp, '{xm}'], ['dv', 0, 0, 0, v.Dt, -10, '{Dt}']] },
           { name: 'MIDSHIP SECTION', items: [['l', -v.B / 2, v.Dp, v.B / 2, v.Dp], ['a', 0, v.Dp, v.B / 2, 180, 360, 't'], ['dh', -v.B / 2, v.Dp, v.B / 2, v.Dp, v.Dp + 8, '{B}'], ['dv', v.B / 2 + 4, 0, v.B / 2 + 4, v.Dp, v.B / 2 + 10, '{Dp}']] },
         ],
       },
@@ -489,12 +500,9 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       drawing: {
         views: [
           {
-            name: 'FRONT (SECTION)',
+            name: 'FRONT (FULL SECTION)',
             items: [
-              ['a', 0, v.R, v.R, 270 - v.cap, 270 + v.cap],
-              ['a', 0, v.R, v.R + v.t, 270 - v.cap, 270 + v.cap],
-              ['l', rim, v.R - v.R * cosd(v.cap), (v.R + v.t) * sind(v.cap), v.R - (v.R + v.t) * cosd(v.cap)],
-              ['l', -rim, v.R - v.R * cosd(v.cap), -(v.R + v.t) * sind(v.cap), v.R - (v.R + v.t) * cosd(v.cap)],
+              ['hatch', [...arcPts(0, v.R, v.R, 270 - v.cap, 270 + v.cap, 48), ...arcPts(0, v.R, v.R + v.t, 270 + v.cap, 270 - v.cap, 48)]],
               ['cl', 0, -v.t - 4, 0, v.R + 4],
               ['dr', 0, v.R, v.R, 240, 'R{R}'],
               ['da', 0, v.R, 20, 270, 270 + v.cap, '{cap}'],
@@ -568,8 +576,8 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       solution: 'An oversize R{{dim:R}} cylindrical surface is split by a vertical surface extruded from the footprint sketch; the outer piece and the tool are deleted; the patch is thickened {{dim:t}} outward.',
       drawing: {
         views: [
-          { name: 'TOP (FOOTPRINT)', items: [['rr', -v.pl / 2, -v.pw / 2, v.pl, v.pw, v.pr], ['dh', -v.pl / 2, -v.pw / 2, v.pl / 2, -v.pw / 2, -v.pw / 2 - 8, '{pl}'], ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 8, '{pw}'], ['dr', v.pl / 2 - v.pr, v.pw / 2 - v.pr, v.pr, 45, 'R{pr}']] },
-          { name: 'FRONT', items: [['a', 0, -v.R, v.R, 90 - 14.48, 90 + 14.48], ['a', 0, -v.R, v.R + v.t, 90 - 14.48, 90 + 14.48], ['dr', 0, -v.R, v.R, 80, 'R{R}'], ['ld', 20, -1, 60, 14, 'THICKNESS {t} OUTWARD']] },
+          { name: 'SKETCH (TRIM FOOTPRINT)', items: [['rr', -v.pl / 2, -v.pw / 2, v.pl, v.pw, v.pr], ['dh', -v.pl / 2, -v.pw / 2, v.pl / 2, -v.pw / 2, -v.pw / 2 - 8, '{pl}'], ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 8, '{pw}'], ['dr', v.pl / 2 - v.pr, v.pw / 2 - v.pr, v.pr, 45, 'R{pr}']] },
+          { name: 'FRONT', items: [['a', 0, -v.R, v.R, 90 - 14.48, 90 + 14.48], ['a', 0, -v.R, v.R + v.t, 90 - 14.48, 90 + 14.48], ...[90 - 14.48, 90 + 14.48].map((a) => ['l', v.R * cosd(a), -v.R + v.R * sind(a), (v.R + v.t) * cosd(a), -v.R + (v.R + v.t) * sind(a)] as DrawingItem), ['dr', 0, -v.R, v.R, 80, 'R{R}'], ['ld', 20, -1, 60, 14, 'THICKNESS {t} OUTWARD']] },
         ],
       },
       checks: [check(v.pl / 2 < v.R / 2, 'Panel must be well within the cylinder.')],
@@ -640,6 +648,8 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
     hb: L(10, 'Base height'),
   });
   const v = d.v;
+  // half-angle of the crown arc that runs from one base corner over the top to the other
+  const crownAng = (Math.asin(v.S / 2 / (((v.S / 2) ** 2 + v.hc ** 2) / (2 * v.hc))) * 180) / Math.PI;
   const box = v.S * v.S * v.hb;
   P.push(
     project({
@@ -680,7 +690,7 @@ const volumeRange = (id: string, label: string, min: number, max: number, help: 
       ],
       extensions: ['Change the crown curves to splines with curvature-continuous ends and compare zebra stripes.'],
       solution: 'Two crossing arcs, rising {{dim:hc}} at the center, together with the four top edges of the base, define one Boundary surface; with the base walls and bottom it is enclosed into a solid knob.',
-      drawing: { views: [{ name: 'FRONT', items: [['r', -v.S / 2, 0, v.S, v.hb], ['a', 0, v.hb - ((v.S / 2) ** 2 - v.hc ** 2) / (2 * v.hc), ((v.S / 2) ** 2 + v.hc ** 2) / (2 * v.hc), 90 - 50, 90 + 50, 't'], ['dh', -v.S / 2, 0, v.S / 2, 0, -8, '{S}'], ['dv', v.S / 2, 0, v.S / 2, v.hb, v.S / 2 + 8, '{hb}'], ['dv', 0, v.hb, 0, v.hb + v.hc, v.S / 2 + 18, '{hc}']] }] },
+      drawing: { views: [{ name: 'FRONT', items: [['r', -v.S / 2, 0, v.S, v.hb], ['a', 0, v.hb - ((v.S / 2) ** 2 - v.hc ** 2) / (2 * v.hc), ((v.S / 2) ** 2 + v.hc ** 2) / (2 * v.hc), 90 - crownAng, 90 + crownAng], ['dh', -v.S / 2, 0, v.S / 2, 0, -8, '{S}'], ['dv', v.S / 2, 0, v.S / 2, v.hb, v.S / 2 + 8, '{hb}'], ['dv', 0, v.hb, 0, v.hb + v.hc, v.S / 2 + 18, '{hc}']] }] },
       checks: [check(v.hc < v.S / 2, 'Crown lower than half the base, so it stays a dome.')],
       related: ['fill-and-enclose'],
     }),

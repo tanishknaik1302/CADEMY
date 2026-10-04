@@ -77,7 +77,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
     ['dv', 55, so + v.bt + v.ch, 55, inH, 63, '{lc}'],
     ['dv', 82, so - v.cu, 82, so, 90, '{cu}'],
     ['dv', 82, 0, 82, so - v.cu, 90, '{uc}'],
-    ['t', inL / 2, inH + 5, 'inside height = ?   wall = ?', 'm'],
+    ['t', inL / 2, inH + 5, 'INSIDE HEIGHT = ?   WALL = ?', 'm'],
   ];
   P.push(
     project({
@@ -131,7 +131,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       extensions: ['Add a cable gland on one end: which requirement does it create, and which size changes?'],
       solution:
         'Inside {{dim:bl}} + 2 × {{dim:bc}} by {{dim:bw}} + 2 × {{dim:bc}}; standoffs {{dim:cu}} + {{dim:uc}} tall; inside height = standoffs + {{dim:bt}} + {{dim:ch}} + {{dim:lc}}. The slot allows walls of at most (110 − 1 − 104) / 2 = 2.5 mm, so {{dim:hw}} walls would leave no clearance. Walls of 2.5 mm meet every must and come as close to the house style as the slot allows.',
-      drawing: { views: [{ name: 'SECTION: STACK-UP', items }] },
+      drawing: { views: [{ name: 'SCHEMATIC (STACK-UP)', items }] },
       checks: [
         check(Math.abs(maxWall - 2.5) < 1e-9 && inL === 104, 'Solution numbers match the specification.'),
         check(maxWall < v.hw && maxWall >= v.mw, 'The house style really conflicts, and the must is achievable.'),
@@ -607,7 +607,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       ['cm', 0, hh, 5],
       ['cm', 0, -hh, 5],
       ['dh', -w / 2, 0, w / 2, 0, -hh - 14, `{${key}}`],
-      ['ld', -w / 4, hh / 2, -w / 2 - 20, hh / 2 + 25, 'arm {l}'],
+      ['ld', -w / 4, hh / 2, -w / 2 - 20, hh / 2 + 25, 'ARM {l}'],
       ['t', 0, hh + 12, 'h = ?', 'm'],
     ];
     return { name, items };
@@ -654,7 +654,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       ],
       extensions: ['Plot height against turns in a spreadsheet and find where lift per turn is smallest.'],
       solution: 'Lowered: h = 2 × √(150² − 130²) ≈ 149.7 mm; raised: h = 2 × √(150² − 50²) ≈ 282.8 mm; 80 turns between them. Gear segments at the arm roots keep the pad level.',
-      drawing: { views: [rhombus(v.wMax, 'LOWERED', 'wMax'), rhombus(v.wMin, 'RAISED', 'wMin')] },
+      drawing: { views: [rhombus(v.wMax, 'SCHEMATIC (LOWERED)', 'wMax'), rhombus(v.wMin, 'SCHEMATIC (RAISED)', 'wMin')] },
       checks: [check(Math.abs(hLow - 149.666) < 0.001 && Math.abs(hHigh - 282.843) < 0.001, 'Stated heights match.'), check(Number.isInteger(turns), 'Whole turns.')],
       related: ['four-bar'],
     }),
@@ -789,7 +789,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       ],
       extensions: ['Add an idler that raises the wrap on the small pulley to 180° and recompute the belt length.'],
       solution: 'Pitch radii 20/π ≈ 6.37 and 60/π ≈ 19.10 mm. Solving the exact length equation for a 200 mm belt gives C ≈ 58.6 mm, φ ≈ 12.5°, and a wrap of ≈ 154.9° on the small pulley, about 8.6 teeth in mesh.',
-      drawing: { views: [{ name: 'BELT PATH', items }] },
+      drawing: { views: [{ name: 'SCHEMATIC (BELT PATH)', items }] },
       checks: [check(Math.abs(c - 58.61) < 0.01, 'Stated center distance matches.'), check((v.z1 * wrap) / 360 >= 6, 'At least six teeth in mesh.')],
       related: ['check-linear-axis'],
     }),
@@ -935,7 +935,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
     ['c', pin[0], pin[1], 3],
     ['dv', 0, 0, 0, v.d, -25, '{d}'],
     ['dr', 0, v.d, v.r, 150, 'R{r}'],
-    ['ld', tip[0] / 2, tip[1] / 2, tip[0] / 2 + 40, tip[1] / 2 - 10, 'lever {Lv}'],
+    ['ld', tip[0] / 2, tip[1] / 2, tip[0] / 2 + 40, tip[1] / 2 - 10, 'LEVER {Lv}'],
   ];
   P.push(
     project({
@@ -975,7 +975,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       ],
       extensions: ['Add a ram driven by the lever tip through a link and plot its speed through one revolution.'],
       solution: 'cos(α ÷ 2) = 30 ÷ 60, so the quick stroke uses α = 120° of crank rotation and the slow stroke 240°: a 2:1 time ratio. The lever swings ±30° (60° total) and its tip travels 2 × 150 × sin 30° = 150 mm.',
-      drawing: { views: [{ name: 'SCHEMATIC AT AN EXTREME', items }] },
+      drawing: { views: [{ name: 'SCHEMATIC (EXTREME POSITION)', items }] },
       checks: [check(Math.abs(timeRatio - 2) < 1e-9 && Math.abs(swing - 60) < 1e-9 && Math.abs(stroke - 150) < 1e-9, 'Stated values match.')],
       related: ['crank-slider'],
     }),
@@ -1051,7 +1051,7 @@ function centerForBelt(r1: number, r2: number, length: number) {
       ],
       extensions: ['Change to 6 slots at the same center distance and compare step angle and dwell.'],
       solution: 'a = 60 × sin 45° ≈ 42.43 mm and b = 60 × cos 45° ≈ 42.43 mm; the wheel indexes 90° while the crank turns 90°, then dwells for the remaining 270°.',
-      drawing: { views: [{ name: 'AT PIN ENTRY', items }] },
+      drawing: { views: [{ name: 'SCHEMATIC (PIN ENTERING A SLOT)', items }] },
       checks: [check(Math.abs(a - 42.426) < 0.001 && index === 90, 'Stated values match.')],
       related: ['quick-return'],
     }),

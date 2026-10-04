@@ -11,12 +11,12 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: rgba(12, 23, 34, 0.7);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 .today li a {
-  font: 600 18px/1.2 var(--font-cond);
+  font: 600 15px/1.2 var(--font-sans);
   color: var(--text);
 }
 .today li a:hover {
@@ -45,7 +45,7 @@
   flex-direction: column;
   gap: 3px;
   padding: 9px 11px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -81,13 +81,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border: 1px solid var(--line-2);
-  border-left: 1px solid var(--line-3);
+  border: var(--box-w) solid var(--box-line);
+  border-left: 3px solid var(--box-line-strong); /* the accent edge stays stronger than the frame */
   border-radius: var(--radius);
   background: var(--bg-2);
 }
 .pickTitle {
-  font: 600 20px/1.2 var(--font-cond);
+  font: 600 17px/1.2 var(--font-sans);
   color: var(--text);
 }
 
@@ -127,7 +127,7 @@
   font-size: 14px;
 }
 .planSteps li::marker {
-  font: 500 12px var(--font-mono);
+  font: 500 12px var(--font-sans);
   color: var(--text-3);
 }
 .planSteps li[data-done='true']::after {

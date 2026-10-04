@@ -37,7 +37,7 @@ export default async function AdminProjectsPage() {
               <tbody>
                 {projects.map((p) => (
                   <tr key={p.slug}>
-                    <td className="mono faint">{p.code}</td>
+                    <td className="num faint">{p.code}</td>
                     <td>
                       <Link href={`/admin/projects/${p.slug}`}>{p.title}</Link>
                       {p.adminEditedAt ? (
@@ -47,15 +47,15 @@ export default async function AdminProjectsPage() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="mono">{p.level}</td>
-                    <td className="mono">{p.difficulty}</td>
+                    <td className="num">{p.level}</td>
+                    <td className="num">{p.difficulty}</td>
                     <td>
                       <span className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
                         <Tag>{INDEPENDENCE_LABEL[p.independence]}</Tag>
                         {p.projectType !== 'part' ? <Tag>{TYPE_LABEL[p.projectType]}</Tag> : null}
                       </span>
                     </td>
-                    <td className="mono">{p.revision}</td>
+                    <td className="num">{p.revision}</td>
                     <td>
                       <PublishToggle kind="project" slug={p.slug} published={p.published} />
                     </td>

@@ -55,25 +55,26 @@ const P: ProjectSource[] = [];
       drawing: {
         views: [
           {
-            name: 'SECTION',
+            name: 'FRONT (FULL SECTION)',
             items: [
-              ['l', -r, v.h, -r, v.fr],
-              ['a', -r + v.fr, v.fr, v.fr, 180, 270],
-              ['l', -r + v.fr, 0, r - v.fr, 0],
-              ['a', r - v.fr, v.fr, v.fr, 270, 360],
-              ['l', r, v.fr, r, v.h],
-              ['l', -r, v.h, -r + v.wall, v.h],
-              ['l', r - v.wall, v.h, r, v.h],
-              ['l', -r + v.wall, v.h, -r + v.wall, v.fr, 'h'],
-              ['a', -r + v.fr, v.fr, v.fr - v.wall, 180, 270, 'h'],
-              ['l', -r + v.fr, v.wall, r - v.fr, v.wall, 'h'],
-              ['a', r - v.fr, v.fr, v.fr - v.wall, 270, 360, 'h'],
-              ['l', r - v.wall, v.fr, r - v.wall, v.h, 'h'],
+              [
+                'hatch',
+                [
+                  -r, v.h,
+                  ...arcPts(-r + v.fr, v.fr, v.fr, 180, 270, 16),
+                  ...arcPts(r - v.fr, v.fr, v.fr, 270, 360, 16),
+                  r, v.h,
+                  r - v.wall, v.h,
+                  ...arcPts(r - v.fr, v.fr, v.fr - v.wall, 360, 270, 16),
+                  ...arcPts(-r + v.fr, v.fr, v.fr - v.wall, 270, 180, 16),
+                  -r + v.wall, v.h,
+                ],
+              ],
               ['cl', 0, -5, 0, v.h + 5],
               ['dh', -r, 0, r, 0, -10, 'Ø{dia}'],
               ['dv', r, 0, r, v.h, r + 10, '{h}'],
               ['dr', -r + v.fr, v.fr, v.fr, 225, 'R{fr}'],
-              ['ld', -r + v.wall / 2, 60, -r - 18, 75, 'WALL {wall}'],
+              ['dh', -r, v.h, -r + v.wall, v.h, v.h + 7, '{wall}'],
             ],
           },
         ],
@@ -166,7 +167,7 @@ const P: ProjectSource[] = [];
               ['dv', v.stem / 2, 0, v.head / 2, v.rh, v.head / 2 + 19, '{rh}'],
               ['dv', v.stem / 2, 0, 0, v.top, v.head / 2 + 25, '({top})'],
               ['dr', 0, cy, v.dr, 118, 'R{dr}'],
-              ['ld', v.screw / 2, v.sd / 2, -v.head / 2 - 2, 4, 'Ø{screw} × {sd} DEEP'],
+              ['ld', v.screw / 2, v.sd / 2, -v.head / 2 - 2, 4, 'Ø{screw} X {sd} DEEP'],
             ],
           },
         ],
@@ -250,9 +251,12 @@ const P: ProjectSource[] = [];
       drawing: {
         views: [
           {
-            name: 'SECTION',
+            name: 'SECTION A-A',
             items: [
               ['hatch', pul],
+              // keyway walls, seen through the bore beyond the cutting plane
+              ['l', -v.kw / 2, -v.w / 2, -v.kw / 2, v.w / 2],
+              ['l', v.kw / 2, -v.w / 2, v.kw / 2, v.w / 2],
               ['hatch', pul.map((x, i) => (i % 2 ? x : -x))],
               ['cl', 0, -v.w / 2 - 4, 0, v.w / 2 + 4],
               ['cl', -R - 4, 0, R + 4, 0],
@@ -265,15 +269,16 @@ const P: ProjectSource[] = [];
             ],
           },
           {
-            name: 'END',
+            name: 'TOP',
             items: [
               ['c', 0, 0, R],
+              ['cp', -R - 6, 0, R + 6, 0, 'A', 90],
               ['p', [-v.kw / 2, ky, -v.kw / 2, v.kt - rb, v.kw / 2, v.kt - rb, v.kw / 2, ky], false],
               ['a', 0, 0, rb, 180 - kAng, 360 + kAng],
               ['cl', -R - 3, 0, R + 3, 0],
               ['cl', 0, -R - 3, 0, R + 3],
               ['dh', -v.kw / 2, v.kt - rb, v.kw / 2, v.kt - rb, v.kt - rb + 7, '{kw}'],
-              ['dv', 0, -rb, v.kw / 2, v.kt - rb, R + 6, '{kt}'],
+              ['dv', 0, -rb, v.kw / 2, v.kt - rb, R + 16, '{kt}'],
             ],
           },
         ],
@@ -361,8 +366,8 @@ const P: ProjectSource[] = [];
               ['dh', -v.px / 2, v.py / 2, v.px / 2, v.py / 2, v.wid / 2 + 10, '{px}'],
               ['dv', -v.px / 2, -v.py / 2, -v.px / 2, v.py / 2, -v.len / 2 - 10, '{py}'],
               ['dd', 0, 0, v.bore / 2, 45, 'Ø{bore} THRU'],
-              ['ld', v.px / 2 + 3.5, -v.py / 2 - 3.5, v.len / 2 + 14, -v.wid / 2 - 12, '4× M5 CBORE (ISO)'],
-              ['dr', v.len / 2 - v.cr, v.wid / 2 - v.cr, v.cr, 45, '4× R{cr}'],
+              ['ld', v.px / 2 + 3.5, -v.py / 2 - 3.5, v.len / 2 + 14, -v.wid / 2 - 12, '4X M5 CBORE (ISO)'],
+              ['dr', v.len / 2 - v.cr, v.wid / 2 - v.cr, v.cr, 45, '4X R{cr}'],
             ],
           },
           { name: 'FRONT', items: [['r', -v.len / 2, 0, v.len, v.t], ['l', -v.bore / 2, 0, -v.bore / 2, v.t, 'h'], ['l', v.bore / 2, 0, v.bore / 2, v.t, 'h'], ['dv', v.len / 2, 0, v.len / 2, v.t, v.len / 2 + 6, '{t}']] },
@@ -443,22 +448,24 @@ const P: ProjectSource[] = [];
             items: [
               ['r', -v.ow / 2, -v.oh / 2, v.ow, v.oh],
               ['r', -v.ww / 2, -v.wh / 2, v.ww, v.wh],
-              ['r', -v.ww / 2 - v.ch, -v.wh / 2 - v.ch, v.ww + 2 * v.ch, v.wh + 2 * v.ch, 't'],
+              ['r', -v.ww / 2 - v.ch, -v.wh / 2 - v.ch, v.ww + 2 * v.ch, v.wh + 2 * v.ch],
               ['r', -v.rw / 2, -v.rh / 2, v.rw, v.rh, 'h'],
               ['dh', -v.ow / 2, -v.oh / 2, v.ow / 2, -v.oh / 2, -v.oh / 2 - 10, '({ow})'],
               ['dv', v.ow / 2, -v.oh / 2, v.ow / 2, v.oh / 2, v.ow / 2 + 10, '({oh})'],
-              ['dh', -v.ww / 2, v.wh / 2, v.ww / 2, v.wh / 2, v.oh / 2 + 10, '{ww}'],
+              // above the cutting-plane letter A
+              ['dh', -v.ww / 2, v.wh / 2, v.ww / 2, v.wh / 2, v.oh / 2 + 18, '{ww}'],
               ['dv', -v.ww / 2, -v.wh / 2, -v.ww / 2, v.wh / 2, -v.ow / 2 - 10, '{wh}'],
-              ['ld', -v.rw / 2, -40, -v.ow / 2 - 20, -30, 'RABBET {rw} × {rh}, {rd} DEEP (BACK)'],
-              ['ld', v.ww / 2 + v.ch / 2, v.wh / 2 + v.ch / 2, v.ow / 2 + 16, v.oh / 2 + 14, 'CHAMFER {ch}'],
+              ['ld', -v.rw / 2, -40, -v.ow / 2 - 20, -30, 'RABBET {rw} X {rh}, {rd} DEEP (BACK)'],
+              ['ld', v.ww / 2 + v.ch / 2, v.wh / 2 + v.ch / 2, v.ow / 2 + 16, v.oh / 2 + 14, '{ch} X 45°'],
+              ['cp', 0, v.wh / 2 - 6, 0, v.oh / 2 + 6, 'A', 0],
             ],
           },
           {
-            name: 'SECTION',
+            name: 'SECTION A-A',
             items: [
               ['hatch', [0, v.rh / 2, 0, v.oh / 2, v.depth, v.oh / 2, v.depth, v.wh / 2 + v.ch, v.depth - v.ch, v.wh / 2, v.rd, v.wh / 2, v.rd, v.rh / 2]],
               ['dh', 0, v.oh / 2, v.depth, v.oh / 2, v.oh / 2 + 6, '{depth}'],
-              ['dv', v.depth, v.wh / 2, v.depth, v.oh / 2, v.depth + 6, '{border}'],
+              ['dv', v.depth, v.wh / 2, v.depth, v.oh / 2, v.depth + 9, '{border}'],
               ['dv', v.rd, v.wh / 2, 0, v.rh / 2, -6, '{rs}'],
               ['dh', 0, v.rh / 2, v.rd, v.wh / 2, v.wh / 2 - 6, '{rd}'],
             ],
@@ -529,8 +536,8 @@ const P: ProjectSource[] = [];
         'The end profile on the Right plane with four dimensions, extruded symmetrically {{dim:len}}. A sketch on the sloped face holds the text, extruded {{dim:raise}} as Add.',
       drawing: {
         views: [
-          { name: 'END', items: [['p', prof, true], ['dh', 0, 0, v.depth, 0, -8, '{depth}'], ['dv', v.depth, 0, v.depth, v.lip, v.depth + 8, '{lip}'], ['dv', 0, 0, 0, v.height, -8, '{height}'], ['dh', 0, v.height, v.topd, v.height, v.height + 7, '{topd}']] },
-          { name: 'FRONT', items: [['r', -v.len / 2, 0, v.len, v.height], ['l', -v.len / 2, v.lip, v.len / 2, v.lip], ['t', 0, 20, 'YOUR NAME', 'm', 2.4], ['dh', -v.len / 2, 0, v.len / 2, 0, -8, '{len}'], ['ld', 55, 28, 95, 38, 'TEXT {text} HIGH, +{raise}']] },
+          { name: 'LEFT', items: [['p', prof, true], ['dh', 0, 0, v.depth, 0, -8, '{depth}'], ['dv', v.depth, 0, v.depth, v.lip, v.depth + 8, '{lip}'], ['dv', 0, 0, 0, v.height, -8, '{height}'], ['dh', 0, v.height, v.topd, v.height, v.height + 7, '{topd}']] },
+          { name: 'FRONT', items: [['r', -v.len / 2, 0, v.len, v.height], ['l', -v.len / 2, v.lip, v.len / 2, v.lip], ['t', 0, 20, 'YOUR NAME', 'm', 2.4], ['dh', -v.len / 2, 0, v.len / 2, 0, -8, '{len}'], ['ld', 55, 28, 95, 38, 'TEXT {text} HIGH, RAISED {raise}']] },
         ],
       },
       checks: [check(v.topd < v.depth && v.lip < v.height, 'Profile must slope down to the front.')],
@@ -712,11 +719,11 @@ const P: ProjectSource[] = [];
               ['dv', 0, -v.sp / 2, 0, v.sp / 2, -v.W / 2 - 9, '{sp}'],
               ['dh', -v.tw / 2, v.th / 2, v.tw / 2, v.th / 2, v.th / 2 + 7, '{tw}'],
               ['dv', v.tw / 2, -v.th / 2, v.tw / 2, v.th / 2, v.tw / 2 + 8, '{th}'],
-              ['ld', v.csk / 2 * 0.7, v.sp / 2 + v.csk / 2 * 0.7, 20, v.sp / 2 + 12, '2× CSK Ø{csk} × 90°, Ø{sd} THRU'],
+              ['ld', v.csk / 2 * 0.7, v.sp / 2 + v.csk / 2 * 0.7, 20, v.sp / 2 + 12, '2X Ø{sd} THRU, CSK Ø{csk} X 90°'],
             ],
           },
           {
-            name: 'SIDE',
+            name: 'RIGHT',
             items: [
               ['r', 0, -v.H / 2, v.T, v.H],
               ['p', [0, -v.H / 2 + v.wall, v.T - v.wall, -v.H / 2 + v.wall, v.T - v.wall, v.H / 2 - v.wall, 0, v.H / 2 - v.wall], false, 'h'],
@@ -798,7 +805,7 @@ const P: ProjectSource[] = [];
             name: 'TOP',
             items: [
               ['r', 0, 0, v.len, v.wid],
-              ...range(v.tc, (k) => ['r', v.tx - v.tw / 2 + v.tp * k, v.wid - v.tl, v.tw, v.tl, 't'] as DrawingItem),
+              ...range(v.tc, (k) => ['r', v.tx - v.tw / 2 + v.tp * k, v.wid - v.tl, v.tw, v.tl] as DrawingItem),
               ['c', v.len - v.hx, v.wid / 2, v.hang / 2],
               ['cm', v.len - v.hx, v.wid / 2, 4],
               ['dh', 0, 0, v.len, 0, -8, '{len}'],
@@ -806,7 +813,7 @@ const P: ProjectSource[] = [];
               ['dh', 0, v.wid, v.tx, v.wid - v.tl / 2, v.wid + 8, '{tx}'],
               ['dh', v.tx, v.wid - v.tl / 2, v.tx + v.tp, v.wid - v.tl / 2, v.wid + 8, '{tp}'],
               ['dh', v.len - v.hx, v.wid / 2, v.len, v.wid / 2, v.wid + 8, '{hx}'],
-              ['ld', v.tx + 2 * v.tp + v.tw / 2, v.wid - v.tl / 2, 52, 12, '{tc}× {tw} × {tl}, {td} DEEP'],
+              ['ld', v.tx + 2 * v.tp + v.tw / 2, v.wid - v.tl / 2, 52, 12, '{tc}X SLOT {tw} X {tl}, {td} DEEP'],
               ['dd', v.len - v.hx, v.wid / 2, v.hang / 2, 225, 'Ø{hang} THRU'],
             ],
           },
@@ -889,12 +896,13 @@ const P: ProjectSource[] = [];
               ['dd', 0, 0, R, 135, 'Ø{dia}'],
               ['dd', 0, 0, Rp, 202, 'Ø{pd} POCKET'],
               ['dd', 0, 0, rc, 112.5, 'Ø{pcd}'],
-              ['dd', rc, 0, rh, 330, '{n}× Ø{hd} THRU'],
+              ['dd', rc, 0, rh, 330, '{n}X Ø{hd} THRU'],
               ['da', 0, 0, rc + 8, 0, v.ang, '{ang}'],
+              ['cp', -R - 6, 0, R + 6, 0, 'A', 90],
             ],
           },
           {
-            name: 'SECTION',
+            name: 'SECTION A-A',
             items: [
               ['hatch', [-R, 0, -rc - rh, 0, -rc - rh, fl, -Rp, fl, -Rp, v.t, -R, v.t]],
               ['hatch', [-rc + rh, 0, rc - rh, 0, rc - rh, fl, -rc + rh, fl]],
@@ -1071,7 +1079,25 @@ const P: ProjectSource[] = [];
               ['dv', v.L / 2, -v.D / 2, v.L / 2, v.D / 2, v.L / 2 + 8, '{D}'],
               ['dh', -v.pitch, 0, 0, 0, v.D / 2 + 8, '{pitch}'],
               ['dh', 0, 0, v.pitch, 0, v.D / 2 + 8, '{pitch}'],
-              ['dd', v.pitch, 0, v.hd / 2, 0, '{n}× Ø{hd}'],
+              // the tilted holes show as ellipses, so the leader ends on the ellipse itself, with its note
+              // in the clear band below the holes
+              ['ld', v.pitch + (v.hd / 2) * cosd(-120), (v.hd / 2 / cosd(v.tilt)) * sind(-120), v.pitch - 12, -v.D / 2 + 8, '{n}X Ø{hd}'],
+            ],
+          },
+          {
+            name: 'FRONT',
+            items: [
+              ['r', -v.L / 2, 0, v.L, v.H],
+              // each hole leans back in the RIGHT view, so here its sides are vertical hidden lines
+              ...range(v.n, (k) => {
+                const x = (k - (v.n - 1) / 2) * v.pitch;
+                return [
+                  ['l', x - v.hd / 2, v.H, x - v.hd / 2, E[1], 'h'],
+                  ['l', x + v.hd / 2, v.H, x + v.hd / 2, E[1], 'h'],
+                  ['el', x, E[1], v.hd / 2, (v.hd / 2) * sind(v.tilt), 'h'],
+                  ['cl', x, v.H + 3, x, E[1] - 3],
+                ] as DrawingItem[];
+              }).flat(),
             ],
           },
           {
@@ -1085,7 +1111,7 @@ const P: ProjectSource[] = [];
               ['l', 0, v.H, 0, v.H - 17, 'c'],
               ['dv', v.D / 2, 0, v.D / 2, v.H, v.D / 2 + 8, '{H}'],
               ['da', 0, v.H, 14, -90, -90 + v.tilt, '{tilt}'],
-              ['ld', E[0], E[1] + 4, -v.D / 2 + 4, 10, '{hdep} DEEP ALONG AXIS'],
+              ['ld', E[0], E[1] + 4, -v.D / 2 - 6, 10, '{hdep} DEEP ALONG AXIS'],
             ],
           },
         ],
@@ -1167,11 +1193,11 @@ const P: ProjectSource[] = [];
               ['r', -v.L / 2 + v.wall, -v.dt / 2, v.L - 2 * v.wall, v.dt],
               ['r', -v.cx - v.dt / 2, -v.W / 2 + v.wall, v.dt, crossLen],
               ['r', v.cx - v.dt / 2, -v.W / 2 + v.wall, v.dt, crossLen],
-              ['dh', -v.L / 2, -v.W / 2, v.L / 2, -v.W / 2, -v.W / 2 - 12, '{L}'],
+              ['dh', -v.L / 2, -v.W / 2, v.L / 2, -v.W / 2, -v.W / 2 - 20, '{L}'],
               ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 12, '{W}'],
-              ['dh', 0, -v.W / 2 + v.wall, v.cx, -v.W / 2 + v.wall, -v.W / 2 - 5, '{cx}'],
-              ['dr', v.L / 2 - v.cr, v.W / 2 - v.cr, v.cr, 45, '4× R{cr}'],
-              ['ld', 0, v.dt / 2, 40, 30, 'DIVIDERS {dt} THK × {dh} HIGH'],
+              ['dh', 0, -v.W / 2 + v.wall, v.cx, -v.W / 2 + v.wall, -v.W / 2 - 8, '{cx}'],
+              ['dr', v.L / 2 - v.cr, v.W / 2 - v.cr, v.cr, 45, '4X R{cr}'],
+              ['ld', 0, v.dt / 2, 40, 30, 'DIVIDERS {dt} THK, {dh} HIGH'],
             ],
           },
           {
@@ -1258,7 +1284,7 @@ const P: ProjectSource[] = [];
               ['dh', v.edge, v.edge + v.pitch, v.edge + v.pitch, v.edge + v.pitch, v.b + 9, '{pitch}'],
               ['dv', 0, 0, v.edge, v.edge, -8, '{edge}'],
               ['dv', v.edge, v.edge, v.edge, v.edge + v.pitch, -16, '{pitch}'],
-              ['dd', v.edge + 2 * v.pitch, v.edge, v.hd / 2, 320, '{rows}× {cols}× Ø{hd} THRU'],
+              ['dd', v.edge + 2 * v.pitch, v.edge, v.hd / 2, 320, `${v.rows * v.cols}X Ø{hd} THRU`],
             ],
           },
           { name: 'FRONT', items: [['r', 0, 0, v.c, v.a], ...range(v.cols, (i) => [['l', v.edge + v.pitch * i - v.hd / 2, 0, v.edge + v.pitch * i - v.hd / 2, v.a, 'h'], ['l', v.edge + v.pitch * i + v.hd / 2, 0, v.edge + v.pitch * i + v.hd / 2, v.a, 'h']] as DrawingItem[]).flat(), ['dv', v.c, 0, v.c, v.a, v.c + 8, '{a}']] },
@@ -1314,19 +1340,19 @@ const P: ProjectSource[] = [];
       drawing: {
         views: [
           {
-            name: 'FACE 5',
+            name: 'FRONT',
             items: [
               ['r', -h, -h, v.side, v.side],
-              ...[0, 90, 180, 270].map((r) => ['a', 0, 0, fr, fa + r, 90 - fa + r, 't'] as DrawingItem),
+              ...[0, 90, 180, 270].map((r) => ['a', 0, 0, fr, fa + r, 90 - fa + r] as DrawingItem),
               ...([[0, 0], [v.po, v.po], [-v.po, v.po], [v.po, -v.po], [-v.po, -v.po]] as const).map(([x, y]) => ['c', x, y, v.pip / 2] as DrawingItem),
               ['dh', -h, -h, h, -h, -h - 6, '{side}'],
               ['dv', h, -h, h, h, h + 6, '{side}'],
               ['dh', 0, 0, v.po, v.po, h + 3, '{po}'],
-              ['dd', v.po, -v.po, v.pip / 2, 315, 'Ø{pip}'],
-              ['ld', -v.po, -v.po, -h - 4, -h - 6, 'PIPS {pd} DEEP'],
+              ['dd', v.po, -v.po, v.pip / 2, 315, '5X Ø{pip}'],
+              ['ld', -v.po - (v.pip / 2) * 0.7, -v.po - (v.pip / 2) * 0.7, -h - 4, -h - 6, '{pd} DEEP'],
             ],
           },
-          { name: 'FRONT', items: [['r', -h, -h, v.side, v.side], ['c', 0, 0, R, 'c'], ['dd', 0, 0, R, 35, 'SPHERE Ø{sd}']] },
+          { name: 'CONSTRUCTION SKETCH', items: [['r', -h, -h, v.side, v.side], ['c', 0, 0, R, 'c'], ['dd', 0, 0, R, 35, 'SØ{sd}']] },
         ],
       },
       checks: [
@@ -1400,8 +1426,8 @@ const P: ProjectSource[] = [];
               ['cl', 0, -4, 0, v.h + 4],
               ['dh', -v.bd / 2, 0, v.bd / 2, 0, -8, 'Ø{bd}'],
               ['dh', -v.rd / 2, v.h, v.rd / 2, v.h, v.h + 8, 'Ø{rd}'],
-              ['dv', v.bd / 2, 0, v.rd / 2, v.h, v.rd / 2 + 10, '{h}'],
-              ['dv', v.rd / 2, 0, v.rd / 2, v.rs, v.rd / 2 + 4, '{rs}'],
+              ['dv', v.bd / 2, 0, v.rd / 2, v.h, v.rd / 2 + 16, '{h}'],
+              ['dv', v.rd / 2, 0, v.rd / 2, v.rs, v.rd / 2 + 6, '{rs}'],
               ['ld', v.td / 2, v.rs, v.rd / 2 + 16, v.rs - 14, 'Ø{td} AT RIM START'],
               ['ld', -v.bd / 2 - 3, 40, -v.rd / 2 - 10, 40, 'WALL {wall}'],
             ],
@@ -1409,12 +1435,14 @@ const P: ProjectSource[] = [];
           {
             name: 'BOTTOM',
             items: [
+              ['c', 0, 0, v.rd / 2],
+              ['c', 0, 0, v.td / 2],
               ['c', 0, 0, v.bd / 2],
               ['c', 0, 0, v.dd / 2],
               ['c', 0, 0, v.pcd / 2, 'c'],
               ...range(v.n, (k) => ['c', (v.pcd / 2) * cosd(90 + (360 / v.n) * k), (v.pcd / 2) * sind(90 + (360 / v.n) * k), v.hd / 2] as DrawingItem),
               ['dd', 0, 0, v.dd / 2, 330, 'Ø{dd}'],
-              ['dd', 0, v.pcd / 2, v.hd / 2, 60, '{n}× Ø{hd}'],
+              ['dd', 0, v.pcd / 2, v.hd / 2, 60, '{n}X Ø{hd} THRU EQ SP'],
               ['dd', 0, 0, v.pcd / 2, 200, 'Ø{pcd}'],
             ],
           },
@@ -1485,7 +1513,7 @@ const P: ProjectSource[] = [];
       drawing: {
         views: [
           {
-            name: 'REPAIRED SKETCH',
+            name: 'SKETCH (REPAIRED)',
             items: [
               ['r', -v.W / 2, -v.H / 2, v.W, v.H],
               ...([[1, 1], [-1, 1], [1, -1], [-1, -1]] as const).map(([sx, sy]) => ['c', (sx * v.hpx) / 2, (sy * v.hpy) / 2, v.hole / 2] as DrawingItem),
@@ -1497,7 +1525,7 @@ const P: ProjectSource[] = [];
               ['dh', -v.hpx / 2, v.hpy / 2, v.hpx / 2, v.hpy / 2, v.H / 2 + 7, '{hpx}'],
               ['dv', -v.hpx / 2, -v.hpy / 2, -v.hpx / 2, v.hpy / 2, -v.W / 2 - 8, '{hpy}'],
               ['dh', -v.sl / 2, 0, v.sl / 2, 0, -12, '{sl}'],
-              ['dd', v.hpx / 2, v.hpy / 2, v.hole / 2, 45, '4× Ø{hole}'],
+              ['dd', v.hpx / 2, v.hpy / 2, v.hole / 2, 45, '4X Ø{hole}'],
               ['ld', 0, -v.sw / 2, 18, -v.H / 2 + 3, 'SLOT {sw} WIDE'],
             ],
           },
@@ -1602,11 +1630,11 @@ const P: ProjectSource[] = [];
               ['dv', 0, 0, v.penX0, v.penY0, -8, '{penY0}'],
               ['dv', v.penX0, v.penY0, v.penX0, v.penY0 + v.penPY, -16, '{penPY}'],
               ['dh', 0, v.D, v.pocketX, v.pocketY + v.pocket, v.D + 16, '{pocketX}'],
-              ['dh', v.pocketX, v.pocketY, v.pocketX + v.pocket, v.pocketY, -4, '{pocket}'],
+              ['dh', v.pocketX, v.pocketY + v.pocket / 2, v.pocketX + v.pocket, v.pocketY + v.pocket / 2, v.pocketY + v.pocket / 2, '{pocket}'],
               ['dh', 0, v.D, v.phoneX, v.phoneY + v.phoneL, v.D + 24, '{phoneX}'],
               ['dh', v.phoneX, v.phoneY + v.phoneL, v.phoneX + v.phoneW, v.phoneY + v.phoneL, v.D + 8, '{phoneW}'],
-              ['dd', v.penX0, v.penY0, v.pen / 2, 225, '6× Ø{pen}'],
-              ['ld', v.cardX + v.cardW, v.cardY + v.cardL / 2, v.L + 18, v.D - 8, 'SLOT {cardW} × {cardL} × {cardDepth}'],
+              ['dd', v.penX0, v.penY0 + 2 * v.penPY, v.pen / 2, 135, '6X Ø{pen}', 6],
+              ['ld', v.cardX + v.cardW, v.cardY + v.cardL / 2, v.L + 18, v.D - 8, 'SLOT {cardW} X {cardL}, {cardDepth} DEEP'],
             ],
           },
           {
@@ -1614,6 +1642,7 @@ const P: ProjectSource[] = [];
             items: [
               ['r', 0, 0, v.L, v.H],
               ['r', v.penX0 - v.pen / 2, v.H - v.penDepth, v.pen, v.penDepth, 'h'],
+              ['r', v.penX0 + v.penPX - v.pen / 2, v.H - v.penDepth, v.pen, v.penDepth, 'h'],
               ['r', v.pocketX, v.H - v.pocketDepth, v.pocket, v.pocketDepth, 'h'],
               ['r', v.phoneX, v.H - v.phoneDepth, v.phoneW, v.phoneDepth, 'h'],
               ['r', v.cardX, v.H - v.cardDepth, v.cardW, v.cardDepth, 'h'],

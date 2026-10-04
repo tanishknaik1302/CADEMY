@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BookmarkButton } from '@/components/learning/BookmarkButton';
 import { NotesBox } from '@/components/learning/NotesBox';
-import { renderProse } from '@/components/Prose';
+import { Points, renderProse } from '@/components/Prose';
 import { PageBody, PageHeader } from '@/components/shell/PageHeader';
 import { DifficultyGauge, Panel, StateBadge, Tag } from '@/components/ui';
 import { INDEPENDENCE_LABEL, formatMinutes } from '@/lib/format';
@@ -42,14 +42,16 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const view = learner.skills.find((x) => x.slug === lesson.skillSlug);
   const skillNames = Object.fromEntries([...index.skills.values()].map((sk) => [sk.slug, sk.name]));
   const P = (text: string, key: string) => renderProse(text, { skillNames }, key);
+  /** Explanations in point form, one sentence per bullet. */
+  const Pts = (text: string) => <Points text={text} skillNames={skillNames} />;
   const c = lesson.content;
   const done = (slugX: string) => learner.state.completed.has(slugX);
   const courseSlug = index.modules.find((m) => m.slug === lesson.moduleSlug)?.courseSlug;
   const moduleHref = courseSlug ? `/learn/${courseSlug}/${lesson.moduleSlug}` : '/learn';
 
   const sections: { id: string; title: string; body: ReactNode }[] = [
-    { id: 'what', title: 'What it is', body: <p>{P(c.explanation, 'ex')}</p> },
-    { id: 'why', title: 'Why it matters', body: <p>{P(c.why, 'why')}</p> },
+    { id: 'what', title: 'What it is', body: Pts(c.explanation) },
+    { id: 'why', title: 'Why it matters', body: Pts(c.why) },
     {
       id: 'when',
       title: 'When to use it, and when not to',
@@ -57,11 +59,11 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         <div className={s.whenGrid}>
           <div>
             <span className="label">Use it</span>
-            <p>{P(c.whenToUse, 'wu')}</p>
+            {Pts(c.whenToUse)}
           </div>
           <div>
             <span className="label">Avoid it</span>
-            <p>{P(c.whenNotToUse, 'wn')}</p>
+            {Pts(c.whenNotToUse)}
           </div>
         </div>
       ),
@@ -93,14 +95,15 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       title: 'Mini exercise',
       body: (
         <div className={s.exercise}>
-          <p>{P(c.miniExercise, 'mx')}</p>
-          <p className="faint" style={{ fontSize: 13 }}>
-            About two minutes in a scratch Part Studio. Nothing to submit: the aim is to feel the tool before you use it in a project.
-          </p>
+          {Pts(c.miniExercise)}
+          <ul className="points faint" style={{ fontSize: 13 }}>
+            <li>About two minutes, in a scratch Part Studio.</li>
+            <li>Nothing to submit: the aim is to feel the tool before you use it in a project.</li>
+          </ul>
         </div>
       ),
     },
-    { id: 'advanced', title: 'Advanced application', body: <p>{P(c.advancedApplication, 'aa')}</p> },
+    { id: 'advanced', title: 'Advanced application', body: Pts(c.advancedApplication) },
   ];
 
   return (
@@ -122,7 +125,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         actions={<BookmarkButton targetType="lesson" targetSlug={slug} initial={bookmarked} />}
       >
         <div className="row" style={{ gap: 12 }}>
-          <span className="mono faint" style={{ fontSize: 13 }}>
+          <span className="num faint" style={{ fontSize: 13 }}>
             {formatMinutes(lesson.estimatedMinutes)}
           </span>
           {view ? <StateBadge state={view.state} available={view.available} /> : null}
@@ -153,7 +156,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
                   {projects.map((p) => (
                     <li key={p.slug}>
                       <Link href={`/projects/${p.slug}`}>
-                        <span className="mono faint">{p.code}</span> {p.title}
+                        <span className="num faint">{p.code}</span> {p.title}
                       </Link>
                       <span className={s.projMeta}>
                         <span>{ROLE_LABEL[p.role]}</span>

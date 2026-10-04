@@ -56,7 +56,7 @@ export interface ChecklistItemSpec {
 export type EvidenceKind = 'length' | 'angle' | 'volume' | 'mass' | 'count' | 'ratio' | 'url';
 
 /**
- * A measurement or link the learner reports from Onshape. The academy cannot
+ * A measurement or link the learner reports from Onshape. CADEMY cannot
  * inspect Onshape documents, so it checks reported values against the spec.
  */
 export interface EvidenceSpec {
@@ -95,15 +95,22 @@ export type DrawingItem =
   | ['sl', number, number, number, number, number, LineStyle?] // slot centers x1,y1,x2,y2, radius
   | ['el', number, number, number, number, LineStyle?] // ellipse cx, cy, rx, ry
   | ['cm', number, number, number] // center mark cx, cy, size
-  | ['hatch', number[]] // hatched section polygon
+  | ['hatch', number[], number?] // section polygon, hatched at the given angle (default 45°; use 135° for the adjacent part)
   | ['dh', number, number, number, number, number, string?] // horizontal dimension p1, p2, dimension-line y, label
   | ['dv', number, number, number, number, number, string?] // vertical dimension p1, p2, dimension-line x, label
-  | ['dd', number, number, number, number, string?] // diameter leader cx, cy, r, angleDeg, label
-  | ['dr', number, number, number, number, string?] // radius leader cx, cy, r, angleDeg, label
+  | ['dd', number, number, number, number, string?, number?] // diameter leader cx, cy, r, angleDeg, label, extra leader length (mm)
+  | ['dr', number, number, number, number, string?, number?] // radius leader cx, cy, r, angleDeg, label, extra leader length (mm)
   | ['da', number, number, number, number, number, string?] // angle dimension cx, cy, r, a0, a1, label
   | ['ld', number, number, number, number, string] // leader with note: arrow point, text anchor, text
-  | ['t', number, number, string, ('s' | 'm' | 'e')?, number?]; // text x, y, text, anchor, size multiplier
+  | ['t', number, number, string, ('s' | 'm' | 'e')?, number?] // text x, y, text, anchor, size multiplier
+  | ['cp', number, number, number, number, string, number]; // cutting plane x1, y1, x2, y2, letter, direction of sight (degrees)
 
+/**
+ * One view. Names follow ASME Y14.3: FRONT, TOP, RIGHT, LEFT, BOTTOM, REAR, SECTION A-A,
+ * optionally with a qualifier in parentheses: "FRONT (M6)" for a configuration,
+ * "FRONT (FULL SECTION)" for a sectioned principal view. Views are laid out in
+ * third-angle projection at one shared scale (see components/drawing/layout.ts).
+ */
 export interface DrawingView {
   name: string;
   items: DrawingItem[];

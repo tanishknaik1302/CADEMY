@@ -28,12 +28,12 @@ export default async function AdminPage() {
             />
           </Panel>
           <Panel title="Errors">
-            <div className="mono" style={{ fontSize: 28, color: report.errors.length ? 'var(--bad)' : 'var(--ok)' }}>
+            <div className="num" style={{ fontSize: 28, color: report.errors.length ? 'var(--bad)' : 'var(--ok)' }}>
               {report.errors.length}
             </div>
           </Panel>
           <Panel title="Warnings">
-            <div className="mono" style={{ fontSize: 28, color: report.warnings.length ? 'var(--hi)' : 'var(--ok)' }}>
+            <div className="num" style={{ fontSize: 28, color: report.warnings.length ? 'var(--hi)' : 'var(--ok)' }}>
               {report.warnings.length}
             </div>
           </Panel>

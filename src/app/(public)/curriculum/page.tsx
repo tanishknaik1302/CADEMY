@@ -3,7 +3,7 @@ import { CurriculumTree } from '@/components/learning/CurriculumTree';
 import { getCurriculumTree } from '@/server/services/catalog';
 import s from '../public.module.css';
 
-export const metadata: Metadata = { title: 'Curriculum', description: 'Every project and lesson in the Onshape CAD Academy, in teaching order.' };
+export const metadata: Metadata = { title: 'Curriculum', description: 'Every project and lesson in CADEMY, in teaching order.' };
 export const dynamic = 'force-dynamic';
 
 export default async function PublicCurriculumPage() {

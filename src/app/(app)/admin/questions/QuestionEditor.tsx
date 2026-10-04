@@ -38,7 +38,7 @@ export function QuestionEditor({ question, index, skills }: { question: Question
   return (
     <details className={s.question}>
       <summary>
-        <span className="mono faint" style={{ fontSize: 12 }}>
+        <span className="num faint" style={{ fontSize: 12 }}>
           {String(index + 1).padStart(2, '0')}
         </span>
         <span>{q.prompt}</span>

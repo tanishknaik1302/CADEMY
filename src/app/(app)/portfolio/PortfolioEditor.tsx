@@ -7,6 +7,7 @@ import { Alert, Button, ButtonLink, Field, Panel } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api-client';
 import { isOnshapeDocumentUrl } from '@/lib/onshape-url';
 import { SECTION_LABEL, STATUS_LABEL } from './labels';
+import { PointList } from '@/components/PointList';
 import s from './portfolio.module.css';
 
 export interface PortfolioEntry {
@@ -286,9 +287,7 @@ export function PortfolioEditor({ entry, skills }: { entry: PortfolioEntry | nul
             <Panel title="Delete">
               {confirmDelete ? (
                 <div className="stack" style={{ gap: 8 }}>
-                  <p className="muted" style={{ fontSize: 14 }}>
-                    This deletes the entry and its screenshots permanently. Your Onshape document is not affected.
-                  </p>
+                  <PointList className="muted" style={{ fontSize: 14 }} text="This deletes the entry and its screenshots permanently. Your Onshape document is not affected." />
                   <div className="row">
                     <Button variant="danger" size="sm" onClick={remove} busy={busy === 'delete'}>
                       Delete permanently

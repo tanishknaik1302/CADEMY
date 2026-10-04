@@ -74,12 +74,12 @@ export function CurriculumTree({ tree, showStatus = true, initialOpen = 1 }: { t
                     <span className={s.miniBar} aria-hidden="true">
                       <span style={{ width: `${pct}%` }} />
                     </span>
-                    <span className="mono num">
+                    <span className="num">
                       {done}/{projects.length}
                     </span>
                   </>
                 ) : (
-                  <span className="mono num">{projects.length} projects</span>
+                  <span className="num">{projects.length} projects</span>
                 )}
               </span>
               <IconChevron size={18} />
@@ -96,7 +96,7 @@ export function CurriculumTree({ tree, showStatus = true, initialOpen = 1 }: { t
                           <span className={s.moduleCode}>{m.code}</span> {m.title}
                         </h3>
                         {showStatus ? (
-                          <span className="mono faint num" style={{ fontSize: 12 }}>
+                          <span className="num faint" style={{ fontSize: 12 }}>
                             {countDone(m.projects)}/{m.projects.length}
                           </span>
                         ) : null}

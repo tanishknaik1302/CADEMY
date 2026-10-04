@@ -17,9 +17,8 @@ export default async function QuizzesPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<span>Quizzes</span>}
-        title="Conceptual quizzes"
-        lede="Short multiple-choice checks on the thinking behind the tools: why a model breaks, which mate fits, what a drawing must say. Every answer comes with an explanation. Retake them as often as you like; your best score is kept."
+        title="Quizzes"
+        lede="Short multiple-choice checks on the thinking behind the tools. Every answer is explained, and your best score is kept."
       />
       <PageBody>
         {quizzes.length === 0 ? (
@@ -48,7 +47,7 @@ export default async function QuizzesPage() {
                             best {q.best}/{q.questions}
                           </Tag>
                         ) : (
-                          <Tag>not taken</Tag>
+                          null
                         )}
                         {q.lastAttemptAt ? <span>{timeAgo(q.lastAttemptAt)}</span> : null}
                       </div>

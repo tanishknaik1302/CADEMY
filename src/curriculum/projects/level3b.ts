@@ -79,7 +79,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
       drawing: {
         views: [
           {
-            name: 'LAYOUT (FRONT)',
+            name: 'LAYOUT SKETCH (FRONT PLANE)',
             items: [
               ['r', -v.bw / 2, v.gap / 2, v.bw, v.bh / 2 - v.gap / 2],
               ['r', -v.bw / 2, -v.bh / 2, v.bw, v.bh / 2 - v.gap / 2],
@@ -87,7 +87,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['cl', -v.bx, -v.bh / 2 - 3, -v.bx, v.bh / 2 + 3],
               ['cl', v.bx, -v.bh / 2 - 3, v.bx, v.bh / 2 + 3],
               ['dh', -v.bw / 2, -v.bh / 2, v.bw / 2, -v.bh / 2, -v.bh / 2 - 10, '{bw}'],
-              ['dv', v.bw / 2, -v.bh / 2, v.bw / 2, v.bh / 2, v.bw / 2 + 10, '{bh}'],
+              ['dv', -v.bw / 2, -v.bh / 2, -v.bw / 2, v.bh / 2, -v.bw / 2 - 10, '{bh}'],
               ['dd', 0, 0, v.tube / 2, 135, 'Ø{tube}'],
               ['dh', 0, v.bh / 2, v.bx, v.bh / 2, v.bh / 2 + 8, '{bx}'],
               ['dv', v.bw / 2 + 2, -v.gap / 2, v.bw / 2 + 2, v.gap / 2, v.bw / 2 + 22, '{gap}'],

@@ -1,33 +1,28 @@
 import type { Metadata } from 'next';
-import { PageBody, PageHeader } from '@/components/shell/PageHeader';
 import { requireUser } from '@/server/auth/session';
 import { ensureProfile } from '@/server/services/profile';
-import { OnboardingForm } from './OnboardingForm';
-import { SkipSetup } from './SkipSetup';
+import { PlacementChoice } from './PlacementChoice';
+import s from './onboarding.module.css';
+import { PointList } from '@/components/PointList';
 
-export const metadata: Metadata = { title: 'Set up your profile' };
+export const metadata: Metadata = { title: 'Welcome' };
 
 export default async function OnboardingPage() {
   const user = await requireUser('/onboarding');
   const profile = await ensureProfile(user);
+  const firstName = profile.displayName.split(' ')[0] || 'there';
   return (
-    <>
-      <PageHeader
-        eyebrow="Setup · 1 of 2"
-        title="Set up your profile"
-        lede="Your name, units and session length. Skipping keeps the defaults (millimetres, 45-minute sessions); you can change them any time in Settings."
-        actions={<SkipSetup />}
-      />
-      <PageBody narrow>
-        <OnboardingForm
-          initial={{
-            displayName: profile.displayName,
-            units: profile.units,
-            sessionMinutes: profile.sessionMinutes,
-            dailyPractice: profile.dailyPractice,
-          }}
+    <div className={s.wrap}>
+      <section className={s.card} aria-labelledby="welcome-h">
+        <h1 id="welcome-h">Welcome, {firstName}!</h1>
+        <p className={s.question}>Do you want to take the placement test?</p>
+        <PointList
+          className={s.explain}
+          text="It is 25 questions and takes about 15 minutes. It finds the right level for you, so you can skip what you already know. If you are new to CAD, choose No and start at the beginning."
         />
-      </PageBody>
-    </>
+        <PlacementChoice />
+        <p className={s.note}>Your name, units and other preferences can be changed any time in Settings.</p>
+      </section>
+    </div>
   );
 }

@@ -36,7 +36,7 @@ export default async function AdminReportsPage() {
                         <Tag tone={r.status === 'resolved' ? 'ok' : 'amber'}>{r.status === 'resolved' ? 'Fixed' : 'Open'}</Tag>
                       </td>
                       <td style={{ minWidth: 320 }}>
-                        {r.page ? <div className="mono faint" style={{ fontSize: 12, marginBottom: 4 }}>{r.page}</div> : null}
+                        {r.page ? <div className="num faint" style={{ fontSize: 12, marginBottom: 4 }}>{r.page}</div> : null}
                         <div style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div>
                       </td>
                       <td className={s.email}>{r.email}</td>

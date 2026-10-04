@@ -25,9 +25,8 @@ export default async function PortfolioPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<span>Workshop</span>}
         title="Portfolio"
-        lede="Your own CAD work alongside the curriculum: log personal projects with a link to the Onshape document, screenshots, the skills involved and notes. Everything here is private to your account."
+        lede="Your own designs, with screenshots, Onshape links and the skills they used. Private to your account."
         actions={
           <ButtonLink href="/portfolio/new" variant="primary">
             <IconPlus size={16} /> New entry
@@ -61,7 +60,7 @@ export default async function PortfolioPage() {
                     <Tag>{SECTION_LABEL[p.section]}</Tag>
                   </div>
                   {p.skills.length ? <p className={s.skills}>{p.skills.map(skillName).join(' · ')}</p> : null}
-                  <span className="mono faint" style={{ fontSize: 12 }}>
+                  <span className="num faint" style={{ fontSize: 12 }}>
                     updated {formatDate(p.updatedAt)}
                   </span>
                 </div>
@@ -81,7 +80,7 @@ export default async function PortfolioPage() {
                   <Link href={`/projects/${p!.slug}`}>
                     {p!.code} {p!.title}
                   </Link>
-                  <span className="mono faint" style={{ fontSize: 12 }}>
+                  <span className="num faint" style={{ fontSize: 12 }}>
                     {formatDate(c.completedAt)}
                   </span>
                   {c.onshapeUrl ? (

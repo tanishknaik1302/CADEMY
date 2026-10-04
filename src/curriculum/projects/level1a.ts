@@ -1,7 +1,7 @@
 /* LEVEL 1 · Modules 1.1 First Sketches and 1.2 Constraints and Intent */
 import { A, L, check, checklist, dims, mistakes, project, steps, volumeEvidence } from '../define';
 import { PI, circleArea, cornerLoss, cosd, deg, hexArea, polyArea, sind, slotArea, arcPts } from '../geometry';
-import type { ProjectSource } from '../types';
+import type { DrawingItem, ProjectSource } from '../types';
 
 const P: ProjectSource[] = [];
 
@@ -189,7 +189,7 @@ const P: ProjectSource[] = [];
               ['cl', v.sx, v.sy - 5, v.sx, v.sy + v.sc + 5],
               ['dh', 0, 0, v.len, 0, -8, '{len}'],
               ['dv', v.len, 0, v.len, v.wid, v.len + 8, '{wid}'],
-              ['dr', v.len - v.cr, v.wid - v.cr, v.cr, 45, '4× R{cr}'],
+              ['dr', v.len - v.cr, v.wid - v.cr, v.cr, 45, '4X R{cr}'],
               ['dv', v.sx, v.sy, v.sx, v.sy + v.sc, -12, '{sc}'],
               ['dv', 0, 0, v.sx, v.sy, -5, '{sy}'],
               ['dh', 0, v.wid, v.sx, v.sy + v.sc, v.wid + 8, '{sx}'],
@@ -274,6 +274,7 @@ const P: ProjectSource[] = [];
               ['cl', 0, -v.d2 / 2 - 3, 0, v.d2 / 2 + 3],
               ['dd', 0, 0, v.d2 / 2, 40, 'Ø{d2}'],
               ['dd', 0, 0, v.d1 / 2, 215, 'Ø{d1}'],
+              ['cp', -v.d2 / 2 - 6, 0, v.d2 / 2 + 6, 0, 'A', 90],
             ],
           },
           {
@@ -450,7 +451,7 @@ const P: ProjectSource[] = [];
               ['dv', v.len / 2, -v.wid / 2, v.len / 2, v.wid / 2, v.len / 2 + 8, '{wid}'],
               ['dh', -v.pin / 2, 0, v.pin / 2, 0, v.wid / 2 + 6, '{pin}'],
               ['dh', -v.pout / 2, 0, v.pout / 2, 0, v.wid / 2 + 13, '{pout}'],
-              ['dd', v.pout / 2, 0, v.hole / 2, 330, '4× Ø{hole} THRU'],
+              ['dd', v.pout / 2, 0, v.hole / 2, 330, '4X Ø{hole} THRU'],
             ],
           },
           { name: 'FRONT', items: [['r', -v.len / 2, 0, v.len, v.thk], ['dv', v.len / 2, 0, v.len / 2, v.thk, v.len / 2 + 6, '{thk}']] },
@@ -547,9 +548,8 @@ const P: ProjectSource[] = [];
             name: 'TOP',
             items: [
               ['p', [0, -v.wid / 2, v.len - v.ch, -v.wid / 2, v.len, -v.wid / 2 + v.ch, v.len, v.wid / 2 - v.ch, v.len - v.ch, v.wid / 2, 0, v.wid / 2], true],
-              ['l', v.len - v.ch, -v.wid / 2, v.len - v.ch, v.wid / 2, 't'],
               ['dv', 0, -v.wid / 2, 0, v.wid / 2, -8, '{wid}'],
-              ['ld', v.len - v.ch / 2, v.wid / 2 - v.ch / 2, v.len + 10, v.wid / 2 + 8, '2× CHAMFER {ch}'],
+              ['ld', v.len - v.ch / 2, v.wid / 2 - v.ch / 2, v.len + 10, v.wid / 2 + 8, '2X {ch} X 45°'],
             ],
           },
         ],
@@ -633,7 +633,14 @@ const P: ProjectSource[] = [];
               ['dh', 0, 0, v.base, 0, -8, '{base}'],
               ['dv', 0, 0, 0, v.height, -8, '{height}'],
               ['dv', v.base, 0, v.base, v.t, v.base + 6, '{t}'],
-              ['dr', v.t + v.fr, v.t + v.fr, v.fr, 225, 'R{fr}'],
+              // leader from inside the L, so the label sits in the open corner clear of the 40 and 50 dimensions
+              ['ld', v.t + v.fr - v.fr * Math.SQRT1_2, v.t + v.fr - v.fr * Math.SQRT1_2, v.t + v.fr + 9, v.t + v.fr + 9, 'R{fr}'],
+              ['l', v.h1x - v.hole / 2, 0, v.h1x - v.hole / 2, v.t, 'h'],
+              ['l', v.h1x + v.hole / 2, 0, v.h1x + v.hole / 2, v.t, 'h'],
+              ['cl', v.h1x, -2, v.h1x, v.t + 2],
+              ['l', 0, v.h2y - v.hole / 2, v.t, v.h2y - v.hole / 2, 'h'],
+              ['l', 0, v.h2y + v.hole / 2, v.t, v.h2y + v.hole / 2, 'h'],
+              ['cl', -2, v.h2y, v.t + 2, v.h2y],
             ],
           },
           {
@@ -645,7 +652,7 @@ const P: ProjectSource[] = [];
               ['cm', v.h1x, v.w / 2, 4],
               ['dh', 0, 0, v.h1x, v.w / 2, -8, '{h1x}'],
               ['dv', v.base, 0, v.base, v.w, v.base + 6, '{w}'],
-              ['dd', v.h1x, v.w / 2, v.hole / 2, 40, '2× Ø{hole} THRU'],
+              ['dd', v.h1x, v.w / 2, v.hole / 2, 120, 'Ø{hole} THRU', 16],
             ],
           },
           {
@@ -655,6 +662,7 @@ const P: ProjectSource[] = [];
               ['c', v.w / 2, v.h2y, v.hole / 2],
               ['cm', v.w / 2, v.h2y, 4],
               ['dv', 0, 0, v.w / 2, v.h2y, -8, '{h2y}'],
+              ['dd', v.w / 2, v.h2y, v.hole / 2, 40, 'Ø{hole} THRU', 12],
             ],
           },
         ],
@@ -730,7 +738,6 @@ const P: ProjectSource[] = [];
             name: 'TOP',
             items: [
               ['ng', 6, 0, 0, R, 0],
-              ['c', 0, 0, v.af / 2, 'c'],
               ['c', 0, 0, v.bore / 2],
               ['cm', 0, 0, 12],
               ['dv', -R / 2, -v.af / 2, -R / 2, v.af / 2, -R - 6, '{af} A/F'],
@@ -843,8 +850,9 @@ const P: ProjectSource[] = [];
               ['dr', v.ctr, 0, v.tr, 60, 'R{tr}'],
               ['dd', v.ctr, 0, v.hang / 2, 225, 'Ø{hang}'],
               ['dv', -v.eo, -v.eh / 2, -v.eo, v.eh / 2, -v.hr - 10, '{eh}'],
-              ['dh', -v.eo - v.ew / 2, 0, -v.eo + v.ew / 2, 0, v.hr + 6, '{ew}'],
-              ['dh', -v.eo, v.eh / 2, 0, 0, v.hr + 14, '{eo}'],
+              // offset inside, width outside: the width's label then sits clear of the offset's extension lines
+              ['dh', -v.eo, v.eh / 2, 0, 0, v.hr + 6, '{eo}'],
+              ['dh', -v.eo - v.ew / 2, 0, -v.eo + v.ew / 2, 0, v.hr + 14, '{ew}'],
             ],
           },
           { name: 'FRONT', items: [['r', -v.hr, 0, v.ctr + v.hr + v.tr, v.thk], ['dv', v.ctr + v.tr, 0, v.ctr + v.tr, v.thk, v.ctr + v.tr + 6, '{thk}']] },
@@ -1013,7 +1021,7 @@ const P: ProjectSource[] = [];
         ['Tip and inner bend', 'Lines up the tip and back down, a tangent arc back around, a line up the inner plate face, and close.'],
         ['Constrain', 'Make the two arcs concentric ([[Shift+O]]). Dimension R**{{dim:or}}**, thickness **{{dim:t}}** (so the inner radius becomes R{{dim:ir}}), bend center **{{dim:cy}}** up, tip **{{dim:tip}}**, plate top **{{dim:ph}}**.'],
         ['Extrude', 'Extrude **Symmetric {{dim:w}}** and verify the volume.'],
-        ['Hole locations', 'Sketch on the back face: two **Sketch points** [[Shift+S]] lined up vertically with the origin, at **{{dim:h1}}** and **{{dim:h2}}**.'],
+        ['Hole locations', 'Sketch on the inner face of the plate (the face the hook curves toward, away from the wall): two **Sketch points** [[Shift+S]] lined up vertically with the origin, at **{{dim:h1}}** and **{{dim:h2}}**.'],
         ['Countersunk holes', '**Hole** → Countersink: Ø**{{dim:hole}}**, countersink Ø**{{dim:csk}}** × **{{dim:cska}}**, Through. Select both points. Then fillet the tip edges R2. {{skill:hole}}'],
       ),
       hints: [
@@ -1024,13 +1032,13 @@ const P: ProjectSource[] = [];
       ],
       commonMistakes: mistakes(
         ['Arcs not concentric, so the thickness varies around the bend.', 'Add a concentric constraint and a thickness dimension.'],
-        ['Hole placed from the front face, so the countersink is on the wrong side.', 'Sketch the points on the back face or flip the hole direction.'],
+        ['Hole placed from the wall-side face, so the countersink is on the wrong side: a flat-head screw is driven from the hook side and its head must sit flush there.', 'Sketch the points on the inner face of the plate or flip the hole direction.'],
       ),
-      checklist: checklist(['Arcs concentric with constant thickness.', 'Holes made with the Hole feature.', 'Countersinks on the mounting face.']),
+      checklist: checklist(['Arcs concentric with constant thickness.', 'Holes made with the Hole feature.', 'Countersinks on the face away from the wall, where the screw heads sit.']),
       evidence: [volumeEvidence((v.t * (v.ph - v.cy) + (PI / 2) * (v.or ** 2 - v.ir ** 2) + v.t * v.tip) * v.w, { help: 'Check before holes and fillets. Enter the volume in mm³.' })],
       extensions: ['Make a double hook: two J arms 40 mm apart on one plate, using Mirror (after P-016).'],
       solution:
-        'Profile: back plate line, tangent arc R{{dim:or}}, tip lines, concentric tangent arc R{{dim:ir}}, inner line. Extrude symmetric {{dim:w}}. Sketch points on the back face at {{dim:h1}} and {{dim:h2}}; one Hole feature (countersink) through both.',
+        'Profile: back plate line, tangent arc R{{dim:or}}, tip lines, concentric tangent arc R{{dim:ir}}, inner line. Extrude symmetric {{dim:w}}. Sketch points on the inner face of the plate at {{dim:h1}} and {{dim:h2}}; one Hole feature (countersink) through both.',
       drawing: {
         views: [
           {
@@ -1038,6 +1046,8 @@ const P: ProjectSource[] = [];
             items: [
               ['p', hook, true],
               ['cm', v.or, v.cy, 6],
+              ['cm', 0, 0, 5],
+              ['ld', 0, 0, -16, -10, 'SKETCH ORIGIN'],
               ['dv', v.or, v.cy - v.or, 0, v.ph, -10, '({oh})'],
               ['dh', 0, v.ph, v.t, v.ph, v.ph + 7, '{t}'],
               ['dr', v.or, v.cy, v.or, 300, 'R{or}'],
@@ -1047,9 +1057,11 @@ const P: ProjectSource[] = [];
             ],
           },
           {
-            name: 'BACK',
+            name: 'RIGHT',
             items: [
-              ['r', -v.w / 2, v.cy, v.w, v.ph - v.cy],
+              // whole part seen from the hook side: the tip covers the plate up to its top edge
+              ['r', -v.w / 2, v.cy - v.or, v.w, v.ph - v.cy + v.or],
+              ['l', -v.w / 2, v.cy + v.tip, v.w / 2, v.cy + v.tip],
               ['c', 0, v.h1, v.hole / 2],
               ['c', 0, v.h1, v.csk / 2],
               ['c', 0, v.h2, v.hole / 2],
@@ -1058,7 +1070,7 @@ const P: ProjectSource[] = [];
               ['dh', -v.w / 2, v.ph, v.w / 2, v.ph, v.ph + 8, '{w}'],
               ['dv', v.w / 2, 0, 0, v.h1, v.w / 2 + 8, '{h1}'],
               ['dv', v.w / 2, 0, 0, v.h2, v.w / 2 + 16, '{h2}'],
-              ['ld', v.csk / 2 * 0.7, v.h2 + v.csk / 2 * 0.7, 18, v.h2 + 10, '2× CSK Ø{csk} × {cska}, Ø{hole} THRU'],
+              ['ld', v.csk / 2 * 0.7, v.h2 + v.csk / 2 * 0.7, 18, v.h2 + 10, '2X Ø{hole} THRU, CSK Ø{csk} X {cska}'],
             ],
           },
         ],
@@ -1159,8 +1171,16 @@ const P: ProjectSource[] = [];
               ['dv', -v.W / 2, v.H / 2, -v.W / 2 + v.inset, v.H / 2 - v.inset, -v.W / 2 - 7, '{inset}'],
               ['dh', -v.sp / 2, 0, v.sp / 2, 0, v.H / 2 + 14, '{sp}'],
               ['dv', v.sp / 2, -v.sc / 2, v.sp / 2, v.sc / 2, v.sp / 2 + 10, '{sc}'],
-              ['dd', v.W / 2 - v.inset, v.H / 2 - v.inset, v.hole / 2, 45, '4× Ø{hole}'],
-              ['ld', v.sp / 2 - v.sw / 2, -v.sc / 2, v.sp / 2 - 18, -v.H / 2 + 6, '2× SLOT {sw} WIDE'],
+              ['dd', v.W / 2 - v.inset, v.H / 2 - v.inset, v.hole / 2, 45, '4X Ø{hole}'],
+              ['ld', v.sp / 2 - v.sw / 2, -v.sc / 2, v.sp / 2 - 18, -v.H / 2 + 6, '2X SLOT {sw} WIDE'],
+            ],
+          },
+          {
+            name: 'FRONT',
+            items: [
+              ['r', -v.W / 2, 0, v.W, v.t],
+              ...[-1, 1].flatMap((sx) => [sx * (v.W / 2 - v.inset) - v.hole / 2, sx * (v.W / 2 - v.inset) + v.hole / 2, sx * (v.sp / 2) - v.sw / 2, sx * (v.sp / 2) + v.sw / 2]).map((x) => ['l', x, 0, x, v.t, 'h'] as DrawingItem),
+              ['dv', v.W / 2, 0, v.W / 2, v.t, v.W / 2 + 8, '{t}'],
             ],
           },
         ],

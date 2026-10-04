@@ -1,42 +1,44 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow/400-italic.css';
-import '@fontsource/barlow-condensed/500.css';
-import '@fontsource/barlow-condensed/600.css';
+import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
-import { SheetFrame } from '@/components/shell/SheetFrame';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 const siteUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Onshape CAD Academy', template: '%s · Onshape CAD Academy' },
+  title: { default: 'CADEMY for Onshape', template: '%s · CADEMY' },
   description:
     'A structured mechanical CAD curriculum for Onshape: 150 dimensioned projects across five levels, from your first sketch to independent engineering assignments, with tracked skills and honest progress.',
-  applicationName: 'Onshape CAD Academy',
-  openGraph: { type: 'website', title: 'Onshape CAD Academy', description: 'Learn mechanical CAD in Onshape through 150 progressive, dimensioned projects.' },
+  applicationName: 'CADEMY for Onshape',
+  openGraph: { type: 'website', title: 'CADEMY for Onshape', description: 'Learn mechanical CAD in Onshape through 150 progressive, dimensioned projects.' },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0d1925',
-  colorScheme: 'dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1725' },
+  ],
+  colorScheme: 'dark light',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // data-theme is set before the first paint by THEME_SCRIPT, so the server-rendered
+    // <html> intentionally differs from the client's: suppress that one warning.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         {children}
-        <SheetFrame />
       </body>
     </html>
   );

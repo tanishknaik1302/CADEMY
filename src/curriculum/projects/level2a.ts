@@ -1,6 +1,6 @@
 /* LEVEL 2 · Modules 2.1 Parametric Thinking and 2.2 Advanced Features */
 import { A, L, N, check, checklist, dims, lengthEvidence, mistakes, project, steps, volumeEvidence } from '../define';
-import { PI, annulusArea, circleArea, frustumVolume, helixLength, hexArea, outerChamferVolume, range, rrArea, tand } from '../geometry';
+import { PI, annulusArea, circleArea, cosd, frustumVolume, helixLength, hexArea, outerChamferVolume, range, rrArea, sind, tand } from '../geometry';
 import type { DrawingItem, EvidenceSpec, ProjectSource } from '../types';
 
 const P: ProjectSource[] = [];
@@ -212,7 +212,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dh', xs[0]!, v.h, xs[1]!, v.h, v.h + 16, '{pitch}'],
               ['dh', xs[2]! - v.sw / 2, v.h, xs[2]! + v.sw / 2, v.h, v.h + 8, '{sw}'],
               ['dv', last, v.h - v.sd, last, v.h, v.len + 22, '{sd}'],
-              ['t', v.len / 2, -22, '{n}× SLOTS, PATTERNED', 'm'],
+              ['t', v.len / 2, -22, '{n}X SLOTS, PATTERNED', 'm'],
             ],
           },
           { name: 'RIGHT', items: [['r', 0, 0, v.tb, v.h], ['dh', 0, 0, v.tb, 0, -8, '{tb}']] },
@@ -295,7 +295,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
         'A ring sketch with two concentric circles and one extrude, configured by a List input with six rows. Three parameters are configured: outside diameter, hole diameter and thickness. The M6 row is the default; the M10 row gives Ø{{dim:m10d1}} / Ø{{dim:m10d2}} × {{dim:m10h}}.',
       drawing: {
         views: [
-          { name: 'TOP (M6)', items: [['c', 0, 0, v.m6d2! / 2], ['c', 0, 0, v.m6d1! / 2], ['cm', 0, 0, 3], ['dd', 0, 0, v.m6d2! / 2, 35, 'Ø{m6d2}'], ['dd', 0, 0, v.m6d1! / 2, 210, 'Ø{m6d1}']] },
+          { name: 'TOP (M6)', items: [['c', 0, 0, v.m6d2! / 2], ['c', 0, 0, v.m6d1! / 2], ['cm', 0, 0, 3], ['dd', 0, 0, v.m6d2! / 2, 35, 'Ø{m6d2}'], ['dd', 0, 0, v.m6d1! / 2, 210, 'Ø{m6d1}', (v.m6d2! - v.m6d1!) / 2 + 2]] },
           {
             name: 'FRONT (M6)',
             items: [
@@ -378,8 +378,8 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
         'A Length configuration variable #len drives both body extrudes. A Checkbox "Round body" suppresses the hex extrude when checked and the round extrude when unchecked. One tapped Hole, Through, comes after both bodies so it serves either. Rolled back above the Hole, the hex body is {{dim:af}} across flats × #len.',
       drawing: {
         views: [
-          { name: 'TOP (HEX)', items: [['ng', 6, 0, 0, v.af / Math.sqrt(3), 0], ['c', 0, 0, v.af / 2, 'c'], ['c', 0, 0, 1.25], ['dv', 0, -v.af / 2, 0, v.af / 2, v.af / 2 + 6, '{af}']] },
-          { name: 'FRONT', items: [['r', -v.af / 2, 0, v.af, v.len], ['l', -1.25, 0, -1.25, v.len, 'h'], ['l', 1.25, 0, 1.25, v.len, 'h'], ['cl', 0, -2, 0, v.len + 2], ['dv', v.af / 2, 0, v.af / 2, v.len, v.af / 2 + 6, '{len}'], ['t', 0, v.len + 5, 'M3 THRU', 'm']] },
+          { name: 'TOP', items: [['ng', 6, 0, 0, v.af / Math.sqrt(3), 30], ['c', 0, 0, 1.25], ['c', 0, 0, 1.5, 'h'], ['dh', -v.af / 2, 0, v.af / 2, 0, -v.af / Math.sqrt(3) - 5, '{af}'], ['ld', 1.06, 1.06, v.af / 2 + 4, v.af / 2 + 3, 'M3 THRU']] },
+          { name: 'FRONT', items: [['r', -v.af / 2, 0, v.af, v.len], ['cl', 0, -2, 0, v.len + 2], ['l', 0, 0, 0, v.len], ['l', -1.25, 0, -1.25, v.len, 'h'], ['l', 1.25, 0, 1.25, v.len, 'h'], ['l', -1.5, 0, -1.5, v.len, 'h'], ['l', 1.5, 0, 1.5, v.len, 'h'], ['dv', v.af / 2, 0, v.af / 2, v.len, v.af / 2 + 6, '{len}']] },
         ],
       },
       checks: [check(v.lmin < v.len && v.len < v.lmax && v.len2 < v.lmax, 'Test lengths must lie inside the allowed range.'), check(v.rd > v.af, 'Round body should cover the hex footprint across flats.')],
@@ -526,8 +526,8 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
         'Variables d (configured by the Size list), D = 2 * #d + 8 mm and w = #d + 4 mm drive a single ring extrude. The Hole size is configured (M3 or M4) and a Checkbox suppresses it. Size 10 gives Ø{{dim:D10}} × {{dim:w10}}, size 6 gives Ø{{dim:D6}} × {{dim:w6}}.',
       drawing: {
         views: [
-          { name: 'FRONT (SIZE 10)', items: [['c', 0, 0, v.D10! / 2], ['c', 0, 0, v.d10! / 2], ['cm', 0, 0, 4], ['dd', 0, 0, v.D10! / 2, 40, 'Ø{D10}'], ['dd', 0, 0, v.d10! / 2, 220, 'Ø{d10}']] },
-          { name: 'SIDE (SIZE 10)', items: [['r', -v.w10! / 2, -v.D10! / 2, v.w10!, v.D10!], ['l', -v.w10! / 2, -v.d10! / 2, v.w10! / 2, -v.d10! / 2, 'h'], ['l', -v.w10! / 2, v.d10! / 2, v.w10! / 2, v.d10! / 2, 'h'], ['cl', 0, v.d10! / 2, 0, v.D10! / 2 + 3], ['dh', -v.w10! / 2, -v.D10! / 2, v.w10! / 2, -v.D10! / 2, -v.D10! / 2 - 6, '{w10}']] },
+          { name: 'FRONT (SIZE 10)', items: [['c', 0, 0, v.D10! / 2], ['c', 0, 0, v.d10! / 2], ['cm', 0, 0, 4], ...[-2, -1.65, 1.65, 2].map((x) => ['l', x, v.d10! / 2, x, v.D10! / 2, 'h'] as DrawingItem), ['cl', 0, v.d10! / 2 - 2, 0, v.D10! / 2 + 3], ['ld', 2, (v.d10! + v.D10!) / 4, v.D10! / 2 + 4, v.D10! / 2 + 6, 'M4 SET SCREW (OPTIONAL)'], ['dd', 0, 0, v.D10! / 2, 40, 'Ø{D10}'], ['dd', 0, 0, v.d10! / 2, 220, 'Ø{d10}']] },
+          { name: 'RIGHT (SIZE 10)', items: [...[-2, -1.65, 1.65, 2].map((x) => ['l', x, v.d10! / 2, x, v.D10! / 2, 'h'] as DrawingItem), ['r', -v.w10! / 2, -v.D10! / 2, v.w10!, v.D10!], ['l', -v.w10! / 2, -v.d10! / 2, v.w10! / 2, -v.d10! / 2, 'h'], ['l', -v.w10! / 2, v.d10! / 2, v.w10! / 2, v.d10! / 2, 'h'], ['cl', 0, v.d10! / 2, 0, v.D10! / 2 + 3], ['dh', -v.w10! / 2, -v.D10! / 2, v.w10! / 2, -v.D10! / 2, -v.D10! / 2 - 6, '{w10}']] },
         ],
       },
       checks: rows.map(([b]) => check(v[`D${b}`]! === 2 * b + 8 && v[`w${b}`]! === b + 4, `Size ${b} follows the family rules.`)),
@@ -603,7 +603,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'FRONT',
             items: [
               ['p', [0, 0, v.A, 0, v.A, v.t, v.t, v.t, v.t, v.B, 0, v.B], true],
-              ['p', [v.t, v.t + v.c, v.t + v.c, v.t, v.t, v.t], true, 't'],
+              ['p', [v.t, v.t + v.c, v.t + v.c, v.t, v.t, v.t], true],
               ['dh', 0, 0, v.A, 0, -10, '{A}'],
               ['dv', 0, 0, 0, v.B, -10, '{B}'],
               ['dh', v.t, v.t, v.t + v.c, v.t, -20, '{c}'],
@@ -618,13 +618,24 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'TOP',
             items: [
               ['r', 0, -v.W / 2, v.A, v.W],
-              ['r', v.t, -v.rt / 2, v.c, v.rt, 't'],
-              ['l', v.t, -v.W / 2, v.t, v.W / 2, 't'],
+              ['r', v.t, -v.rt / 2, v.c, v.rt],
+              ['l', v.t, -v.W / 2, v.t, v.W / 2],
               ['c', v.hx, v.hy, v.hd / 2],
               ['c', v.hx, -v.hy, v.hd / 2],
               ['dv', v.A, -v.W / 2, v.A, v.W / 2, v.A + 8, '{W}'],
               ['dv', v.hx, 0, v.hx, v.hy, v.hx + 12, '{hy}'],
-              ['dd', v.hx, -v.hy, v.hd / 2, 300, '4× Ø{hd} THRU'],
+              ['dd', v.hx, -v.hy, v.hd / 2, 240, '2X Ø{hd} THRU', 4],
+            ],
+          },
+          {
+            name: 'LEFT',
+            items: [
+              ['r', -v.W / 2, 0, v.W, v.B],
+              ['c', -v.hy, v.hz, v.hd / 2],
+              ['c', v.hy, v.hz, v.hd / 2],
+              ['cm', -v.hy, v.hz, 4],
+              ['cm', v.hy, v.hz, 4],
+              ['dd', v.hy, v.hz, v.hd / 2, 60, '2X Ø{hd} THRU', 4],
             ],
           },
         ],
@@ -700,11 +711,10 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['p', [-v.L / 2, 0, v.L / 2, 0, Lt / 2, v.H, -Lt / 2, v.H], true],
               ['dh', -v.L / 2, 0, v.L / 2, 0, -8, '{L}'],
               ['dv', v.L / 2, 0, v.L / 2, v.H, v.L / 2 + 10, '{H}'],
-              ['da', v.L / 2, 0, 14, 90, 90 + v.a, '{a}'],
-              ['l', v.L / 2, 0, v.L / 2, 16, 't'],
+              ['ld', (v.L + Lt) / 4, v.H / 2, v.L / 2 + 12, v.H / 2 + 8, 'DRAFT {a}, ALL WALLS'],
             ],
           },
-          { name: 'TOP', items: [['r', -v.L / 2, -v.W / 2, v.L, v.W], ['r', -Lt / 2, -Wt / 2, Lt, Wt, 't'], ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 8, '{W}'], ['ld', Lt / 2 - 4, Wt / 2 - 4 - v.t, v.L / 2 + 14, v.W / 2 + 8, 'WALL {t}']] },
+          { name: 'TOP', items: [['r', -v.L / 2, -v.W / 2, v.L, v.W], ['r', -Lt / 2, -Wt / 2, Lt, Wt], ['r', -Lt / 2 + v.t, -Wt / 2 + v.t, Lt - 2 * v.t, Wt - 2 * v.t], ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 8, '{W}'], ['ld', Lt / 2 - 4, Wt / 2 - 4 - v.t, v.L / 2 + 14, v.W / 2 + 8, 'WALL {t}']] },
         ],
       },
       checks: [check(v.a > 0 && v.a <= 5, 'Draft between 0 and 5°.'), check(Lt > 2 * v.t + 10, 'Rim must stay wider than the walls.')],
@@ -935,9 +945,10 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'FRONT',
             items: [
               ['r', -v.s / 2, v.l, v.s, v.k],
+              ['l', 0, v.l, 0, v.l + v.k],
               ['p', [-v.dd / 2, v.l, -v.dd / 2, v.c, -v.dd / 2 + v.c, 0, v.dd / 2 - v.c, 0, v.dd / 2, v.c, v.dd / 2, v.l], false],
-              ['l', -v.dd / 2 + 0.6, v.c, -v.dd / 2 + 0.6, v.l, 't'],
-              ['l', v.dd / 2 - 0.6, v.c, v.dd / 2 - 0.6, v.l, 't'],
+              ['l', -v.dd / 2 + 0.6, v.c, -v.dd / 2 + 0.6, v.l, 'h'],
+              ['l', v.dd / 2 - 0.6, v.c, v.dd / 2 - 0.6, v.l, 'h'],
               ['cl', 0, -3, 0, v.l + v.k + 3],
               ['dv', v.s / 2, v.l, v.s / 2, v.l + v.k, v.s / 2 + 8, '{k}'],
               ['dv', v.dd / 2, 0, v.dd / 2, v.l, v.s / 2 + 8, '{l}'],
@@ -1086,7 +1097,14 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'FRONT',
             items: [
               ['r', -v.D / 2, 0, v.D, v.Lh],
-              ['r', -v.rw / 2, v.ro, v.rw, v.rl, 't'],
+              ...range(v.n, (i) => (360 * i) / v.n).flatMap((th): DrawingItem[] => {
+                const Ro = v.D / 2 + v.rh;
+                if (Math.abs(sind(th)) < 1e-6) return [['r', cosd(th) > 0 ? v.D / 2 : -Ro, v.ro, v.rh, v.rl]];
+                if (sind(th) > 0) return [];
+                const a = Ro * cosd(th + 5.73);
+                const b = Ro * cosd(th - 5.73);
+                return [['r', Math.min(a, b), v.ro, Math.abs(b - a), v.rl]];
+              }),
               ['cl', 0, -3, 0, v.Lh + 3],
               ['dh', -v.D / 2, 0, v.D / 2, 0, -8, 'Ø{D}'],
               ['dv', v.D / 2, 0, v.D / 2, v.Lh, v.D / 2 + 14, '{Lh}'],
@@ -1094,7 +1112,11 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dv', v.rw / 2, v.ro, v.rw / 2, v.ro + v.rl, v.D / 2 + 6, '{rl}'],
             ],
           },
-          { name: 'TOP', items: [['c', 0, 0, v.D / 2], ...range(v.n, (i) => ['a', 0, 0, v.D / 2 + v.rh, (360 * i) / v.n - 5.73, (360 * i) / v.n + 5.73] as DrawingItem), ['t', 0, -v.D / 2 - 8, '{n}× RIBS', 'm']] },
+          { name: 'TOP', items: [['c', 0, 0, v.D / 2], ...range(v.n, (i) => (360 * i) / v.n).flatMap((th): DrawingItem[] => [
+            ['a', 0, 0, v.D / 2 + v.rh, th - 5.73, th + 5.73],
+            ['l', (v.D / 2) * cosd(th - 5.73), (v.D / 2) * sind(th - 5.73), (v.D / 2 + v.rh) * cosd(th - 5.73), (v.D / 2 + v.rh) * sind(th - 5.73)],
+            ['l', (v.D / 2) * cosd(th + 5.73), (v.D / 2) * sind(th + 5.73), (v.D / 2 + v.rh) * cosd(th + 5.73), (v.D / 2 + v.rh) * sind(th + 5.73)],
+          ]), ['t', 0, -v.D / 2 - 8, '{n}X RIBS', 'm']] },
         ],
       },
       checks: [check(v.ro + v.rl <= v.Lh - 10, 'Ribs must stop 10 mm short of the top.'), check(v.n * v.rw < PI * v.D * 0.5, 'Ribs must cover less than half the circumference.')],

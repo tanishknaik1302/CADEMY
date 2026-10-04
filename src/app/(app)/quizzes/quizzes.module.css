@@ -11,27 +11,27 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
 }
 .card:hover {
-  border-color: var(--line-3);
+  border-color: var(--box-line-strong);
 }
 .title {
-  font: 600 19px/1.2 var(--font-cond);
+  font: 600 16px/1.2 var(--font-sans);
   color: var(--text);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 .meta {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  font: 400 12.5px/1 var(--font-mono);
+  font: 400 12.5px/1 var(--font-sans);
   color: var(--text-3);
   margin-top: auto;
 }
 .score {
-  font: 600 44px/1 var(--font-cond);
+  font: 600 37px/1 var(--font-sans);
 }

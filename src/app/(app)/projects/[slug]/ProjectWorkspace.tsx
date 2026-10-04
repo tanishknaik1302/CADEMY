@@ -6,14 +6,17 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DrawingSheet } from '@/components/drawing/DrawingSheet';
 import { IconArrowRight, IconCheck, IconExternal, IconHint, IconLock } from '@/components/icons';
 import { NotesBox } from '@/components/learning/NotesBox';
-import { renderProse, type ProseContext } from '@/components/Prose';
-import { Alert, Button, ButtonLink, DifficultyGauge, ProgressRule, Segmented, StateBadge, Tag } from '@/components/ui';
+import { ModelViewer, useWebGL } from '@/components/model3d/Stage';
+import { Points, renderProse, type ProseContext } from '@/components/Prose';
+import { Alert, Button, ButtonLink, DifficultyGauge, ProgressRule, Segmented, StateBadge, Tag, Why } from '@/components/ui';
 import type { ChecklistItemSpec, DimensionSpec, DrawingSpec, EvidenceSpec, MistakeSpec, StepSpec } from '@/curriculum/types';
 import { api, ApiClientError, errorMessage } from '@/lib/api-client';
 import { checkEvidence } from '@/lib/evidence';
+import type { ModelSpec } from '@/lib/model3d/spec';
 import { INDEPENDENCE_HELP, INDEPENDENCE_LABEL, TYPE_LABEL, formatMinutes } from '@/lib/format';
 import { ONSHAPE_DOCUMENTS_URL, isOnshapeDocumentUrl } from '@/lib/onshape-url';
 import { formatDimension, formatDimensionValue, unitLabel, type UnitSystem } from '@/lib/units';
+import { PointList } from '@/components/PointList';
 import s from './project.module.css';
 
 interface ProgressView {
@@ -110,6 +113,7 @@ function useActiveSection(ids: string[]) {
 export function ProjectWorkspace({
   project,
   drawing,
+  model,
   initialProgress,
   note,
   units: initialUnits,
@@ -120,6 +124,8 @@ export function ProjectWorkspace({
 }: {
   project: WorkspaceProject;
   drawing: DrawingSpec | null;
+  /** The part in 3D, offered beside the drawing on the easier projects. */
+  model: ModelSpec | null;
   initialProgress: ProgressView;
   note: string;
   units: UnitSystem;
@@ -142,19 +148,29 @@ export function ProjectWorkspace({
   // Blind rebuild hides the step text; it defaults on for repeat attempts.
   const [blind, setBlind] = useState(initialProgress.timesCompleted > 0);
   const [peeked, setPeeked] = useState<Set<number>>(new Set());
+  const webgl = useWebGL();
+  const [view, setView] = useState<'drawing' | 'model'>('drawing');
+  const showModel = Boolean(model && webgl);
   const ctx = useMemo<ProseContext>(() => ({ dims: project.dimensions, units, skillNames }), [project.dimensions, units, skillNames]);
   const P = (text: string, key = 'x') => renderProse(text, ctx, key);
+  /** Explanations in point form, one sentence per bullet. */
+  const Pts = (text: string, className?: string) => <Points text={text} className={className} {...ctx} />;
 
   const started = progress.status === 'in_progress';
   const completedBefore = progress.timesCompleted > 0;
   const noSteps = project.steps.length === 0;
   const newSkills = project.skills.filter((sk) => sk.role === 'introduces');
+  // the first unticked step, the same rule the server's nextAction uses; -1 when there is none
+  const currentStep = started ? project.steps.findIndex((_, i) => !progress.stepsDone.includes(i)) : -1;
+  // Previous/Next already link these two
+  const related = project.related.filter((r) => r.slug !== prev?.slug && r.slug !== next?.slug);
 
   const sections = [
     { id: 'overview', label: 'Overview' },
     { id: 'drawing', label: drawing ? 'Drawing' : 'Specification' },
     { id: 'steps', label: noSteps ? 'Approach' : 'Steps', count: noSteps ? undefined : `${progress.stepsDone.length}/${project.steps.length}` },
-    { id: 'hints', label: 'Hints', count: `${progress.hintLevel}/4` },
+    // no "0/4" before any hint is used: it reads like a task to finish
+    { id: 'hints', label: 'Hints', count: progress.hintLevel ? `${progress.hintLevel}/4` : undefined },
     { id: 'verify', label: 'Verify', count: `${progress.checklistDone.length}/${project.checklist.length}` },
     { id: 'solution', label: 'Solution', locked: !progress.solution },
     { id: 'notes', label: 'Notes' },
@@ -282,19 +298,7 @@ export function ProjectWorkspace({
           <span aria-hidden="true">/</span>
           <span>{project.code}</span>
         </nav>
-        <div className="row" style={{ gap: 6 }}>
-          {prev ? (
-            <ButtonLink href={`/projects/${prev.slug}`} size="sm" variant="ghost" title={prev.title}>
-              ← {prev.code}
-            </ButtonLink>
-          ) : null}
-          {next ? (
-            <ButtonLink href={`/projects/${next.slug}`} size="sm" variant="ghost" title={next.title}>
-              {next.code} →
-            </ButtonLink>
-          ) : null}
-          {bookmark}
-        </div>
+        {bookmark}
       </div>
 
       {/* mobile jump bar */}
@@ -308,63 +312,52 @@ export function ProjectWorkspace({
       </nav>
 
       <div className={s.layout}>
-        <div className={s.main}>
+        {/* lead (look) and main (do) are split so the rail can sit between them on narrow screens */}
+        <div className={s.lead}>
           {summary ? <CompletionReport summary={summary} onClose={() => setSummary(null)} ctx={ctx} /> : null}
           {error ? <Alert>{error}</Alert> : null}
 
           {/* ───────── overview: title block ───────── */}
-          <section id="overview" className={`${s.section} ticks`} aria-labelledby="project-title">
-            <div className={s.titleBlock}>
-              <div className={s.tbCell}>
-                <span className={s.tbLabel}>Dwg no.</span>
-                <span className={s.tbValue}>{project.code}</span>
-              </div>
-              <div className={`${s.tbCell} ${s.tbTitle}`}>
-                <span className={s.tbLabel}>Title</span>
-                <h1 id="project-title">{project.title}</h1>
-              </div>
-              <div className={s.tbCell}>
-                <span className={s.tbLabel}>Guidance</span>
-                <span className={s.tbValue}>{INDEPENDENCE_LABEL[project.independence]}</span>
-              </div>
-              <div className={s.tbCell}>
-                <span className={s.tbLabel}>Type</span>
-                <span className={s.tbValue}>
-                  {TYPE_LABEL[project.type]}
-                  {project.parts > 1 ? <span className={`faint ${s.nowrap}`}> · {project.parts} parts</span> : null}
-                </span>
-              </div>
-              <div className={s.tbCell}>
-                <span className={s.tbLabel}>Difficulty</span>
-                <span className={s.tbValue}>
-                  <DifficultyGauge value={project.difficulty} /> <span className="mono">{project.difficulty}/10</span>
-                </span>
-              </div>
-              <div className={s.tbCell}>
-                <span className={s.tbLabel}>Est. time</span>
-                <span className={s.tbValue}>{formatMinutes(project.minutes)}</span>
-              </div>
-              <div className={`${s.tbCell} ${s.tbWide}`}>
-                <span className={s.tbLabel}>{newSkills.length ? 'New in this project' : 'Skills practised'}</span>
-                <div className={s.chips}>
-                  {(newSkills.length ? newSkills : project.skills).map((sk) => (
-                    <Link key={sk.slug} href={`/lessons/${sk.slug}`} className={s.chip}>
-                      {sk.name}
-                    </Link>
-                  ))}
+          <section id="overview" className={s.section} aria-labelledby="project-title">
+            <div className={s.header} data-tour="project-title">
+              <span className={s.headCode}>{project.code}</span>
+              <h1 id="project-title" className={s.headTitle}>
+                {project.title}
+              </h1>
+              <p className={s.summary}>{P(project.summary, 'sum')}</p>
+              <dl className={s.facts}>
+                <div>
+                  <dt>Guidance</dt>
+                  <dd>{INDEPENDENCE_LABEL[project.independence]}</dd>
                 </div>
-              </div>
+                <div>
+                  <dt>Type</dt>
+                  <dd>
+                    {TYPE_LABEL[project.type]}
+                    {project.parts > 1 ? <span className={`faint ${s.nowrap}`}> · {project.parts} parts</span> : null}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Difficulty</dt>
+                  <dd>
+                    <DifficultyGauge value={project.difficulty} /> <span className="num">{project.difficulty}/10</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Time</dt>
+                  <dd>{formatMinutes(project.minutes)}</dd>
+                </div>
+              </dl>
+              <p className={s.guidanceNote}>{INDEPENDENCE_HELP[project.independence]}</p>
             </div>
-            <p className={s.guidanceNote}>{INDEPENDENCE_HELP[project.independence]}</p>
 
-            <div className={s.goalGrid}>
+            <div className={s.goalGrid} data-tour="project-goal">
               <div className="stack" style={{ gap: 8 }}>
-                <span className="label">The goal</span>
-                <p className={s.summary}>{P(project.summary, 'sum')}</p>
-                <p className="muted">{P(project.brief, 'brief')}</p>
+                <h2 className="label">The goal</h2>
+                {Pts(project.brief, 'muted')}
               </div>
               <div className="stack" style={{ gap: 8 }}>
-                <span className="label">You will learn</span>
+                <h2 className="label">You will learn</h2>
                 <ul className={s.bullets}>
                   {project.learningObjectives.map((o, i) => (
                     <li key={i}>{P(o, `lo${i}`)}</li>
@@ -372,9 +365,9 @@ export function ProjectWorkspace({
                 </ul>
                 {project.engineeringObjectives.length ? (
                   <>
-                    <span className="label" style={{ marginTop: 6 }}>
+                    <h2 className="label" style={{ marginTop: 6 }}>
                       Engineering objective
-                    </span>
+                    </h2>
                     <ul className={s.bullets}>
                       {project.engineeringObjectives.map((o, i) => (
                         <li key={i}>{P(o, `eo${i}`)}</li>
@@ -399,12 +392,51 @@ export function ProjectWorkspace({
                 ))}
               </p>
             ) : null}
+
+            {/* reference lists, one click away so the goal and the drawing come first */}
+            {project.skills.length || project.onshapeConcepts.length ? (
+              <details className={s.fold}>
+                <summary>Skills and Onshape features</summary>
+                <div className={s.foldBody}>
+                  {project.skills.length ? (
+                    <div className={s.newSkills}>
+                      <span className="label">{newSkills.length ? 'New in this project' : 'Skills practised'}</span>
+                      <div className={s.chips}>
+                        {(newSkills.length ? newSkills : project.skills).map((sk) => (
+                          <Link key={sk.slug} href={`/lessons/${sk.slug}`} className={s.chip}>
+                            {sk.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                  {project.onshapeConcepts.length ? (
+                    <p className={s.concepts}>
+                      <span className="label">Onshape features used</span> {project.onshapeConcepts.join(' · ')}
+                    </p>
+                  ) : null}
+                </div>
+              </details>
+            ) : null}
           </section>
 
           {/* ───────── the schematic ───────── */}
-          <section id="drawing" className={`${s.section} reveal`} aria-labelledby="drawing-h">
+          <section id="drawing" className={s.section} aria-labelledby="drawing-h" data-tour="project-drawing">
             <div className={s.sectionHead}>
-              <h2 id="drawing-h">{drawing ? 'Drawing' : 'Specification'}</h2>
+              <h2 id="drawing-h">{showModel && view === 'model' ? '3D model' : drawing ? 'Drawing' : 'Specification'}</h2>
+              {showModel ? (
+                <span data-tour="project-model">
+                  <Segmented
+                    label="View"
+                    value={view}
+                    options={[
+                      { value: 'drawing', label: 'Drawing' },
+                      { value: 'model', label: '3D model' },
+                    ]}
+                    onChange={setView}
+                  />
+                </span>
+              ) : null}
               <Segmented
                 label="Units"
                 value={units}
@@ -415,14 +447,38 @@ export function ProjectWorkspace({
                 onChange={setUnits}
               />
             </div>
-            {drawing ? (
+            {showModel && view === 'model' ? (
+              <ModelViewer spec={model!} label={`${project.code} ${project.title}`} />
+            ) : drawing ? (
               <DrawingSheet drawing={drawing} dims={project.dimensions} units={units} code={project.code} title={project.title} />
             ) : (
               <p className="muted">This project is specified by requirements and interfaces rather than a single part drawing.</p>
             )}
 
+            <div className={s.reqGrid}>
+              <div className="stack" style={{ gap: 8 }}>
+                <h3 className="label">Requirements</h3>
+                <ol className={s.numbered}>
+                  {project.requirements.map((r, i) => (
+                    <li key={i}>{P(r, `rq${i}`)}</li>
+                  ))}
+                </ol>
+              </div>
+              {project.constraints.length ? (
+                <div className="stack" style={{ gap: 8 }}>
+                  <h3 className="label">Constraints</h3>
+                  <ul className={s.bullets}>
+                    {project.constraints.map((c, i) => (
+                      <li key={i}>{P(c, `cn${i}`)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+
+            {/* reference values last: the drawing already carries them */}
             {project.dimensions.length ? (
-              <details className={s.dimDetails}>
+              <details className={s.fold}>
                 <summary>
                   Dimension table <span className="faint">({project.dimensions.length} values)</span>
                 </summary>
@@ -452,46 +508,85 @@ export function ProjectWorkspace({
                 </div>
               </details>
             ) : null}
-
-            <div className={s.reqGrid}>
-              <div className="stack" style={{ gap: 8 }}>
-                <span className="label">Requirements</span>
-                <ol className={s.numbered}>
-                  {project.requirements.map((r, i) => (
-                    <li key={i}>{P(r, `rq${i}`)}</li>
-                  ))}
-                </ol>
-              </div>
-              {project.constraints.length ? (
-                <div className="stack" style={{ gap: 8 }}>
-                  <span className="label">Constraints</span>
-                  <ul className={s.bullets}>
-                    {project.constraints.map((c, i) => (
-                      <li key={i}>{P(c, `cn${i}`)}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-            <div className={s.concepts}>
-              <span className="label">Onshape features used</span>
-              <div className="row" style={{ gap: 6 }}>
-                {project.onshapeConcepts.map((c) => (
-                  <Tag key={c}>{c}</Tag>
-                ))}
-              </div>
-            </div>
           </section>
+        </div>
 
+        {/* ───────── rail: progress with the page index, then the Onshape link ───────── */}
+        {/* sticky beside both columns on desktop; between the drawing and the steps on narrow screens */}
+        <aside className={s.rail} aria-label="Project progress">
+          <div className={s.railCard} data-tour="project-start">
+            <div className="spread">
+              <span className={s.railTitle}>Progress</span>
+              <span className={s.railStatus}>
+                {progress.status === 'completed' ? `Completed ${progress.timesCompleted}×` : progress.status === 'in_progress' ? 'In progress' : 'Not started'}
+              </span>
+            </div>
+            <ProgressRule value={progress.percent} done={progress.status === 'completed'} label="Project progress" />
+            {progress.nextAction && started ? (
+              <p className={s.nextAction}>
+                <span className="label">Next</span> {P(progress.nextAction, 'na')}
+              </p>
+            ) : null}
+            {started ? (
+              <div className="row" style={{ gap: 6 }}>
+                <ButtonLink href="#verify" size="sm" variant="primary">
+                  Verify and complete
+                </ButtonLink>
+                <Button size="sm" variant="ghost" onClick={restart} busy={busy === 'restart'}>
+                  Restart
+                </Button>
+              </div>
+            ) : (
+              startButton('md', true)
+            )}
+            <nav className={s.toc} aria-label="On this page">
+              <ul>
+                {sections.map((x) => (
+                  <li key={x.id}>
+                    <a href={`#${x.id}`} aria-current={active === x.id ? 'true' : undefined}>
+                      <span>
+                        {x.locked ? <IconLock size={12} /> : null} {x.label}
+                      </span>
+                      {x.count ? <span className={s.count}>{x.count}</span> : null}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          <div className={s.railCard} data-tour="project-onshape">
+            <span className={s.railTitle}>Your Onshape document</span>
+            <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+              <input type="url" aria-label="Your Onshape document link" placeholder="Paste the link" value={urlDraft} onChange={(e) => setUrlDraft(e.target.value)} />
+              <Button size="sm" onClick={saveUrl} busy={busy === 'url'}>
+                Save
+              </Button>
+            </div>
+            <div className="row" style={{ gap: 6 }}>
+              {progress.onshapeUrl ? (
+                <ButtonLink href={progress.onshapeUrl} external size="sm">
+                  Open it <IconExternal size={13} />
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href={ONSHAPE_DOCUMENTS_URL} external size="sm" variant="ghost">
+                Onshape <IconExternal size={13} />
+              </ButtonLink>
+            </div>
+            <PointList className="faint" style={{ fontSize: 13 }} text="Kept with your progress as a shortcut. CADEMY does not open it." />
+          </div>
+
+          <Link href={`/report?from=${encodeURIComponent(project.code + ' ' + project.title)}`} className={s.reportLink}>
+            Something wrong with {project.code}? Report it
+          </Link>
+        </aside>
+
+        <div className={s.main}>
           {/* ───────── steps ───────── */}
-          <section id="steps" className={`${s.section} reveal`} aria-labelledby="steps-h">
+          {/* the counts for steps, hints and checks live in the rail index and the jump bar */}
+          <section id="steps" className={s.section} aria-labelledby="steps-h" data-tour="project-steps">
             <div className={s.sectionHead}>
               <h2 id="steps-h">{noSteps ? 'Approach' : 'Steps'}</h2>
-              {!noSteps ? (
-                <span className="mono faint" style={{ fontSize: 13 }}>
-                  {progress.stepsDone.length}/{project.steps.length} done
-                </span>
-              ) : null}
             </div>
 
             {!started ? (
@@ -502,11 +597,15 @@ export function ProjectWorkspace({
             ) : null}
 
             {noSteps ? (
-              <div className="stack" style={{ gap: 12 }}>
-                <p className="muted">
-                  This is {project.independence === 'independent' ? 'an independent project' : project.independence === 'challenge' ? 'an engineering challenge' : 'a capstone'}: there are no steps. Plan
-                  your own modelling strategy from the requirements. Hints are below when you need them.
-                </p>
+              <div className={`stack ${s.reading}`} style={{ gap: 12 }}>
+                <ul className="points muted">
+                  <li>
+                    This is {project.independence === 'independent' ? 'an independent project' : project.independence === 'challenge' ? 'an engineering challenge' : 'a capstone'}: there are no
+                    steps.
+                  </li>
+                  <li>Plan your own modelling strategy from the requirements.</li>
+                  <li>Hints are below when you need them.</li>
+                </ul>
                 <ol className={s.numbered}>
                   <li>List the parts and the interfaces between them.</li>
                   <li>Decide what drives what: layout sketches, variables, reference planes.</li>
@@ -516,19 +615,21 @@ export function ProjectWorkspace({
               </div>
             ) : (
               <>
-                <label className={s.blindToggle}>
-                  <input type="checkbox" checked={blind} onChange={(e) => setBlind(e.target.checked)} />
-                  <span>
-                    <strong>Blind rebuild</strong>
-                    <span className="faint"> hides the step text so you work from the drawing alone. Peek at a single step if you are stuck.</span>
-                  </span>
-                </label>
+                <div className={s.blindRow}>
+                  <label className={s.blindToggle}>
+                    <input type="checkbox" checked={blind} onChange={(e) => setBlind(e.target.checked)} />
+                    <span>
+                      <strong>Blind rebuild</strong> <span className="faint">hide the steps and work from the drawing</span>
+                    </span>
+                  </label>
+                  <Why>Rebuilding from the drawing alone shows whether you can do it yourself, not just follow along. It is on by default when you repeat a project; you can still peek at one step.</Why>
+                </div>
                 <ol className={s.steps}>
                   {project.steps.map((st, i) => {
                     const done = progress.stepsDone.includes(i);
                     const hidden = blind && !peeked.has(i);
                     return (
-                      <li key={i} data-done={done}>
+                      <li key={i} data-done={done} aria-current={i === currentStep ? 'step' : undefined}>
                         <label className={s.stepCheck}>
                           <input type="checkbox" checked={done} onChange={() => toggleStep(i)} disabled={!started} aria-label={`Step ${i + 1} done`} />
                         </label>
@@ -546,7 +647,7 @@ export function ProjectWorkspace({
                           ) : (
                             <>
                               <h3 className={s.stepTitle}>{P(st.title, `st${i}`)}</h3>
-                              <p>{P(st.body, `sb${i}`)}</p>
+                              {Pts(st.body)}
                             </>
                           )}
                         </div>
@@ -567,24 +668,23 @@ export function ProjectWorkspace({
           </section>
 
           {/* ───────── hints ───────── */}
-          <section id="hints" className={`${s.section} reveal`} aria-labelledby="hints-h">
+          <section id="hints" className={s.section} aria-labelledby="hints-h" data-tour="project-hints">
             <div className={s.sectionHead}>
               <h2 id="hints-h">Stuck? Hints</h2>
-              <span className="mono faint" style={{ fontSize: 13 }}>
-                {progress.hintLevel}/4 revealed
-              </span>
             </div>
-            <p className="faint" style={{ fontSize: 13.5 }}>
-              Four hints, from the idea to the specific feature, then the full solution. Each one narrows things down without giving it all away. Hints lower how much this attempt counts as
-              independent work, so try for a few minutes first.
-            </p>
+            <div className={s.intro}>
+              <PointList text="Four hints, from the idea to the exact feature, then the full solution. Try for a few minutes first." />
+              <Why label="Why does using a hint matter?">
+                Hints are fine to use. They lower how much this attempt counts as independent work, so the skills involved come back for review sooner, until you can do them unaided.
+              </Why>
+            </div>
             <div className={s.hintLadder}>
               {progress.hints.map((h) => (
                 <div key={h.level} className={s.hint}>
                   <div className={s.hintHead}>
                     <IconHint size={14} /> Hint {h.level} · {HINT_KIND[h.kind] ?? h.kind}
                   </div>
-                  <p>{P(h.body, `h${h.level}`)}</p>
+                  {Pts(h.body)}
                 </div>
               ))}
               {progress.hintLevel < 4 ? (
@@ -596,7 +696,7 @@ export function ProjectWorkspace({
               ) : !progress.solution ? (
                 confirmSolution ? (
                   <div className={s.confirm}>
-                    <p>The solution explains the whole approach. Consider one more attempt first.</p>
+                    <PointList text="The solution explains the whole approach. Consider one more attempt first." />
                     <div className="row">
                       <Button variant="primary" onClick={() => reveal(5)} busy={busy === 'hint-5'}>
                         Show the solution
@@ -613,19 +713,33 @@ export function ProjectWorkspace({
                 )
               ) : null}
             </div>
+
+            {/* help for a stuck learner, so it sits with the hints; it does not change the hint level */}
+            {project.commonMistakes.length ? (
+              <details className={s.fold}>
+                <summary>
+                  Common mistakes <span className="faint">({project.commonMistakes.length})</span>
+                </summary>
+                <ul className={s.mistakes}>
+                  {project.commonMistakes.map((m, i) => (
+                    <li key={i}>
+                      <strong>{P(m.mistake, `mm${i}`)}</strong>
+                      <span>{P(m.fix, `mf${i}`)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </section>
 
-          {/* ───────── verify ───────── */}
-          <section id="verify" className={`${s.section} reveal`} aria-labelledby="verify-h">
+          {/* ───────── verify: checklist, measurements, then complete ───────── */}
+          <section id="verify" className={s.section} aria-labelledby="verify-h" data-tour="project-verify">
             <div className={s.sectionHead}>
-              <h2 id="verify-h">Verify</h2>
-              <span className="mono faint" style={{ fontSize: 13 }}>
-                {progress.checklistDone.length}/{project.checklist.length} checked
-              </span>
+              <h2 id="verify-h">Verify and complete</h2>
             </div>
 
             <div className="stack" style={{ gap: 8 }}>
-              <span className="label">Checklist · tick what you have checked in Onshape</span>
+              <h3 className="label">Checklist: tick what you have checked in Onshape</h3>
               <ul className={s.checklist}>
                 {project.checklist.map((c) => {
                   const done = progress.checklistDone.includes(c.id);
@@ -644,7 +758,13 @@ export function ProjectWorkspace({
 
             {project.evidence.length ? (
               <div className="stack" style={{ gap: 12 }}>
-                <span className="label">Measurements · the academy cannot open your document; it checks the values you read from Onshape</span>
+                <div className={s.intro}>
+                  <h3 className="label">Measurements</h3>
+                  <Why label="Why do I type these in?">
+                    CADEMY never opens your Onshape document: that would need access to your Onshape account, which it deliberately does not ask for. So you read each value with Onshape&apos;s
+                    Measure or Mass properties tool, and CADEMY compares it with the drawing, within the tolerance shown.
+                  </Why>
+                </div>
                 {project.evidence.map((ev) => {
                   const raw = evidenceDraft[ev.id] ?? '';
                   const result = raw.trim() ? checkEvidence(ev, raw) : null;
@@ -652,7 +772,7 @@ export function ProjectWorkspace({
                   return (
                     <div key={ev.id} className={s.evidence}>
                       <label htmlFor={`ev-${ev.id}`} className={s.evLabel}>
-                        {P(ev.label, `evl${ev.id}`)} {ev.required ? <Tag tone="amber">required</Tag> : <Tag>optional</Tag>}
+                        {P(ev.label, `evl${ev.id}`)} {ev.required ? <Tag tone="amber">required</Tag> : <span className={s.optional}>optional</span>}
                       </label>
                       <div className={s.evInput}>
                         <input
@@ -670,7 +790,7 @@ export function ProjectWorkspace({
                         {unit ? <span className={s.unit}>{unit}</span> : null}
                       </div>
                       <div id={`ev-${ev.id}-help`} className={s.evHelp}>
-                        {P(ev.help, `evh${ev.id}`)}
+                        {Pts(ev.help)}
                       </div>
                       {result ? (
                         <div className={result.ok ? s.evOk : s.evBad} aria-live="polite">
@@ -683,28 +803,17 @@ export function ProjectWorkspace({
               </div>
             ) : null}
 
-            <div className="stack" style={{ gap: 8 }}>
-              <span className="label">Common mistakes</span>
-              <ul className={s.mistakes}>
-                {project.commonMistakes.map((m, i) => (
-                  <li key={i}>
-                    <strong>{P(m.mistake, `mm${i}`)}</strong>
-                    <span>{P(m.fix, `mf${i}`)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             <div className={s.completeBox}>
               {started ? (
                 <div className="stack" style={{ gap: 14 }}>
                   <fieldset className={s.confidence}>
                     <legend>How confident are you that you could do this again without help?</legend>
+                    <Why>Your answer, with the hints you used, sets how soon this project&apos;s skills come back for review. It does not stop you completing the project.</Why>
                     <div className={s.confidenceRow}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <label key={n} data-on={confidence === n}>
                           <input type="radio" name="confidence" value={n} checked={confidence === n} onChange={() => setConfidence(n)} />
-                          <span className="mono">{n}</span>
+                          <span className="num">{n}</span>
                           <span className={s.confLabel}>{CONFIDENCE[n]}</span>
                         </label>
                       ))}
@@ -729,9 +838,9 @@ export function ProjectWorkspace({
                     <Button variant="primary" onClick={complete} busy={busy === 'complete'}>
                       <IconCheck size={16} /> Mark project complete
                     </Button>
-                    <span className="faint" style={{ fontSize: 13 }}>
-                      Hints used this attempt: {progress.hintLevel}
-                      {progress.solutionViewed ? ' + solution' : ''}. Help lowers how much this completion counts as independent work and brings its skills back for review sooner.
+                    <span className="faint" style={{ fontSize: 14 }}>
+                      Hints used: {progress.hintLevel}
+                      {progress.solutionViewed ? ' + solution' : ''}
                     </span>
                   </div>
                 </div>
@@ -745,7 +854,7 @@ export function ProjectWorkspace({
           </section>
 
           {/* ───────── solution ───────── */}
-          <section id="solution" className={`${s.section} reveal`} aria-labelledby="solution-h">
+          <section id="solution" className={s.section} aria-labelledby="solution-h">
             <div className={s.sectionHead}>
               <h2 id="solution-h">Solution</h2>
               {!progress.solution ? <IconLock size={16} /> : null}
@@ -754,12 +863,12 @@ export function ProjectWorkspace({
               <div className="stack" style={{ gap: 14 }}>
                 <div className="prose-block">
                   {progress.solution.split(/\n\n+/).map((para, i) => (
-                    <p key={i}>{P(para, `so${i}`)}</p>
+                    <Points key={i} text={para} {...ctx} />
                   ))}
                 </div>
                 {project.extensions.length ? (
                   <div className={s.extension}>
-                    <span className="label">Extension challenge (no steps given)</span>
+                    <h3 className="label">Extension challenge (no steps given)</h3>
                     <ul className={s.bullets}>
                       {project.extensions.map((x, i) => (
                         <li key={i}>{P(x, `ex${i}`)}</li>
@@ -769,17 +878,34 @@ export function ProjectWorkspace({
                 ) : null}
               </div>
             ) : (
-              <p className="muted">The solution unlocks when you complete the project, or after all four hints. Work through the hints first: each one narrows things down.</p>
+              <div className={s.intro}>
+                <p className="muted">Unlocks when you complete the project, or after all four hints.</p>
+                <Why>Seeing the whole answer early makes it hard to tell what you could have worked out. The hints get you there step by step first.</Why>
+              </div>
             )}
           </section>
 
           {/* ───────── notes ───────── */}
-          <section id="notes" className={`${s.section} reveal`} aria-labelledby="notes-h">
+          <section id="notes" className={s.section} aria-labelledby="notes-h">
             <div className={s.sectionHead}>
               <h2 id="notes-h">Your notes</h2>
             </div>
             <NotesBox targetType="project" targetSlug={project.slug} initial={note} />
           </section>
+
+          {related.length ? (
+            <p className={s.related}>
+              <span className="label">Related</span>{' '}
+              {related.map((r, i) => (
+                <span key={r.slug}>
+                  {i > 0 ? ' · ' : ''}
+                  <Link href={`/projects/${r.slug}`}>
+                    {r.code} {r.title}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          ) : null}
 
           <nav className={s.sequence} aria-label="Previous and next project">
             {prev ? (
@@ -802,93 +928,6 @@ export function ProjectWorkspace({
             ) : null}
           </nav>
         </div>
-
-        {/* ───────── sticky rail ───────── */}
-        <aside className={s.rail} aria-label="Project progress">
-          <div className={`${s.railCard} ticks`}>
-            <div className="spread">
-              <span className="label">Progress</span>
-              <span className="mono faint" style={{ fontSize: 12 }}>
-                {progress.status === 'completed' ? `completed ${progress.timesCompleted}×` : progress.status === 'in_progress' ? 'in progress' : 'not started'}
-              </span>
-            </div>
-            <ProgressRule value={progress.percent} done={progress.status === 'completed'} label="Project progress" />
-            {progress.nextAction && started ? (
-              <p className={s.nextAction}>
-                <span className="label">Next</span> {P(progress.nextAction, 'na')}
-              </p>
-            ) : null}
-            {started ? (
-              <div className="row" style={{ gap: 6 }}>
-                <ButtonLink href="#verify" size="sm">
-                  Verify and complete
-                </ButtonLink>
-                <Button size="sm" variant="ghost" onClick={restart} busy={busy === 'restart'}>
-                  Restart
-                </Button>
-              </div>
-            ) : (
-              startButton('md', true)
-            )}
-          </div>
-
-          <nav className={s.toc} aria-label="On this page">
-            <span className="label">On this page</span>
-            <ul>
-              {sections.map((x) => (
-                <li key={x.id}>
-                  <a href={`#${x.id}`} aria-current={active === x.id ? 'true' : undefined}>
-                    <span>
-                      {x.locked ? <IconLock size={12} /> : null} {x.label}
-                    </span>
-                    {x.count ? <span className={s.count}>{x.count}</span> : null}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className={`${s.railCard} ticks`}>
-            <span className="label">Your Onshape document</span>
-            <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-              <input type="url" aria-label="Your Onshape document link" placeholder="Paste the document link" value={urlDraft} onChange={(e) => setUrlDraft(e.target.value)} />
-              <Button size="sm" onClick={saveUrl} busy={busy === 'url'}>
-                Save
-              </Button>
-            </div>
-            <div className="row" style={{ gap: 6 }}>
-              {progress.onshapeUrl ? (
-                <ButtonLink href={progress.onshapeUrl} external size="sm" variant="primary">
-                  Open it <IconExternal size={13} />
-                </ButtonLink>
-              ) : null}
-              <ButtonLink href={ONSHAPE_DOCUMENTS_URL} external size="sm">
-                Onshape <IconExternal size={13} />
-              </ButtonLink>
-            </div>
-            <p className="faint" style={{ fontSize: 12 }}>
-              Stored with your progress. The academy never accesses your Onshape account.
-            </p>
-          </div>
-
-          <div className={`${s.railCard} ticks`}>
-            <span className="label">Something wrong?</span>
-            <Link href={`/report?from=${encodeURIComponent(project.code + ' ' + project.title)}`} style={{ fontSize: 14 }}>
-              Report a problem with {project.code}
-            </Link>
-          </div>
-
-          {project.related.length ? (
-            <div className={`${s.railCard} ticks`}>
-              <span className="label">Related</span>
-              {project.related.map((r) => (
-                <Link key={r.slug} href={`/projects/${r.slug}`} style={{ fontSize: 14 }}>
-                  {r.code} {r.title}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </aside>
       </div>
     </div>
   );
@@ -926,7 +965,7 @@ function CompletionReport({ summary, onClose, ctx }: { summary: CompletionSummar
         <div className="stack" style={{ gap: 8 }}>
           <span className="label">Independence</span>
           <p>
-            <span className="mono" title="100 % = no help and full confidence; 85 % or more counts as independent">
+            <span className="num" title="100 % = no help and full confidence; 85 % or more counts as independent">
               score {pct} %
             </span>
             <br />
@@ -940,7 +979,7 @@ function CompletionReport({ summary, onClose, ctx }: { summary: CompletionSummar
               <li key={sk.slug}>
                 <Link href={`/skills/${sk.slug}`}>{sk.name}</Link>
                 <span className="row" style={{ gap: 6 }}>
-                  <span className="mono faint" style={{ fontSize: 12 }}>
+                  <span className="num faint" style={{ fontSize: 12 }}>
                     +{sk.evidenceGained.toFixed(2)}
                   </span>
                   {sk.before !== sk.after ? (
@@ -954,9 +993,7 @@ function CompletionReport({ summary, onClose, ctx }: { summary: CompletionSummar
               </li>
             ))}
           </ul>
-          <span className="faint" style={{ fontSize: 12.5 }}>
-            A skill reaches Practicing at 1.0 evidence. Harder projects, and projects that apply a skill rather than introduce it, add more.
-          </span>
+          <PointList className="faint" style={{ fontSize: 12.5 }} text="A skill reaches Practicing at 1.0 evidence. Harder projects, and projects that apply a skill rather than introduce it, add more." />
         </div>
         {summary.achievements.length ? (
           <div className="stack" style={{ gap: 8 }}>

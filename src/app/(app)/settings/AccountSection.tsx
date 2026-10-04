@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Field, Panel } from '@/components/ui';
+import { PointList } from '@/components/PointList';
 import { authClient } from '@/lib/auth-client';
 
 export function AccountSection({ email }: { email: string }) {
@@ -13,12 +14,12 @@ export function AccountSection({ email }: { email: string }) {
       <Panel title="Your data">
         <div className="stack" style={{ gap: 10 }}>
           <p className="muted" style={{ fontSize: 14 }}>
-            Download everything the academy stores about you as JSON: profile, progress, completions, hints, quiz and placement results, skills, notes, bookmarks, portfolio entries and
+            Download everything CADEMY stores about you as JSON: profile, progress, completions, hints, quiz and placement results, skills, notes, bookmarks, portfolio entries and
             activity. Screenshot files are listed by id; download them from their portfolio entries. What is stored and who can see it is set out in the{' '}
             <Link href="/privacy">Privacy Policy</Link>.
           </p>
           <div>
-            <a href="/api/v1/me/export" className="mono" style={{ fontSize: 14 }}>
+            <a href="/api/v1/me/export" className="num" style={{ fontSize: 14 }}>
               Download my data (JSON)
             </a>
           </div>
@@ -115,9 +116,11 @@ function DeletePanel({ email }: { email: string }) {
     <Panel title="Delete account">
       {open ? (
         <form className="stack" onSubmit={submit} noValidate>
-          <p className="muted" style={{ fontSize: 14 }}>
-            This permanently deletes your account and everything in it: progress, notes, portfolio entries and screenshots. It cannot be undone. Download your data first if you want a copy.
-          </p>
+          <PointList
+            className="muted"
+            style={{ fontSize: 14 }}
+            text="This permanently deletes your account and everything in it: progress, notes, portfolio entries and screenshots. It cannot be undone. Download your data first if you want a copy."
+          />
           <Field label={`Type your email (${email}) to confirm`} htmlFor="del-email">
             <input id="del-email" type="email" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
           </Field>

@@ -1,0 +1,150 @@
+/* Guided tour overlay. The page is dimmed by the spotlight's huge shadow; the lit element
+   keeps its own colours. The ring uses the second brand colour, --hi (silver in dark, deep gold in light). */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.blocker {
+  position: absolute;
+  inset: 0;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 12, 0.6);
+  animation: fade 0.2s ease both;
+}
+.spot {
+  position: fixed;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 9999px rgba(5, 8, 12, 0.6);
+  outline: 2px solid var(--hi);
+  outline-offset: 2px;
+  pointer-events: none;
+  transition:
+    top 0.3s var(--ease-out),
+    left 0.3s var(--ease-out),
+    width 0.3s var(--ease-out),
+    height 0.3s var(--ease-out);
+}
+
+.card {
+  position: fixed;
+  width: min(360px, calc(100vw - 24px));
+  padding: 18px 18px 14px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  animation: pop 0.2s var(--ease-out) both;
+}
+.centered {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  animation: fade 0.2s ease both;
+}
+.count {
+  font: 600 12.5px/1 var(--font-sans);
+  color: var(--text-3);
+}
+.title {
+  margin: 8px 0 6px;
+  font: 650 18px/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.body {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.body li + li {
+  margin-top: 3px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.spacer {
+  flex: 1;
+}
+.skip,
+.back,
+.next {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.skip {
+  padding-left: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+}
+.skip:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.back {
+  border: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text);
+}
+.back:hover {
+  background: var(--bg-2);
+}
+.next {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.next:hover {
+  background: var(--accent-strong);
+}
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 14px;
+}
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-3);
+  transition:
+    width 0.2s var(--ease-out),
+    background 0.2s;
+}
+.dots span[data-on='true'] {
+  width: 16px;
+  background: var(--accent);
+}
+
+/* Phones: the card sits at the bottom like a sheet, or at the top when the lit element is low
+   on the screen (set inline by Tour.tsx). */
+@media (max-width: 640px) {
+  .card,
+  .centered {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    top: auto;
+    width: auto;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 /* LEVEL 2 · Modules 2.3 Multi-Body Modeling, 2.4 Mechanical Components, 2.5 Intermediate Review */
 import { L, N, check, checklist, countEvidence, dims, lengthEvidence, mistakes, project, steps, urlEvidence, volumeEvidence } from '../define';
-import { PI, circleArea, outerChamferVolume, rrArea, simpson, slotArea } from '../geometry';
+import { PI, arcPts, circleArea, outerChamferVolume, rrArea, simpson, slotArea } from '../geometry';
 import type { DrawingItem, EvidenceSpec, ProjectSource } from '../types';
 
 const P: ProjectSource[] = [];
@@ -238,20 +238,22 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['rr', -v.gl / 2, -v.gw / 2, v.gl, v.gw, v.gr],
               ['rr', -v.gl / 2 + v.gs, -v.gw / 2 + v.gs, v.gl - 2 * v.gs, v.gw - 2 * v.gs, v.gr - v.gs],
               ['dh', -v.pl / 2, -v.pw / 2, v.pl / 2, -v.pw / 2, -v.pw / 2 - 10, '{pl}'],
-              ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 10, '{pw}'],
+              ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 18, '{pw}'],
               ['dh', -v.gl / 2, v.gw / 2, v.gl / 2, v.gw / 2, v.pw / 2 + 8, '{gl}'],
               ['dv', -v.gl / 2, -v.gw / 2, -v.gl / 2, v.gw / 2, -v.pl / 2 - 10, '{gw}'],
               ['dh', v.gl / 2 - v.gs, 0, v.gl / 2, 0, 0, '{gs}'],
               ['dr', v.gl / 2 - v.gr, v.gw / 2 - v.gr, v.gr, 45, 'R{gr}'],
+              ['cp', -v.pl / 2 - 6, 0, v.pl / 2 + 6, 0, 'A', 90],
             ],
           },
           {
-            name: 'SECTION (CENTER)',
+            name: 'SECTION A-A',
             items: [
-              ['p', [-v.pl / 2, 0, v.pl / 2, 0, v.pl / 2, v.pt, v.gl / 2, v.pt, v.gl / 2, v.pt - v.gd, v.gl / 2 - v.gs, v.pt - v.gd, v.gl / 2 - v.gs, v.pt, -v.gl / 2 + v.gs, v.pt, -v.gl / 2 + v.gs, v.pt - v.gd, -v.gl / 2, v.pt - v.gd, -v.gl / 2, v.pt, -v.pl / 2, v.pt], true],
-              ['r', v.gl / 2 - v.gs, v.pt - v.gd, v.gs, v.gd + v.proud, 't'],
-              ['dv', v.pl / 2, 0, v.pl / 2, v.pt, v.pl / 2 + 8, '{pt}'],
-              ['dv', v.gl / 2, v.pt - v.gd, v.gl / 2, v.pt, v.gl / 2 + 16, '{gd}'],
+              ['hatch', [-v.pl / 2, 0, v.pl / 2, 0, v.pl / 2, v.pt, v.gl / 2, v.pt, v.gl / 2, v.pt - v.gd, v.gl / 2 - v.gs, v.pt - v.gd, v.gl / 2 - v.gs, v.pt, -v.gl / 2 + v.gs, v.pt, -v.gl / 2 + v.gs, v.pt - v.gd, -v.gl / 2, v.pt - v.gd, -v.gl / 2, v.pt, -v.pl / 2, v.pt]],
+              ...[v.gl / 2 - v.gs, -v.gl / 2].map((x) => ['hatch', [x, v.pt - v.gd, x + v.gs, v.pt - v.gd, x + v.gs, v.pt + v.proud, x, v.pt + v.proud], 135] as DrawingItem),
+              ['dv', v.pl / 2, 0, v.pl / 2, v.pt, v.pl / 2 + 20, '{pt}'],
+              // groove depth inside, overall thickness outside, so neither one's extension lines cross the other's label
+              ['dv', v.gl / 2, v.pt - v.gd, v.gl / 2, v.pt, v.pl / 2 + 8, '{gd}'],
               ['dv', v.gl / 2 - v.gs, v.pt, v.gl / 2 - v.gs, v.pt + v.proud, v.gl / 2 - v.gs - 10, '{proud}'],
             ],
           },
@@ -319,7 +321,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
       solution: 'The wheel is modeled flat, rotated 90° about X, copied {{dim:dx}} along X, and copied again with Scale uniformly 1.5. The scaled copy has 1.5³ = 3.375 times the volume.',
       drawing: {
         views: [
-          { name: 'SIDE', items: [['c', 0, 0, v.wd / 2], ['c', 0, 0, v.hd / 2, 't'], ['c', 0, 0, v.ad / 2], ['dd', 0, 0, v.wd / 2, 40, 'Ø{wd}'], ['dd', 0, 0, v.ad / 2, 220, 'Ø{ad}']] },
+          { name: 'RIGHT', items: [['c', 0, 0, v.wd / 2], ['c', 0, 0, v.hd / 2], ['c', 0, 0, v.ad / 2], ['dd', 0, 0, v.wd / 2, 40, 'Ø{wd}'], ['dd', 0, 0, v.ad / 2, 220, 'Ø{ad}']] },
           { name: 'FRONT', items: [['r', -v.wt / 2, -v.wd / 2, v.wt, v.wd], ['r', -v.hl / 2, -v.hd / 2, v.hl, v.hd], ['cl', -v.hl / 2 - 4, 0, v.hl / 2 + 4, 0], ['dh', -v.wt / 2, -v.wd / 2, v.wt / 2, -v.wd / 2, -v.wd / 2 - 8, '{wt}'], ['dh', -v.hl / 2, v.hd / 2, v.hl / 2, v.hd / 2, v.wd / 2 + 8, '{hl}'], ['dv', v.hl / 2, -v.hd / 2, v.hl / 2, v.hd / 2, v.hl / 2 + 8, 'Ø{hd}']] },
         ],
       },
@@ -342,6 +344,9 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
   });
   const v = d.v;
   const R = v.kd / 2;
+  // where the leaf faces meet the knuckle, for the drawing
+  const xj = Math.sqrt(R * R - (v.lt / 2) ** 2);
+  const phi = (Math.asin(v.lt / 2 / R) * 180) / Math.PI;
   const overlap = simpson((z) => Math.sqrt(R * R - z * z), -v.lt / 2, v.lt / 2);
   const leaf = (v.lt * v.lh + PI * R * R - overlap - circleArea(v.hd)) * v.lw;
   P.push(
@@ -390,10 +395,10 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
       drawing: {
         views: [
           {
-            name: 'END (RIGHT)',
+            name: 'FRONT',
             items: [
-              ['p', [0, -v.lt / 2, v.lh, -v.lt / 2, v.lh, v.lt / 2, 0, v.lt / 2], false],
-              ['c', 0, 0, R],
+              ['p', [xj, -v.lt / 2, v.lh, -v.lt / 2, v.lh, v.lt / 2, xj, v.lt / 2], false],
+              ['a', 0, 0, R, phi, 360 - phi],
               ['c', 0, 0, v.hd / 2],
               ['c', 0, 0, v.pd / 2, 't'],
               ['dh', 0, v.lt / 2, v.lh, v.lt / 2, v.lt / 2 + 10, '{lh}'],
@@ -402,7 +407,7 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dd', 0, 0, v.hd / 2, 230, 'Ø{hd}'],
             ],
           },
-          { name: 'TOP', items: [['r', 0, 0, v.lh, v.lw], ['r', -R, 0, R, v.lw], ['dv', v.lh, 0, v.lh, v.lw, v.lh + 8, '{lw}']] },
+          { name: 'TOP', items: [['r', -R, 0, R + v.lh, v.lw], ['l', xj, 0, xj, v.lw], ['l', -v.hd / 2, 0, -v.hd / 2, v.lw, 'h'], ['l', v.hd / 2, 0, v.hd / 2, v.lw, 'h'], ['cl', 0, -3, 0, v.lw + 3], ['dv', v.lh, 0, v.lh, v.lw, v.lh + 8, '{lw}']] },
         ],
       },
       checks: [check(Math.abs(v.pd + 2 * v.cl - v.hd) < 1e-9, 'Hole = pin + 2 × clearance.'), check(v.kd - v.hd >= 3, 'Knuckle wall at least 1.5 mm.')],
@@ -474,10 +479,10 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dh', -h, h, h, h, v.s / 2 + 8, '{hs}'],
               ['dv', h, -h, h, h, v.s / 2 + 8, '{hs}'],
               ['dd', 0, 0, v.pilot / 2, 200, 'Ø{pilot} THRU'],
-              ['dd', h, h, v.hd / 2, 45, '4× Ø{hd}'],
+              ['dd', h, h, v.hd / 2, 45, '4X Ø{hd} THRU'],
             ],
           },
-          { name: 'SIDE', items: [['r', 0, -v.s / 2, v.t, v.s], ['dh', 0, -v.s / 2, v.t, -v.s / 2, -v.s / 2 - 8, '{t}']] },
+          { name: 'RIGHT', items: [['r', 0, -v.s / 2, v.t, v.s], ['dh', 0, -v.s / 2, v.t, -v.s / 2, -v.s / 2 - 8, '{t}']] },
         ],
       },
       checks: [check(h + v.hd / 2 < v.s / 2 - 5, 'Mounting holes need 5 mm to the edge.'), check(v.pilot > 22, 'Pilot must clear the 22 mm boss.')],
@@ -504,6 +509,13 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
     kx: L(3, 'Keyway start from the shaft end'),
   });
   const v = d.v;
+  // section A-A: the shaft circle with the keyway cut from the top, for hatching
+  const keySection = (() => {
+    const r = v.d3 / 2;
+    const yk = Math.sqrt(r * r - (v.kw / 2) ** 2);
+    const ts = (Math.atan2(yk, v.kw / 2) * 180) / Math.PI;
+    return [...arcPts(0, 0, r, ts, -180 - ts, 48), -v.kw / 2, r - v.kd, v.kw / 2, r - v.kd];
+  })();
   const R = v.d3 / 2;
   const a = v.kw / 2;
   const floorZ = R - v.kd;
@@ -573,11 +585,12 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dv', x3 - 12, -v.d3 / 2, x3 - 12, v.d3 / 2, x3 + 8, 'Ø{d3}'],
               ['dh', x3 - v.kx - v.kl, v.d3 / 2, x3 - v.kx, v.d3 / 2, v.d2 / 2 + 8, '{kl}'],
               ['dh', x3 - v.kx, v.d3 / 2, x3, v.d3 / 2, v.d2 / 2 + 16, '{kx}'],
+              ['cp', x3 - v.kx - v.kl / 2, -v.d3 / 2 - 5, x3 - v.kx - v.kl / 2, v.d3 / 2 + 5, 'A', 180],
             ],
           },
           {
-            name: 'SECTION AT KEYWAY',
-            items: [['c', 0, 0, v.d3 / 2], ['r', -v.kw / 2, v.d3 / 2 - v.kd, v.kw, v.kd, 't'], ['dh', -v.kw / 2, v.d3 / 2, v.kw / 2, v.d3 / 2, v.d3 / 2 + 6, '{kw}'], ['dv', v.kw / 2, v.d3 / 2 - v.kd, v.kw / 2, v.d3 / 2, v.d3 / 2 + 6, '{kd}']],
+            name: 'SECTION A-A',
+            items: [['hatch', keySection], ['cl', -v.d3 / 2 - 3, 0, v.d3 / 2 + 3, 0], ['cl', 0, -v.d3 / 2 - 3, 0, v.d3 / 2 + 3], ['dh', -v.kw / 2, v.d3 / 2, v.kw / 2, v.d3 / 2, v.d3 / 2 + 6, '{kw}'], ['dv', v.kw / 2, v.d3 / 2 - v.kd, v.kw / 2, v.d3 / 2, v.d3 / 2 + 6, '{kd}']],
           },
         ],
       },
@@ -648,7 +661,8 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['dv', v.D / 2, 0, v.D / 2, v.Lc, v.D / 2 + 8, '{Lc}'],
               ['dh', -v.b1 / 2, half / 2, v.b1 / 2, half / 2, -v.D / 2 - 6, 'Ø{b1}'],
               ['dh', -v.b2 / 2, 1.5 * half, v.b2 / 2, 1.5 * half, v.Lc + 8, 'Ø{b2}'],
-              ['ld', v.D / 2, half / 2, v.D / 2 + 16, half / 2 - 6, '2× M3 SET SCREW'],
+              ...[half / 2, 1.5 * half].flatMap((z) => [['c', 0, z, 1.25], ['c', 0, z, 1.5, 'h']] as DrawingItem[]),
+              ['ld', 1.25 * 0.707, half / 2 - 1.25 * 0.707, v.D / 2 + 8, half / 2 - 6, '2X M3 SET SCREW'],
             ],
           },
         ],
@@ -727,15 +741,16 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'RIGHT (MOTOR FACE)',
             items: [
               ['r', -v.W / 2, 0, v.W, v.H],
+              ['l', -v.W / 2, v.t, v.W / 2, v.t],
               ['c', 0, v.zc, v.pilot / 2],
               ...([[1, 1], [-1, 1], [1, -1], [-1, -1]] as const).map(([sx, sy]) => ['c', sx * h, v.zc + sy * h, v.hd / 2] as DrawingItem),
               ['dh', -v.W / 2, 0, v.W / 2, 0, -8, '{W}'],
               ['dh', -h, v.zc + h, h, v.zc + h, v.H + 8, '{hs}'],
-              ['dd', 0, v.zc, v.pilot / 2, 220, 'Ø{pilot}'],
-              ['dd', h, v.zc + h, v.hd / 2, 45, '4× Ø{hd}'],
+              ['dd', 0, v.zc, v.pilot / 2, 220, 'Ø{pilot} THRU'],
+              ['dd', h, v.zc + h, v.hd / 2, 45, '4X Ø{hd} THRU'],
             ],
           },
-          { name: 'TOP', items: [['r', 0, -v.W / 2, v.bd, v.W], ['sl', v.sx - v.sc / 2, v.sy, v.sx + v.sc / 2, v.sy, v.sw / 2], ['sl', v.sx - v.sc / 2, -v.sy, v.sx + v.sc / 2, -v.sy, v.sw / 2], ['dv', v.bd, 0, v.bd, v.sy, v.bd + 8, '{sy}'], ['dh', v.sx - v.sc / 2, v.sy + 6, v.sx + v.sc / 2, v.sy + 6, v.W / 2 + 6, '{sc}']] },
+          { name: 'TOP', items: [['r', 0, -v.W / 2, v.bd, v.W], ['l', v.t, -v.W / 2, v.t, v.W / 2], ['sl', v.sx - v.sc / 2, v.sy, v.sx + v.sc / 2, v.sy, v.sw / 2], ['sl', v.sx - v.sc / 2, -v.sy, v.sx + v.sc / 2, -v.sy, v.sw / 2], ['dv', v.bd, 0, v.bd, v.sy, v.bd + 8, '{sy}'], ['dh', v.sx - v.sc / 2, v.sy + 6, v.sx + v.sc / 2, v.sy + 6, v.W / 2 + 6, '{sc}']] },
         ],
       },
       checks: [check(v.zc - 21.15 > v.t + 2, 'Motor frame must clear the base by 2 mm.'), check(v.zc + 21.15 <= v.H, 'Motor frame must not overhang the upright.'), check(v.sx + v.sc / 2 + v.sw / 2 < v.bd - 3, 'Slots need 3 mm to the base edge.')],
@@ -815,16 +830,16 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
               ['l', -v.mx + v.mh / 2, 0, -v.mx + v.mh / 2, v.hb, 'h'],
               ['l', v.mx - v.mh / 2, 0, v.mx - v.mh / 2, v.hb, 'h'],
               ['l', v.mx + v.mh / 2, 0, v.mx + v.mh / 2, v.hb, 'h'],
-              ['dh', -v.wb / 2, 0, v.wb / 2, 0, -10, '{wb}'],
+              ['dh', -v.wb / 2, 0, v.wb / 2, 0, -20, '{wb}'],
               ['dv', v.wb / 2, 0, v.wb / 2, v.hb, v.wb / 2 + 8, '{hb}'],
               ['dv', -v.wh / 2, 0, -v.wh / 2, v.zc, -v.wb / 2 - 10, '{zc}'],
               ['dh', -v.wh / 2, v.zc, v.wh / 2, v.zc, v.zc + v.wh / 2 + 8, '{wh}'],
               ['dd', 0, v.zc, v.bo / 2, 30, 'Ø{bo}'],
               ['dd', 0, v.zc, v.sh / 2, 250, 'Ø{sh}'],
-              ['dh', 0, 0, v.mx, 0, -18, '{mx}'],
+              ['dh', 0, 0, v.mx, 0, -10, '{mx}'],
             ],
           },
-          { name: 'TOP', items: [['r', -v.wb / 2, 0, v.wb, v.dep], ['c', -v.mx, v.dep / 2, v.mh / 2], ['c', v.mx, v.dep / 2, v.mh / 2], ['dv', v.wb / 2, 0, v.wb / 2, v.dep, v.wb / 2 + 8, '{dep}'], ['dd', v.mx, v.dep / 2, v.mh / 2, 45, '2× Ø{mh}']] },
+          { name: 'TOP', items: [['r', -v.wb / 2, 0, v.wb, v.dep], ['l', -v.wh / 2, 0, -v.wh / 2, v.dep], ['l', v.wh / 2, 0, v.wh / 2, v.dep], ['c', -v.mx, v.dep / 2, v.mh / 2], ['c', v.mx, v.dep / 2, v.mh / 2], ['dv', v.wb / 2, 0, v.wb / 2, v.dep, v.wb / 2 + 8, '{dep}'], ['dd', v.mx, v.dep / 2, v.mh / 2, 45, '2X Ø{mh} THRU']] },
         ],
       },
       checks: [check(v.wh / 2 - v.bo / 2 >= 7, 'At least 7 mm around the bearing.'), check(v.mx - v.mh / 2 > v.wh / 2 + 2, 'Mounting holes clear the housing.'), check(v.wb / 2 - v.mx - v.mh / 2 >= 3, '3 mm beyond the mounting holes.'), check(v.bw < v.dep, 'Seat shallower than the block.')],
@@ -908,6 +923,12 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
     by: L(27, 'Boss centers from the center, Y'),
   });
   const v = d.v;
+  // section A-A through two bosses: floor, side walls and bosses with their pilot holes, as one outline
+  const bossSection = (() => {
+    const top = v.t + v.bh;
+    const boss = (x: number) => [x + v.bd / 2, v.t, x + v.bd / 2, top, x + v.pd / 2, top, x + v.pd / 2, top - v.pdep, x - v.pd / 2, top - v.pdep, x - v.pd / 2, top, x - v.bd / 2, top, x - v.bd / 2, v.t];
+    return [-v.L / 2, 0, v.L / 2, 0, v.L / 2, v.H, v.L / 2 - v.t, v.H, v.L / 2 - v.t, v.t, ...boss(v.bx), ...boss(-v.bx), -v.L / 2 + v.t, v.t, -v.L / 2 + v.t, v.H, -v.L / 2, v.H];
+  })();
   const vol = rrArea(v.L, v.W, v.cr) * v.H - rrArea(v.L - 2 * v.t, v.W - 2 * v.t, v.cr - v.t) * (v.H - v.t) + 4 * circleArea(v.bd) * v.bh - 4 * circleArea(v.pd) * v.pdep;
   P.push(
     project({
@@ -955,16 +976,18 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
             name: 'TOP',
             items: [
               ['rr', -v.L / 2, -v.W / 2, v.L, v.W, v.cr],
-              ['rr', -v.L / 2 + v.t, -v.W / 2 + v.t, v.L - 2 * v.t, v.W - 2 * v.t, v.cr - v.t, 't'],
+              ['rr', -v.L / 2 + v.t, -v.W / 2 + v.t, v.L - 2 * v.t, v.W - 2 * v.t, v.cr - v.t],
               ...([[1, 1], [-1, 1], [1, -1], [-1, -1]] as const).flatMap(([sx, sy]) => [['c', sx * v.bx, sy * v.by, v.bd / 2] as DrawingItem, ['c', sx * v.bx, sy * v.by, v.pd / 2] as DrawingItem]),
               ['dh', -v.L / 2, -v.W / 2, v.L / 2, -v.W / 2, -v.W / 2 - 10, '{L}'],
               ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 10, '{W}'],
               ['dh', 0, v.by, v.bx, v.by, v.W / 2 + 8, '{bx}'],
               ['dv', 0, 0, 0, v.by, -10, '{by}'],
-              ['dd', v.bx, v.by, v.bd / 2, 45, '4× Ø{bd}'],
+              ['dd', v.bx, v.by, v.bd / 2, 45, '4X BOSS Ø{bd}'],
+              ['ld', -v.bx - (v.pd / 2) * 0.7, v.by + (v.pd / 2) * 0.7, -v.L / 2 - 4, v.W / 2 + 8, '4X Ø{pd} X {pdep} DEEP'],
+              ['cp', -v.L / 2 - 6, -v.by, v.L / 2 + 6, -v.by, 'A', 90],
             ],
           },
-          { name: 'SECTION', items: [['r', -v.L / 2, 0, v.L, v.H], ['p', [-v.L / 2 + v.t, v.H, -v.L / 2 + v.t, v.t, v.L / 2 - v.t, v.t, v.L / 2 - v.t, v.H], false, 'h'], ['r', v.bx - v.bd / 2, v.t, v.bd, v.bh, 't'], ['dv', v.L / 2, 0, v.L / 2, v.H, v.L / 2 + 8, '{H}'], ['dv', v.bx + v.bd / 2, v.t, v.bx + v.bd / 2, v.t + v.bh, v.bx + 14, '{bh}']] },
+          { name: 'SECTION A-A', items: [['hatch', bossSection],  ['dv', v.L / 2, 0, v.L / 2, v.H, v.L / 2 + 8, '{H}'], ['dv', v.bx + v.bd / 2, v.t, v.bx + v.bd / 2, v.t + v.bh, v.L / 2 + 18, '{bh}']] },
         ],
       },
       checks: [check(v.t + v.bh === v.H - 2, 'Bosses end 2 mm below the rim.'), check(v.L / 2 - v.t - (v.bx + v.bd / 2) >= 2.5 && v.W / 2 - v.t - (v.by + v.bd / 2) >= 2.5, 'Bosses 2.5 mm from the walls.'), check(v.pdep < v.bh, 'Pilots must not break into the floor.')],
@@ -1042,8 +1065,8 @@ const volume = (id: string, label: string, expected: number, help: string, relTo
       solution: 'Deleting "Layout" removed the Hole\'s location inputs; deleting "Pocket floor" removed the Pocket\'s end face. The Hole is repaired by selecting points in a new sketch; the Pocket by switching to Blind {{dim:pd}}, which states the real intent.',
       drawing: {
         views: [
-          { name: 'TOP', items: [['r', -v.L / 2, -v.W / 2, v.L, v.W], ['c', -v.hc / 2, 0, v.hd / 2], ['c', v.hc / 2, 0, v.hd / 2], ['r', -v.pl / 2, -v.pw / 2, v.pl, v.pw], ['dh', -v.L / 2, -v.W / 2, v.L / 2, -v.W / 2, -v.W / 2 - 10, '{L}'], ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 8, '{W}'], ['dh', -v.hc / 2, v.W / 2, v.hc / 2, v.W / 2, v.W / 2 + 8, '{hc}'], ['dh', -v.L / 2, 0, -v.hc / 2, 0, v.W / 2 + 16, '{hx}'], ['dh', -v.pl / 2, -v.pw / 2, v.pl / 2, -v.pw / 2, -v.pw / 2 - 6, '{pl}'], ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 6, '{pw}'], ['dd', v.hc / 2, 0, v.hd / 2, 45, '2× Ø{hd}']] },
-          { name: 'FRONT', items: [['r', -v.L / 2, 0, v.L, v.H], ['r', -v.pl / 2, v.H - v.pd, v.pl, v.pd, 'h'], ['dv', v.L / 2, 0, v.L / 2, v.H, v.L / 2 + 8, '{H}'], ['dv', v.pl / 2, v.H - v.pd, v.pl / 2, v.H, v.pl / 2 + 8, '{pd}']] },
+          { name: 'TOP', items: [['r', -v.L / 2, -v.W / 2, v.L, v.W], ['c', -v.hc / 2, 0, v.hd / 2], ['c', v.hc / 2, 0, v.hd / 2], ['r', -v.pl / 2, -v.pw / 2, v.pl, v.pw], ['dh', -v.L / 2, -v.W / 2, v.L / 2, -v.W / 2, -v.W / 2 - 10, '{L}'], ['dv', v.L / 2, -v.W / 2, v.L / 2, v.W / 2, v.L / 2 + 8, '{W}'], ['dh', -v.hc / 2, v.W / 2, v.hc / 2, v.W / 2, v.W / 2 + 8, '{hc}'], ['dh', -v.L / 2, 0, -v.hc / 2, 0, v.W / 2 + 16, '{hx}'], ['dh', -v.pl / 2, -v.pw / 2, v.pl / 2, -v.pw / 2, -v.pw / 2 - 6, '{pl}'], ['dv', v.pl / 2, -v.pw / 2, v.pl / 2, v.pw / 2, v.pl / 2 + 6, '{pw}'], ['dd', v.hc / 2, 0, v.hd / 2, 45, '2X Ø{hd} THRU']] },
+          { name: 'FRONT', items: [['r', -v.L / 2, 0, v.L, v.H], ['r', -v.pl / 2, v.H - v.pd, v.pl, v.pd, 'h'], ...[-1, 1].flatMap((sx) => [sx * v.hc / 2 - v.hd / 2, sx * v.hc / 2 + v.hd / 2].map((x) => ['l', x, 0, x, v.H, 'h'] as DrawingItem)), ['dv', v.L / 2, 0, v.L / 2, v.H, v.L / 2 + 8, '{H}'], ['dv', v.pl / 2, v.H - v.pd, v.pl / 2, v.H, v.pl / 2 + 8, '{pd}']] },
         ],
       },
       checks: [check(Math.abs(v.L - 2 * v.hx - v.hc) < 1e-9, 'Hole spacing follows from the end distance.'), check(v.hc / 2 - v.hd / 2 > v.pl / 2 + 3, 'Holes clear the pocket by 3 mm.')],

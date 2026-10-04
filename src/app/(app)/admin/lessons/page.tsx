@@ -33,8 +33,8 @@ export default async function AdminLessonsPage() {
                     <td>
                       <Link href={`/admin/lessons/${l.slug}`}>{l.title}</Link>
                     </td>
-                    <td className="mono faint">{l.moduleSlug}</td>
-                    <td className="mono faint">{l.adminEditedAt ? formatDate(l.adminEditedAt) : '–'}</td>
+                    <td className="num faint">{l.moduleSlug}</td>
+                    <td className="num faint">{l.adminEditedAt ? formatDate(l.adminEditedAt) : '–'}</td>
                     <td>
                       <PublishToggle kind="lesson" slug={l.slug} published={l.published} />
                     </td>

@@ -31,7 +31,7 @@ export function SkillRow({ skill }: { skill: { slug: string; name: string; summa
     <div className={s.listRow}>
       <div className={s.listFields}>
         <div className="row" style={{ flexWrap: 'nowrap' }}>
-          <span className="mono faint" style={{ fontSize: 12, minWidth: 150 }}>
+          <span className="num faint" style={{ fontSize: 12, minWidth: 150 }}>
             {skill.category}/{skill.slug}
           </span>
           <input type="text" aria-label={`Name of ${skill.slug}`} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />

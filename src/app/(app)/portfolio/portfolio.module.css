@@ -9,18 +9,15 @@
 .card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
   overflow: hidden;
 }
 .thumb {
   display: block;
   aspect-ratio: 16 / 10;
-  background:
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 16px 16px,
-    var(--bg-inset);
+  background: var(--bg-inset);
   border-bottom: 1px solid var(--line);
 }
 .thumb img {
@@ -34,7 +31,7 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  font: 400 12px/1 var(--font-mono);
+  font: 400 12px/1 var(--font-sans);
   color: var(--text-3);
 }
 .cardBody {
@@ -44,7 +41,7 @@
   padding: 12px 14px;
 }
 .cardTitle {
-  font: 600 18px/1.2 var(--font-cond);
+  font: 600 15px/1.2 var(--font-sans);
   color: var(--text);
 }
 .skills {
@@ -55,8 +52,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
   background: var(--bg-1);
 }
 .capstones li {
@@ -137,7 +134,7 @@
 }
 .images li {
   position: relative;
-  border: 1px solid var(--line-2);
+  border: var(--box-w) solid var(--box-line);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--bg-inset);
@@ -158,9 +155,9 @@
   top: 4px;
   right: 4px;
   display: inline-flex;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(10, 20, 30, 0.85);
+  background: var(--bg-1);
   color: var(--text);
   padding: 4px;
   cursor: pointer;

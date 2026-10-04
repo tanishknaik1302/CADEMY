@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageBody, PageHeader } from '@/components/shell/PageHeader';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, Why } from '@/components/ui';
 import { ApiError } from '@/server/api/http';
 import { requireUser } from '@/server/auth/session';
 import { getAssessment, latestAssessmentAttempt } from '@/server/services/assessments';
@@ -11,8 +11,10 @@ export const metadata: Metadata = { title: 'Placement test' };
 
 const PLACEMENT_SLUG = 'placement';
 
-export default async function PlacementPage() {
+export default async function PlacementPage({ searchParams }: { searchParams: Promise<{ first?: string }> }) {
   const user = await requireUser('/placement');
+  // ?first=1: the test was chosen during setup, so "Home" afterwards starts the guided tour
+  const { first } = await searchParams;
   let assessment: Awaited<ReturnType<typeof getAssessment>> | null = null;
   try {
     assessment = await getAssessment(PLACEMENT_SLUG);
@@ -32,16 +34,21 @@ export default async function PlacementPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<span>Placement</span>}
         title="Placement test"
-        lede="Questions from all five levels, easiest first. A level counts as known at 75 % correct, and placement stops at the first level below that. It never places you beyond level 4: the level 5 capstones assume the whole curriculum."
-      />
+        lede="Questions from all five levels, easiest first. It suggests where to start and which gaps to fill."
+      >
+        <Why label="How is my level worked out?">
+          A level counts as known at 75 % correct, and placement stops at the first level below that. It never places you beyond level 4, because the level 5 capstones build on the whole
+          curriculum.
+        </Why>
+      </PageHeader>
       <PageBody narrow>
         {assessment ? (
           <PlacementRunner
             questions={assessment.questions.map((q) => ({ id: q.id, prompt: q.prompt, choices: q.choices }))}
             previous={previous ? { ...previous.result, score: previous.score, total: previous.total, completedAt: previous.completedAt.toISOString() } : null}
             names={names}
+            first={first === '1'}
           />
         ) : (
           <EmptyState title="The placement test is not published">Seed the curriculum (npm run db:seed) to load it.</EmptyState>

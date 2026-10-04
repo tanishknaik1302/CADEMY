@@ -1,5 +1,5 @@
 /**
- * Onshape document links. The academy stores links the learner pastes; it does
+ * Onshape document links. CADEMY stores links the learner pastes; it does
  * not call the Onshape API and never claims to inspect document contents.
  * A document URL looks like:
  *   https://cad.onshape.com/documents/<documentId>/w/<workspaceId>/e/<elementId>

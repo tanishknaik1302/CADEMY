@@ -23,7 +23,7 @@
   margin: auto 0;
 }
 .legal {
-  font: 400 12px/1.4 var(--font-mono);
+  font: 400 12px/1.4 var(--font-sans);
   color: var(--text-3);
 }
 .visual {
@@ -32,19 +32,29 @@
   justify-content: center;
   gap: 12px;
   padding: 40px clamp(24px, 5vw, 72px);
-  background:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
-.visualLabel {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
+.visualStage {
+  display: grid;
+  place-items: center;
+  height: min(66vh, 560px);
+  min-height: 300px;
+}
+.visualLogo {
+  color: var(--text);
+}
+.visualList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-2);
 }
 .title {
-  font: 600 30px/1.1 var(--font-cond);
+  font: 600 25px/1.1 var(--font-sans);
 }
 .sub {
   color: var(--text-2);

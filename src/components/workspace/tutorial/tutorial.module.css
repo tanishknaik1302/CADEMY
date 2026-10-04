@@ -1,0 +1,320 @@
+/* The tutorial's content, in the panel beside the 3D view (below it on narrow screens). */
+.card {
+  padding: 18px 20px 16px;
+  color: var(--text);
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.chapter {
+  font: 600 12.5px/1 var(--font-sans);
+  color: var(--hi);
+}
+.count {
+  font: 500 12px/1 var(--font-sans);
+  color: var(--text-3);
+}
+.chapters {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chapters li {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-3);
+}
+.chapters li[data-state='done'] {
+  background: var(--accent-line);
+}
+.chapters li[data-state='now'] {
+  background: var(--hi);
+}
+.title {
+  margin: 12px 0 6px;
+  font: 650 18px/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.body {
+  margin: 0;
+  padding-left: 18px;
+}
+.body li {
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.body li + li {
+  margin-top: 5px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--radius);
+  font: 500 14px/1.3 var(--font-sans);
+}
+.task[data-done='true'] {
+  border-style: solid;
+  border-color: var(--ok-line);
+  background: var(--ok-dim);
+}
+.tick {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line-3);
+  border-radius: 999px;
+}
+.task[data-done='true'] .tick {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--bg);
+}
+.tryIt {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--hi-dim);
+  font-size: 14px;
+}
+.finalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 2px;
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.primary:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+.secondary {
+  border: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text);
+}
+.secondary:hover {
+  background: var(--bg-2);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.spacer {
+  flex: 1;
+}
+.skip,
+.back,
+.next {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.skip {
+  padding-left: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+}
+.skip:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.back {
+  border: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text);
+}
+.back:hover {
+  background: var(--bg-2);
+}
+.next {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.next:hover {
+  background: var(--accent-strong);
+}
+/* a task not done yet: Next still works, but looks quieter than when the task is ticked */
+.next[data-ready='false'] {
+  background: transparent;
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+/* Onshape screen schematic */
+.diagram {
+  max-width: 440px;
+  margin: 14px 0 0;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.frame {
+  fill: var(--surface-2);
+  stroke: var(--line-3);
+}
+.rule {
+  stroke: var(--line-2);
+}
+.small,
+.head,
+.tiny {
+  fill: var(--text-2);
+  font-family: var(--font-sans);
+}
+.small {
+  font-size: 7.5px;
+}
+.head {
+  font-size: 7.5px;
+  font-weight: 650;
+  fill: var(--text);
+}
+.tiny {
+  font-size: 5.5px;
+  font-weight: 650;
+}
+.area rect {
+  fill: none;
+  stroke: var(--line-2);
+}
+.areaOn rect {
+  fill: var(--hi-dim);
+  stroke: var(--hi);
+  stroke-width: 1.2;
+}
+.part {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.tabOn {
+  fill: var(--surface) !important;
+  stroke: var(--line-3) !important;
+}
+.callouts circle {
+  fill: var(--hi);
+}
+.callouts text {
+  fill: var(--bg);
+  font: 700 7.5px var(--font-sans);
+}
+.legend {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.caption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* the demonstration's feature list */
+.features {
+  margin-top: 12px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.featuresHead {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font: 600 12.5px/1.3 var(--font-sans);
+  color: var(--text-2);
+}
+.features ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+.features li {
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.dimmed {
+  color: var(--text-3);
+}
+.depth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.depth input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.depth output {
+  min-width: 52px;
+  font: 600 13px/1 var(--font-mono);
+  color: var(--text);
+  text-align: right;
+}
+
+.workflow {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.workflow li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 14px 14px 12px;
+  }
+  .body li {
+    font-size: 14px;
+  }
+}

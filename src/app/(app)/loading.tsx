@@ -1,10 +1,6 @@
-import s from '../status.module.css';
+import { CadLoader } from '@/components/shell/CadLoader';
 
+/** Shown while a page in the app loads: a small part being sketched, dimensioned and extruded. */
 export default function Loading() {
-  return (
-    <div className={s.loading} role="status" aria-live="polite">
-      <span className={s.loadingBar} aria-hidden="true" />
-      <span className="visually-hidden">Loading</span>
-    </div>
-  );
+  return <CadLoader />;
 }

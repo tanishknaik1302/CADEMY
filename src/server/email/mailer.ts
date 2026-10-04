@@ -41,7 +41,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
 export async function sendPasswordResetEmail(to: string, url: string): Promise<void> {
   await sendEmail({
     to,
-    subject: 'Reset your Onshape CAD Academy password',
+    subject: 'Reset your CADEMY password',
     text: `Someone asked to reset the password for this account.\n\nReset it here (the link expires in one hour):\n${url}\n\nIf this wasn't you, ignore this email and your password stays the same.`,
   });
 }

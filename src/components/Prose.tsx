@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { DimensionSpec } from '@/curriculum/types';
+import { splitSentences } from '@/lib/points';
 import { formatDimension, type UnitSystem } from '@/lib/units';
 import s from './prose.module.css';
 
@@ -65,6 +66,22 @@ export function renderProse(text: string, ctx: ProseContext = {}, keyPrefix = 'p
 
 export function Prose({ text, as: Tag = 'span', className, ...ctx }: ProseContext & { text: string; as?: 'span' | 'p' | 'div'; className?: string }) {
   return <Tag className={className}>{renderProse(text, ctx)}</Tag>;
+}
+
+/**
+ * Prose shown in point form: one bullet per sentence. A single sentence stays a plain
+ * paragraph, since one bullet on its own reads oddly.
+ */
+export function Points({ text, className, ...ctx }: ProseContext & { text: string; className?: string }) {
+  const sentences = splitSentences(text);
+  if (sentences.length <= 1) return <p className={className}>{renderProse(text, ctx)}</p>;
+  return (
+    <ul className={['points', className].filter(Boolean).join(' ')}>
+      {sentences.map((sentence, i) => (
+        <li key={i}>{renderProse(sentence, ctx, `pt${i}`)}</li>
+      ))}
+    </ul>
+  );
 }
 
 export { proseToText } from '@/lib/prose-text';

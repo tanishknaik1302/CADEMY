@@ -1,8 +1,8 @@
-# Onshape CAD Academy
+# CADEMY for Onshape
 
 A structured, progress-tracked curriculum for learning mechanical CAD in [Onshape](https://www.onshape.com/). Learners work through 150 dimensioned projects, from a first sketch to a released, fully documented motorized camera slider. The app tracks what they have practised, how independently, and what to do next.
 
-The academy does not connect to Onshape and cannot see inside anyone's documents. Learners report measurements from Onshape (volumes, lengths, counts, links), and the app checks those numbers against the specification. A matching volume confirms the overall sizes; it does not prove every feature is in the right place, and the app says so.
+CADEMY does not connect to Onshape and cannot see inside anyone's documents. Learners report measurements from Onshape (volumes, lengths, counts, links), and the app checks those numbers against the specification. A matching volume confirms the overall sizes; it does not prove every feature is in the right place, and the app says so.
 
 ## What is in it
 

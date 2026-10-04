@@ -9,6 +9,6 @@
 }
 .saveState {
   min-height: 18px;
-  font: 400 12px/1.4 var(--font-mono);
+  font: 400 12px/1.4 var(--font-sans);
   color: var(--text-3);
 }
