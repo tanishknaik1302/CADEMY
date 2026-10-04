@@ -1,12 +1,15 @@
 /**
  * Runs before `next build` on Vercel (the `vercel-build` script): applies any new database
- * migrations, so a release never runs against tables that are missing its columns.
+ * migrations, so a release never runs against tables that are missing its columns, then seeds
+ * the curriculum (idempotent; text edited in the admin area is kept).
  * Production deployments only: a preview of another branch must not change the live database.
  * Prefers a direct (unpooled) address, then the app's own; see src/server/db/url.ts for the
- * variable names accepted. Content is not re-seeded here; `npm run db:setup` still does that.
+ * variable names accepted.
  */
+import { curriculum } from '../src/curriculum';
 import { createConnection } from '../src/server/db/client';
 import { runMigrations } from '../src/server/db/migrate';
+import { seedCurriculum } from '../src/server/db/seed';
 import { DIRECT_VARS, POOLED_VARS, describeDatabaseVars, findDatabaseUrl } from '../src/server/db/url';
 
 async function main() {
@@ -25,10 +28,12 @@ async function main() {
   console.log(`Applying migrations using ${found.name}…`);
   try {
     await runMigrations(conn);
+    console.log('Migrations applied. Seeding the curriculum…');
+    const summary = await seedCurriculum(conn.db, curriculum);
+    console.log(`Curriculum seeded: ${summary.projects} projects, ${summary.quizzes} quizzes${summary.skippedAdminEdited ? `, ${summary.skippedAdminEdited} admin-edited project(s) kept` : ''}.`);
   } finally {
     await conn.close();
   }
-  console.log('Migrations applied.');
 }
 
 main().catch((error) => {
