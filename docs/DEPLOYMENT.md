@@ -52,6 +52,8 @@ $env:DATABASE_URL="postgres://…direct…?sslmode=require"; npm run db:setup; R
 
 Re-run `npm run db:setup` whenever you pull new migrations or curriculum changes. Seeding is idempotent and keeps edits made in the admin area.
 
+Production deployments on Vercel also apply new migrations themselves before building (the `vercel-build` script runs `scripts/deploy-migrate.ts`, using `DATABASE_URL_UNPOOLED` when set, otherwise `DATABASE_URL`). If the migration fails, the deployment fails and the previous version stays live. Preview deployments never migrate. This only works if the project's Build Command in Vercel is left at its default. Curriculum content still needs `npm run db:setup`.
+
 ## 3. Deploy on Vercel
 
 1. Push the repository to GitHub and import it in Vercel (framework preset: Next.js; the default build command `npm run build` validates the curriculum before building).
