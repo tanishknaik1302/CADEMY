@@ -11,6 +11,7 @@ import type { ZodType } from 'zod';
 import { getSessionFromHeaders, type SessionUser } from '../auth/session';
 import { consumeRateLimit } from './rate-limit';
 import { isAdminUser } from '../services/admin-access';
+import { siteOrigins } from '../auth/origins';
 
 export type ErrorCode =
   | 'unauthorized'
@@ -82,7 +83,7 @@ function checkSameOrigin(req: Request) {
   const origin = req.headers.get('origin');
   if (!origin) return; // non-browser clients; cookies are SameSite=Lax regardless
   const allowed = new Set([new URL(req.url).origin]);
-  if (process.env.BETTER_AUTH_URL) allowed.add(new URL(process.env.BETTER_AUTH_URL).origin);
+  for (const o of siteOrigins()) allowed.add(o);
   if (!allowed.has(origin)) throw new ApiError(403, 'forbidden', 'Cross-origin request rejected.');
 }
 

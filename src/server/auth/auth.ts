@@ -1,23 +1,27 @@
 /**
  * Authentication (Better Auth): email + password, database-backed sessions,
- * scrypt password hashing, rate limiting, password reset and account deletion.
+ * scrypt password hashing, rate limiting, password reset by a 6-digit emailed code, and
+ * account deletion.
  * The instance is created lazily so importing this module never opens the database.
  */
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { emailOTP } from 'better-auth/plugins/email-otp';
 import { getDb } from '../db/client';
 import { account, rateLimit, session, user, verification } from '../db/schema';
-import { isEmailConfigured, isPasswordResetAvailable, sendPasswordResetEmail } from '../email/mailer';
+import { isEmailConfigured, isPasswordResetAvailable, sendPasswordResetCode } from '../email/mailer';
 import { logActivity } from '../services/activity';
+import { primaryOrigin, siteOrigins } from './origins';
 
 function createAuth() {
   const production = process.env.NODE_ENV === 'production';
-  const baseURL = process.env.BETTER_AUTH_URL;
+  const baseURL = primaryOrigin();
   return betterAuth({
     appName: 'CADEMY for Onshape',
     baseURL,
     secret: process.env.BETTER_AUTH_SECRET,
-    trustedOrigins: baseURL ? [baseURL] : undefined,
+    // every address this deployment answers on (see origins.ts); locally, the request's own
+    trustedOrigins: siteOrigins().length ? siteOrigins() : undefined,
     database: drizzleAdapter(getDb(), {
       provider: 'pg',
       schema: { user, session, account, verification, rateLimit },
@@ -27,14 +31,37 @@ function createAuth() {
       minPasswordLength: 10,
       maxPasswordLength: 128,
       autoSignIn: true,
+      // a reset signs the account out everywhere else
       revokeSessionsOnPasswordReset: true,
-      resetPasswordTokenExpiresIn: 60 * 60,
-      sendResetPassword: isPasswordResetAvailable()
-        ? async ({ user: u, url }) => {
-            await sendPasswordResetEmail(u.email, url);
-          }
-        : undefined,
     },
+    plugins: [
+      // Forgot password: a 6-digit code is emailed, then entered with the new password. Codes
+      // last 10 minutes, are stored hashed, and allow 5 tries. Asking for a code says the same
+      // thing whether or not the email has an account.
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60,
+        allowedAttempts: 5,
+        storeOTP: 'hashed',
+        disableSignUp: true,
+        async sendVerificationOTP({ email, otp, type }) {
+          if (type !== 'forget-password' || !isPasswordResetAvailable()) return;
+          await sendPasswordResetCode(email, otp);
+        },
+      }),
+    ],
+    // Only the reset endpoints of the code plugin are used: signing in or verifying an email by
+    // code stays off, and so do the older reset-by-link endpoints.
+    disabledPaths: [
+      '/sign-in/email-otp',
+      '/email-otp/send-verification-otp',
+      '/email-otp/verify-email',
+      '/email-otp/request-email-change',
+      '/email-otp/change-email',
+      '/forget-password/email-otp',
+      '/request-password-reset',
+      '/reset-password',
+    ],
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
@@ -50,7 +77,9 @@ function createAuth() {
       customRules: {
         '/sign-in/email': { window: 60, max: 10 },
         '/sign-up/email': { window: 60 * 60, max: 10 },
-        '/request-password-reset': { window: 60 * 60, max: 5 },
+        '/email-otp/request-password-reset': { window: 60 * 60, max: 5 },
+        '/email-otp/check-verification-otp': { window: 10 * 60, max: 10 },
+        '/email-otp/reset-password': { window: 10 * 60, max: 10 },
         '/delete-user': { window: 60 * 60, max: 5 },
       },
     },

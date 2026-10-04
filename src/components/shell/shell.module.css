@@ -210,3 +210,22 @@
     padding-top: 22px;
   }
 }
+
+/* Privacy Policy and Terms of Service, at the foot of the menu */
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 10px 0;
+  font-size: 12.5px;
+}
+.legal a {
+  color: var(--text-3);
+}
+.legal a:hover {
+  color: var(--text);
+}
+/* Home's full view: no sidebar column */
+.shell[data-immersive] {
+  grid-template-columns: minmax(0, 1fr);
+}

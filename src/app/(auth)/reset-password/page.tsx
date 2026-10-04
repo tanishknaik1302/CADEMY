@@ -1,20 +1,6 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ResetForm } from './ResetForm';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Choose a new password' };
-export const dynamic = 'force-dynamic';
-
-export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
-  const { token, error } = await searchParams;
-  if (error || !token) {
-    return (
-      <div className="stack">
-        <h1>This reset link is not valid</h1>
-        <p className="muted">It may have expired (links last one hour) or already been used. Request a new one.</p>
-        <Link href="/forgot-password">Request a new link</Link>
-      </div>
-    );
-  }
-  return <ResetForm token={token} />;
+/** Password resets now use a 6-digit emailed code; old reset links land on that page. */
+export default function ResetPasswordPage() {
+  redirect('/forgot-password');
 }

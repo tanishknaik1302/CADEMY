@@ -96,3 +96,25 @@
   margin-top: 2px;
   flex: none;
 }
+
+/* forgot password: the 6-digit code, and the small text buttons under the form */
+.code {
+  font: 600 24px/1 var(--font-mono);
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.linkButton:disabled {
+  color: var(--text-3);
+  text-decoration: none;
+  cursor: default;
+}

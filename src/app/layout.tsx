@@ -5,8 +5,9 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
+import { primaryOrigin } from '@/server/auth/origins';
 
-const siteUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
+const siteUrl = primaryOrigin() ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

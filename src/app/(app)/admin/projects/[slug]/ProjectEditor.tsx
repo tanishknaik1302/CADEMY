@@ -31,7 +31,14 @@ export interface ProjectDraft {
   steps: { title: string; body: string }[];
   commonMistakes: { mistake: string; fix: string }[];
   validationChecklist: { id: string; text: string; deliverable: boolean }[];
+  dimensions: { key: string; label: string; value: number; note?: string }[];
+  evidence: { id: string; label: string; help: string; required: boolean; expected: number | null; relTol: number | null; absTol: number | null; min: number | null; max: number | null }[];
 }
+
+/** Units the stored values use, by kind. */
+const UNIT: Record<string, string> = { length: 'mm', angle: '°', mass: 'g', volume: 'mm³', count: '', ratio: '' };
+
+const numOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
 
 const HINT_LABEL = ['Hint 1: concept', 'Hint 2: strategy', 'Hint 3: features', 'Hint 4: specific'];
 
@@ -96,12 +103,19 @@ export function ProjectEditor({
   skillOptions,
   prerequisiteOptions,
   dimensionKeys,
+  dimensionKinds,
+  evidenceKinds,
+  drawnKeys,
 }: {
   slug: string;
   initial: ProjectDraft;
   skillOptions: { slug: string; name: string }[];
   prerequisiteOptions: { slug: string; label: string }[];
   dimensionKeys: string[];
+  dimensionKinds: Record<string, string>;
+  evidenceKinds: Record<string, string>;
+  /** Sizes measured on the drawing: fixed here because the drawing is not redrawn. */
+  drawnKeys: string[];
 }) {
   const router = useRouter();
   const [d, setD] = useState<ProjectDraft>(initial);
@@ -189,6 +203,104 @@ export function ProjectEditor({
           <Lines label="Extension challenges" id="ex" value={d.extensionChallenges} onChange={(v) => set('extensionChallenges', v)} />
         </div>
       </Panel>
+
+      {d.dimensions.length ? (
+        <Panel title="Dimensions" meta="values in mm, degrees, grams or mm³">
+          <div className="stack" style={{ gap: 0 }}>
+            <p className="faint" style={{ margin: '0 0 6px', fontSize: 13.5 }}>
+              A changed size updates the 3D model and every {'{{dim:key}}'} in the text. Sizes measured on the drawing are locked, because its lines are not redrawn. Volume and mass answers below are
+              not recalculated, so update them if a size change alters them.
+            </p>
+            {d.dimensions.map((dim, i) => {
+              const drawn = drawnKeys.includes(dim.key);
+              const kind = dimensionKinds[dim.key] ?? 'length';
+              const update = (patch: Partial<ProjectDraft['dimensions'][number]>) => set('dimensions', d.dimensions.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+              return (
+                <div key={dim.key} className={s.listRow}>
+                  <div className={s.listFields}>
+                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                      <span className="num faint" style={{ fontSize: 12, minWidth: 90 }}>
+                        {dim.key}
+                      </span>
+                      <input type="text" aria-label={`Label of ${dim.key}`} value={dim.label} onChange={(e) => update({ label: e.target.value })} />
+                      <input
+                        type="number"
+                        step="any"
+                        aria-label={`Value of ${dim.key}`}
+                        value={Number.isFinite(dim.value) ? dim.value : ''}
+                        disabled={drawn}
+                        title={drawn ? 'Measured on the drawing, so fixed here' : undefined}
+                        onChange={(e) => update({ value: e.target.value === '' ? Number.NaN : Number(e.target.value) })}
+                        style={{ width: 120 }}
+                      />
+                      <span className={s.unit}>
+                        {UNIT[kind] || kind}
+                        {drawn ? ' · drawn' : ''}
+                      </span>
+                    </div>
+                    <input type="text" aria-label={`Note on ${dim.key}`} placeholder="Note (optional)" value={dim.note ?? ''} onChange={(e) => update({ note: e.target.value })} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      ) : null}
+
+      {d.evidence.length ? (
+        <Panel title="Answers checked" meta="what learners report from Onshape">
+          <div className="stack" style={{ gap: 0 }}>
+            {d.evidence.map((ev, i) => {
+              const kind = evidenceKinds[ev.id] ?? 'length';
+              const update = (patch: Partial<ProjectDraft['evidence'][number]>) => set('evidence', d.evidence.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+              const num = (k: 'expected' | 'absTol' | 'min' | 'max', label: string) => (
+                <label className={s.fieldLabel}>
+                  <span>{label}</span>
+                  <input type="number" step="any" aria-label={`${label} for ${ev.id}`} value={ev[k] ?? ''} onChange={(e) => update({ [k]: numOrNull(e.target.value) })} />
+                </label>
+              );
+              return (
+                <div key={ev.id} className={s.listRow}>
+                  <div className={s.listFields}>
+                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                      <span className="num faint" style={{ fontSize: 12, minWidth: 90 }}>
+                        {ev.id} · {kind}
+                      </span>
+                      <input type="text" aria-label={`Label of ${ev.id}`} value={ev.label} onChange={(e) => update({ label: e.target.value })} />
+                      <label className="row" style={{ gap: 6, flexWrap: 'nowrap', fontSize: 13 }}>
+                        <input type="checkbox" checked={ev.required} onChange={(e) => update({ required: e.target.checked })} />
+                        required
+                      </label>
+                    </div>
+                    <textarea aria-label={`Help for ${ev.id}`} rows={2} value={ev.help} onChange={(e) => update({ help: e.target.value })} style={{ minHeight: 0 }} />
+                    {kind === 'url' ? null : (
+                      <div className={s.row5}>
+                        {num('expected', `Expected${UNIT[kind] ? ` (${UNIT[kind]})` : ''}`)}
+                        <label className={s.fieldLabel}>
+                          <span>± %</span>
+                          <input
+                            type="number"
+                            step="any"
+                            aria-label={`Relative tolerance in percent for ${ev.id}`}
+                            value={ev.relTol === null ? '' : Number((ev.relTol * 100).toPrecision(10))}
+                            onChange={(e) => {
+                              const pct = numOrNull(e.target.value);
+                              update({ relTol: pct === null ? null : Number((pct / 100).toPrecision(10)) });
+                            }}
+                          />
+                        </label>
+                        {num('absTol', `± ${UNIT[kind] || 'abs'}`)}
+                        {num('min', 'Min')}
+                        {num('max', 'Max')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      ) : null}
 
       <Panel title="Skills" meta="introduced skills must not appear in earlier projects">
         <Rows

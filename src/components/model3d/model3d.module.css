@@ -205,3 +205,127 @@
     height: max(440px, calc(var(--rows, 3) * 165px + 60px));
   }
 }
+
+/* full view (Learn pages): the stage is the whole window behind the floating menu */
+.stageFull {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.stageFull .stageHint {
+  bottom: calc(var(--inset-bottom, 0px) + 10px);
+}
+
+/* a Learn page in full view: the scene is the window, the title and links float over it */
+.fullView {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  background: linear-gradient(180deg, var(--ws-bg-top), var(--ws-bg-bottom));
+  animation: fade 0.2s ease both;
+}
+.fullHead {
+  position: absolute;
+  z-index: 5;
+  top: 78px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+.fullHead > * {
+  pointer-events: auto;
+}
+/* the page's own actions sit at the right, beside Exit full view */
+.fullHead header {
+  flex: 1;
+  margin: 0;
+  max-width: none;
+  align-items: flex-start;
+  gap: 10px 20px;
+}
+.fullHead h1 {
+  font-size: 22px;
+  text-shadow: 0 1px 10px var(--ws-bg-top);
+}
+.fullHead header ul,
+.fullHead header p {
+  font-size: 13.5px;
+  max-width: 76ch;
+  text-shadow: 0 1px 10px var(--ws-bg-top);
+}
+.fullFoot {
+  position: absolute;
+  z-index: 5;
+  left: 24px;
+  right: 24px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+.fullFoot > * {
+  pointer-events: auto;
+}
+.fullFoot a {
+  text-shadow: 0 1px 8px var(--ws-bg-bottom);
+}
+/* the module's lessons: a plain line that opens upwards over the scene */
+.fullFoot details {
+  position: relative;
+  align-self: center;
+  border: 0;
+  background: none;
+}
+.fullFoot details > summary {
+  padding: 4px 8px;
+}
+/* opens and closes at once here: an animated height would push the links up and reframe the scene */
+.fullFoot details::details-content {
+  transition: none;
+}
+.fullFoot details[open] > :not(summary) {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  width: min(880px, calc(100vw - 48px));
+  max-height: 50vh;
+  overflow: auto;
+  transform: translateX(-50%);
+  padding-top: 12px;
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.fullTool {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: var(--bg-1);
+  color: var(--text);
+  font: 500 13.5px/1 var(--font-sans);
+  cursor: pointer;
+}
+.fullTool:hover {
+  background: var(--bg-2);
+}
+.viewBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -10px;
+}
+.belowFlow {
+  display: contents;
+}

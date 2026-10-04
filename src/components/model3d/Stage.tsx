@@ -39,12 +39,12 @@ export function useWebGL() {
  * Whether WebGL works here: null while the page is being hydrated (the server cannot know), so
  * the first paint shows the view's empty frame rather than its fallback.
  */
-function useWebGLKnown(): boolean | null {
+export function useWebGLKnown(): boolean | null {
   return useSyncExternalStore(noop, hasWebGL, () => null);
 }
 
 /** Whether a media query matches, following changes; null while hydrating. */
-function useMedia(query: string): boolean | null {
+export function useMedia(query: string): boolean | null {
   return useSyncExternalStore(
     (onChange) => {
       const m = window.matchMedia(query);
@@ -57,7 +57,7 @@ function useMedia(query: string): boolean | null {
 }
 
 /** Shows `fallback` instead of a 3D view that fails to load or throws while drawing. */
-class FallbackBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+export class FallbackBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };

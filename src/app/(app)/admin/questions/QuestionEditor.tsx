@@ -12,10 +12,11 @@ interface Question {
   answerIndex: number;
   explanation: string;
   skillSlug: string;
+  /** 1–5: difficulty for a quiz question, the level it tests for a placement question. */
   difficulty: number;
 }
 
-export function QuestionEditor({ question, index, skills }: { question: Question; index: number; skills: { slug: string; name: string }[] }) {
+export function QuestionEditor({ question, index, skills, kind = 'quiz' }: { question: Question; index: number; skills: { slug: string; name: string }[]; kind?: 'quiz' | 'placement' }) {
   const [q, setQ] = useState(question);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -24,8 +25,9 @@ export function QuestionEditor({ question, index, skills }: { question: Question
     setBusy(true);
     setStatus(null);
     try {
-      const { id: _id, ...body } = q;
-      await api(`/api/v1/admin/questions/${q.id}`, { method: 'PUT', json: body });
+      const { id: _id, difficulty, ...rest } = q;
+      const body = kind === 'placement' ? { ...rest, level: difficulty } : { ...rest, difficulty };
+      await api(kind === 'placement' ? `/api/v1/admin/placement-questions/${q.id}` : `/api/v1/admin/questions/${q.id}`, { method: 'PUT', json: body });
       setStatus({ tone: 'ok', text: 'Saved.' });
     } catch (e) {
       const details = e instanceof ApiClientError && Array.isArray(e.details) ? ` ${(e.details as { message: string }[]).map((d) => d.message).join(' ')}` : '';
@@ -67,10 +69,10 @@ export function QuestionEditor({ question, index, skills }: { question: Question
               </option>
             ))}
           </select>
-          <select aria-label="Difficulty" value={q.difficulty} onChange={(e) => setQ({ ...q, difficulty: Number(e.target.value) })} style={{ width: 120 }}>
+          <select aria-label={kind === 'placement' ? 'Level' : 'Difficulty'} value={q.difficulty} onChange={(e) => setQ({ ...q, difficulty: Number(e.target.value) })} style={{ width: 120 }}>
             {[1, 2, 3, 4, 5].map((d) => (
               <option key={d} value={d}>
-                difficulty {d}
+                {kind === 'placement' ? 'level' : 'difficulty'} {d}
               </option>
             ))}
           </select>

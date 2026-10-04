@@ -6,12 +6,15 @@ import s from './admin.module.css';
 
 const ITEMS = [
   { href: '/admin', label: 'Consistency' },
+  { href: '/admin/analytics', label: 'Analytics' },
   { href: '/admin/users', label: 'Accounts' },
   { href: '/admin/reports', label: 'Reports' },
+  { href: '/admin/levels', label: 'Levels' },
   { href: '/admin/projects', label: 'Projects' },
   { href: '/admin/lessons', label: 'Lessons' },
   { href: '/admin/skills', label: 'Skills' },
-  { href: '/admin/questions', label: 'Quiz questions' },
+  { href: '/admin/questions', label: 'Questions' },
+  { href: '/admin/achievements', label: 'Achievements' },
 ];
 
 export function AdminNav() {

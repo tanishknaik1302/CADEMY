@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { ONSHAPE_DOCUMENTS_URL } from '@/lib/onshape-url';
 import { IconAdmin, IconClose, IconCurriculum, IconDashboard, IconExternal, IconFlag, IconMenu, IconPortfolio, IconPractice, IconSearch, IconSettings, IconSignOut, IconSkills } from '../icons';
 import { Wordmark } from './Logo';
 import { NAV_SECTIONS, sectionFor, type NavSection } from './nav';
 import { SectionTabs } from './SectionTabs';
+import { ShellContext } from './shell-context';
 import { SiteTourButton, TourButton, TourProvider } from '../tour/Tour';
 import { ThemeToggle } from './ThemeToggle';
 import s from './shell.module.css';
@@ -26,6 +27,8 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // Home's full view: the 3D space covers the window and its floating tabs replace the sidebar
+  const [immersive, setImmersive] = useState(false);
   const current = sectionFor(pathname);
   const onTabRoot = Boolean(current?.tabs?.some((t) => t.href === pathname));
 
@@ -54,10 +57,12 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
   }
 
   const close = () => setOpen(false);
+  const shellApi = useMemo(() => ({ setImmersive, userName, isAdmin, signOut: () => void signOut(), signingOut }), [userName, isAdmin, signingOut]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
+    <ShellContext.Provider value={shellApi}>
     <TourProvider setMenuOpen={setOpen}>
-    <div className={s.shell}>
+    <div className={s.shell} data-immersive={immersive || undefined}>
       <header className={s.mobileBar}>
         <Link href="/dashboard" aria-label="Home" onClick={close}>
           <Wordmark size={34} />
@@ -67,6 +72,7 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
         </button>
       </header>
 
+      {immersive ? null : (
       <nav id="app-nav" className={s.sidebar} data-open={open} aria-label="Main">
         <Link href="/dashboard" className={s.brand} onClick={close}>
           <Wordmark />
@@ -138,8 +144,17 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
               <IconSignOut size={16} />
             </button>
           </div>
+          <p className={s.legal}>
+            <Link href="/privacy" onClick={close}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms" onClick={close}>
+              Terms of Service
+            </Link>
+          </p>
         </div>
       </nav>
+      )}
       {open ? <div className={s.scrim} onClick={close} aria-hidden="true" /> : null}
 
       <main id="main" className={s.main} tabIndex={-1}>
@@ -154,5 +169,6 @@ export function AppShell({ children, userName, isAdmin }: { children: ReactNode;
       </main>
     </div>
     </TourProvider>
+    </ShellContext.Provider>
   );
 }

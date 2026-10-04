@@ -242,6 +242,7 @@ export const course = pgTable('course', {
   subtitle: text('subtitle').notNull(),
   description: text('description').notNull(),
   published: boolean('published').default(true).notNull(),
+  adminEditedAt: ts('admin_edited_at'),
   createdAt: created(),
   updatedAt: updated(),
 });
@@ -258,6 +259,7 @@ export const courseModule = pgTable(
     summary: text('summary').notNull(),
     sortOrder: integer('sort_order').notNull(),
     published: boolean('published').default(true).notNull(),
+    adminEditedAt: ts('admin_edited_at'),
     createdAt: created(),
     updatedAt: updated(),
   },
@@ -417,6 +419,7 @@ export const quiz = pgTable('quiz', {
   level: integer('level').notNull(),
   sortOrder: integer('sort_order').notNull(),
   published: boolean('published').default(true).notNull(),
+  adminEditedAt: ts('admin_edited_at'),
   createdAt: created(),
   updatedAt: updated(),
 });
@@ -469,6 +472,7 @@ export const assessmentQuestion = pgTable(
     answerIndex: integer('answer_index').notNull(),
     explanation: text('explanation').notNull(),
     sortOrder: integer('sort_order').notNull(),
+    adminEditedAt: ts('admin_edited_at'),
   },
   (t) => [index('assessment_question_assessment_idx').on(t.assessmentSlug)],
 );
@@ -478,6 +482,7 @@ export const achievement = pgTable('achievement', {
   title: text('title').notNull(),
   description: text('description').notNull(),
   sortOrder: integer('sort_order').notNull(),
+  adminEditedAt: ts('admin_edited_at'),
 });
 
 /* ───────────────────────────── user progress ───────────────────────────── */

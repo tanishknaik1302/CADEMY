@@ -18,6 +18,8 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncEx
 import { createPortal } from 'react-dom';
 import { IconArrowRight, IconCurriculum, IconHelp, IconPortfolio, IconPractice, IconSkills } from '../icons';
 import { CadLoader } from '../shell/CadLoader';
+import { FloatingNav } from '../shell/FloatingNav';
+import { useShell } from '../shell/shell-context';
 import { useTour } from '../tour/Tour';
 import { FeatureList, OnshapeScreen, Workflow } from './tutorial/Diagrams';
 import { tutorialSteps, type DemoStage, type TaskKind } from './tutorial/steps';
@@ -158,7 +160,19 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   const [hovered, setHovered] = useState<PartId | null>(null);
   const [selected, setSelected] = useState<PartId | null>(null);
   const [opening, setOpening] = useState<PartId | null>(null);
-  const [full, setFull] = useState(false);
+  // Full view is the default on desktop: the 3D space covers the window and the menu floats at
+  // its top. "Exit full view" (or Esc) returns to the page with the sidebar; the site tour shows
+  // that page too, since it points at things outside the 3D space.
+  const desktop = useMedia('(min-width: 901px)');
+  const [fullChoice, setFullChoice] = useState<boolean | null>(null);
+  const full = webgl && !tour.active && (fullChoice ?? desktop);
+  const immersive = full && desktop;
+  const shell = useShell();
+  const setImmersive = shell?.setImmersive;
+  useEffect(() => {
+    setImmersive?.(immersive);
+    return () => setImmersive?.(false);
+  }, [immersive, setImmersive]);
   const [step, setStep] = useState<number | null>(autoTutorial ? 0 : null);
   const [doneIds, setDoneIds] = useState<Set<string>>(() => new Set());
   const [demoX, setDemoX] = useState<DemoProgress>(DEMO_START);
@@ -210,7 +224,11 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   const go = (i: number) => {
     setNote(null);
     setSelected(null);
-    if (i >= steps.length) return endTutorial(null);
+    if (i >= steps.length) {
+      endTutorial(null);
+      tour.suggestSiteTour();
+      return;
+    }
     if (i < 0) return;
     // every step starts from its own framing, whatever the previous step did to the view
     setCameraNonce((n) => n + 1);
@@ -287,8 +305,10 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
     const t = e.target as HTMLElement;
     if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return;
     if (e.key === 'Escape') {
-      if (cur) endTutorial('Tutorial closed. Start it again any time from Tutorial in the menu.');
-      else if (full) setFull(false);
+      if (cur) {
+        endTutorial('Tutorial closed. Start it again any time from Tutorial in the menu.');
+        tour.suggestSiteTour();
+      } else if (full) setFullChoice(false);
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -352,7 +372,10 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
         note={note}
         onBack={() => go(step - 1)}
         onNext={() => go(step + 1)}
-        onSkip={() => endTutorial('Tutorial closed. Start it again any time from Tutorial in the menu.')}
+        onSkip={() => {
+          endTutorial('Tutorial closed. Start it again any time from Tutorial in the menu.');
+          tour.suggestSiteTour();
+        }}
         final={{
           startHref: data.next?.href ?? null,
           startLabel: data.next ? `Start ${data.next.code} ${data.next.title}` : 'Start',
@@ -403,7 +426,10 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
     ) : null;
 
   return (
-    <section ref={sectionRef} className={s.ws} data-focus={focusMode} data-tour="home-workspace" aria-labelledby="ws-title" onKeyDown={onKeyDown}>
+    <section ref={sectionRef} className={s.ws} data-focus={focusMode} data-immersive={immersive || undefined} data-tour="home-workspace" aria-labelledby="ws-title" onKeyDown={onKeyDown}>
+      {immersive ? (
+        <FloatingNav />
+      ) : null}
       <header className={s.bar}>
         <div className={s.titles}>
           <h1 id="ws-title">{data.title}</h1>
@@ -416,11 +442,12 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
             </button>
           ) : null}
           {webgl && !cur ? (
-            <button type="button" className={`${s.tool} drafted`} onClick={() => setFull((v) => !v)} aria-pressed={full}>
+            <button type="button" className={`${s.tool} drafted`} onClick={() => setFullChoice(!full)} aria-pressed={full} title={full ? 'Back to the page with the menu (Esc)' : undefined}>
               {full ? 'Exit full view' : 'Full view'}
             </button>
           ) : null}
-          {webgl ? (
+          {/* in full view the floating menu has Tutorial; here it only ends a running one */}
+          {webgl && (!immersive || cur) ? (
             <button type="button" className={`${s.tool} ${s.toolHelp} drafted`} onClick={() => (cur ? endTutorial(null) : startTutorial())} aria-pressed={Boolean(cur)}>
               <IconHelp size={15} />
               {cur ? 'End tutorial' : 'Tutorial'}
@@ -436,7 +463,7 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
             {tutorialCard}
           </aside>
         ) : null}
-        <nav className={s.list} aria-label="Parts in the workspace" hidden={Boolean(cur)}>
+        <nav className={s.list} aria-label="Parts in the workspace" hidden={Boolean(cur) || immersive}>
           <div className={s.listHead}>
             Parts <span className="faint">({data.parts.length})</span>
           </div>
@@ -485,6 +512,7 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
                 onCamera={onCamera}
                 onViewCube={() => complete('view')}
                 onPlanePick={onPlanePick}
+                cubeDrop={immersive ? 128 : 0}
                 onRegionPick={() => setDemoX((x) => ({ ...x, region: true }))}
               />
             </SceneBoundary>
@@ -519,6 +547,7 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
             markOffered();
             setOfferClosed(true);
             setToast('Both tutorials are in the menu (Tutorial, and Moving around the site) and in Settings.');
+            tour.suggestSiteTour();
           }}
         />
       ) : null}

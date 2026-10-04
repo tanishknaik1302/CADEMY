@@ -5,8 +5,8 @@
  */
 import { asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { validateCurriculum, type CurriculumInput } from '@/curriculum/validate';
-import type { DrawingItem, ProjectSource } from '@/curriculum/types';
+import { drawnDimensionKeys, validateCurriculum, type CurriculumInput } from '@/curriculum/validate';
+import type { DimensionSpec, DrawingItem, EvidenceSpec, ProjectSource } from '@/curriculum/types';
 import { Errors, ApiError } from '../api/http';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
@@ -177,12 +177,66 @@ export const projectAdminSchema = z.object({
   steps: z.array(z.object({ title: z.string().trim().min(1).max(200), body: z.string().trim().min(1).max(4000) })).max(20),
   commonMistakes: z.array(z.object({ mistake: z.string().trim().min(1).max(600), fix: z.string().trim().min(1).max(600) })).max(10),
   validationChecklist: z.array(z.object({ id: z.string().min(1).max(20), text: z.string().trim().min(1).max(400), deliverable: z.boolean() })).min(2).max(30),
+  /** Values, labels and notes of the existing dimension table; keys and kinds cannot change. Omitted = unchanged. */
+  dimensions: z
+    .array(z.object({ key: z.string().min(1).max(60), label: z.string().trim().min(1).max(120), value: z.number().finite(), note: z.string().trim().max(300).optional() }))
+    .max(80)
+    .optional(),
+  /** Wording, expected values and tolerances of the existing evidence checks; ids and kinds cannot change. Omitted = unchanged. */
+  evidence: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        label: z.string().trim().min(1).max(200),
+        help: z.string().trim().min(1).max(1000),
+        required: z.boolean(),
+        expected: z.number().finite().nullable().optional(),
+        relTol: z.number().min(0).max(1).nullable().optional(),
+        absTol: z.number().finite().min(0).nullable().optional(),
+        min: z.number().finite().nullable().optional(),
+        max: z.number().finite().nullable().optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
 });
+
+type DimensionInput = NonNullable<z.infer<typeof projectAdminSchema>['dimensions']>;
+type EvidenceInput = NonNullable<z.infer<typeof projectAdminSchema>['evidence']>;
+
+/** Applies edited values to the stored dimension table without letting keys, kinds or drawn sizes change. */
+function mergeDimensions(existing: DimensionSpec[], input: DimensionInput, drawn: Set<string>): DimensionSpec[] {
+  if (input.length !== existing.length || input.some((d, i) => d.key !== existing[i]!.key)) throw Errors.invalid('Dimensions can be edited but not added, removed or renamed here.');
+  return existing.map((old, i) => {
+    const d = input[i]!;
+    if (drawn.has(old.key) && d.value !== old.value) throw Errors.invalid(`"${old.label}" is measured on the drawing, whose lines are not redrawn here, so its value cannot change.`);
+    const { note: _note, ...rest } = old;
+    return { ...rest, label: d.label, value: d.value, ...(d.note ? { note: d.note } : {}) };
+  });
+}
+
+/** Applies edited wording and tolerances to the stored evidence checks; ids and kinds stay. */
+function mergeEvidence(existing: EvidenceSpec[], input: EvidenceInput): EvidenceSpec[] {
+  if (input.length !== existing.length || input.some((e, i) => e.id !== existing[i]!.id)) throw Errors.invalid('Evidence checks can be edited but not added, removed or renamed here.');
+  return existing.map((old, i) => {
+    const e = input[i]!;
+    const next: EvidenceSpec = { id: old.id, label: e.label, kind: old.kind, required: e.required, help: e.help };
+    if (old.kind === 'url') return next;
+    for (const k of ['expected', 'relTol', 'absTol', 'min', 'max'] as const) {
+      const v = e[k];
+      if (v !== null && v !== undefined) next[k] = v;
+    }
+    return next;
+  });
+}
 
 export async function updateProjectAdmin(slug: string, input: z.infer<typeof projectAdminSchema>) {
   const db = getDb();
   const [existing] = await db.select().from(t.project).where(eq(t.project.slug, slug)).limit(1);
   if (!existing) throw Errors.notFound('Project');
+
+  const dimensions = input.dimensions ? mergeDimensions(existing.dimensions, input.dimensions, drawnDimensionKeys(existing)) : existing.dimensions;
+  const evidence = input.evidence ? mergeEvidence(existing.evidence, input.evidence) : existing.evidence;
 
   // Validate the whole curriculum with this edit applied before writing anything.
   const curriculum = await loadCurriculumFromDb();
@@ -215,8 +269,8 @@ export async function updateProjectAdmin(slug: string, input: z.infer<typeof pro
     steps: input.steps,
     commonMistakes: input.commonMistakes,
     checklist: input.validationChecklist,
-    dimensions: existing.dimensions,
-    evidence: existing.evidence,
+    dimensions,
+    evidence,
     drawing: existing.drawing ? { views: existing.drawing.views.map((v) => ({ name: v.name, items: v.items as DrawingItem[] })), notes: existing.drawing.notes } : undefined,
     related: draft?.related ?? [],
     parts: existing.partsCount,
@@ -252,6 +306,8 @@ export async function updateProjectAdmin(slug: string, input: z.infer<typeof pro
         steps: input.steps,
         commonMistakes: input.commonMistakes,
         validationChecklist: input.validationChecklist,
+        dimensions,
+        evidence,
         revision: existing.revision + 1,
         adminEditedAt: new Date(),
       })
@@ -382,5 +438,84 @@ export async function updateQuestionAdmin(id: string, input: z.infer<typeof ques
   if (!skill[0]) throw Errors.invalid('Unknown skill.');
   const rows = await db.update(t.quizQuestion).set({ ...input, adminEditedAt: new Date() }).where(eq(t.quizQuestion.id, id)).returning();
   if (!rows[0]) throw Errors.notFound('Question');
+  return rows[0];
+}
+
+/* ───────────── levels, modules, quizzes, placement questions, achievements ───────────── */
+
+export async function listLevelsAdmin() {
+  const db = getDb();
+  const [courses, modules] = await Promise.all([db.select().from(t.course).orderBy(asc(t.course.level)), db.select().from(t.courseModule).orderBy(asc(t.courseModule.sortOrder))]);
+  return courses.map((c) => ({ ...c, modules: modules.filter((m) => m.courseSlug === c.slug) }));
+}
+
+export const courseAdminSchema = z.object({
+  title: z.string().trim().min(3).max(80),
+  subtitle: z.string().trim().min(3).max(200),
+  description: z.string().trim().min(20).max(1200),
+});
+
+export async function updateCourseAdmin(slug: string, input: z.infer<typeof courseAdminSchema>) {
+  const rows = await getDb().update(t.course).set({ ...input, adminEditedAt: new Date() }).where(eq(t.course.slug, slug)).returning();
+  if (!rows[0]) throw Errors.notFound('Level');
+  invalidateContentCache();
+  return rows[0];
+}
+
+export const moduleAdminSchema = z.object({ title: z.string().trim().min(3).max(120), summary: z.string().trim().min(10).max(500) });
+
+export async function updateModuleAdmin(slug: string, input: z.infer<typeof moduleAdminSchema>) {
+  const rows = await getDb().update(t.courseModule).set({ ...input, adminEditedAt: new Date() }).where(eq(t.courseModule.slug, slug)).returning();
+  if (!rows[0]) throw Errors.notFound('Module');
+  invalidateContentCache();
+  return rows[0];
+}
+
+export const quizAdminSchema = z.object({ title: z.string().trim().min(3).max(120), description: z.string().trim().min(10).max(600) });
+
+export async function updateQuizAdmin(slug: string, input: z.infer<typeof quizAdminSchema>) {
+  const rows = await getDb().update(t.quiz).set({ ...input, adminEditedAt: new Date() }).where(eq(t.quiz.slug, slug)).returning();
+  if (!rows[0]) throw Errors.notFound('Quiz');
+  invalidateContentCache();
+  return rows[0];
+}
+
+export async function listPlacementAdmin() {
+  const db = getDb();
+  const [assessments, questions] = await Promise.all([db.select().from(t.assessment), db.select().from(t.assessmentQuestion).orderBy(asc(t.assessmentQuestion.level), asc(t.assessmentQuestion.sortOrder))]);
+  return assessments.map((a) => ({ ...a, questions: questions.filter((q) => q.assessmentSlug === a.slug) }));
+}
+
+export const placementQuestionAdminSchema = z
+  .object({
+    prompt: z.string().trim().min(10).max(1000),
+    choices: z.array(z.string().trim().min(1).max(300)).min(3).max(6),
+    answerIndex: z.number().int().min(0).max(5),
+    explanation: z.string().trim().min(20).max(1500),
+    skillSlug: z.string().min(1).max(80),
+    level: z.number().int().min(1).max(5),
+  })
+  .refine((q) => q.answerIndex < q.choices.length, { message: 'The answer must be one of the choices.', path: ['answerIndex'] })
+  .refine((q) => new Set(q.choices).size === q.choices.length, { message: 'Choices must be unique.', path: ['choices'] });
+
+export async function updatePlacementQuestionAdmin(id: string, input: z.infer<typeof placementQuestionAdminSchema>) {
+  const db = getDb();
+  const skill = await db.select({ slug: t.skill.slug }).from(t.skill).where(eq(t.skill.slug, input.skillSlug)).limit(1);
+  if (!skill[0]) throw Errors.invalid('Unknown skill.');
+  const rows = await db.update(t.assessmentQuestion).set({ ...input, adminEditedAt: new Date() }).where(eq(t.assessmentQuestion.id, id)).returning();
+  if (!rows[0]) throw Errors.notFound('Question');
+  return rows[0];
+}
+
+export async function listAchievementsAdmin() {
+  return getDb().select().from(t.achievement).orderBy(asc(t.achievement.sortOrder));
+}
+
+export const achievementAdminSchema = z.object({ title: z.string().trim().min(3).max(80), description: z.string().trim().min(10).max(300) });
+
+export async function updateAchievementAdmin(slug: string, input: z.infer<typeof achievementAdminSchema>) {
+  const rows = await getDb().update(t.achievement).set({ ...input, adminEditedAt: new Date() }).where(eq(t.achievement.slug, slug)).returning();
+  if (!rows[0]) throw Errors.notFound('Achievement');
+  invalidateContentCache();
   return rows[0];
 }

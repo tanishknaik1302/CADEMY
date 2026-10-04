@@ -2,7 +2,8 @@
  * Seeds curriculum content from src/curriculum into the database.
  *
  * - Idempotent: every row is upserted by its slug / id.
- * - Admin edits win: rows with admin_edited_at set are not overwritten unless `force`.
+ * - Admin edits win: rows with admin_edited_at set keep their text unless `force`; their place
+ *   in the structure (level, module, order) still follows the source.
  * - Removed content is unpublished, never deleted, so learner history stays intact.
  */
 import { getTableColumns, inArray, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
@@ -64,15 +65,24 @@ export async function seedCurriculum(db: Database, c: Curriculum, opts: { force?
         ...(force ? {} : { setWhere: isNull(t.skill.adminEditedAt) }),
       });
 
+    // Levels and modules: text edited in the admin area is kept; structure always follows the source.
+    const courseRows = c.courses.map((co) => ({ slug: co.slug, level: co.level, title: co.title, subtitle: co.subtitle, description: co.description }));
     await tx
       .insert(t.course)
-      .values(c.courses.map((co) => ({ slug: co.slug, level: co.level, title: co.title, subtitle: co.subtitle, description: co.description })))
-      .onConflictDoUpdate({ target: t.course.slug, set: excluded(t.course, ['level', 'title', 'subtitle', 'description']) });
+      .values(courseRows)
+      .onConflictDoUpdate({ target: t.course.slug, set: excluded(t.course, ['level', 'title', 'subtitle', 'description']), ...(force ? {} : { setWhere: isNull(t.course.adminEditedAt) }) });
+    if (!force) await tx.insert(t.course).values(courseRows).onConflictDoUpdate({ target: t.course.slug, set: excluded(t.course, ['level']) });
 
+    const moduleRows = c.modules.map((m, i) => ({ slug: m.slug, courseSlug: m.course, code: m.code, title: m.title, summary: m.summary, sortOrder: i }));
     await tx
       .insert(t.courseModule)
-      .values(c.modules.map((m, i) => ({ slug: m.slug, courseSlug: m.course, code: m.code, title: m.title, summary: m.summary, sortOrder: i })))
-      .onConflictDoUpdate({ target: t.courseModule.slug, set: excluded(t.courseModule, ['courseSlug', 'code', 'title', 'summary', 'sortOrder']) });
+      .values(moduleRows)
+      .onConflictDoUpdate({
+        target: t.courseModule.slug,
+        set: excluded(t.courseModule, ['courseSlug', 'code', 'title', 'summary', 'sortOrder']),
+        ...(force ? {} : { setWhere: isNull(t.courseModule.adminEditedAt) }),
+      });
+    if (!force) await tx.insert(t.courseModule).values(moduleRows).onConflictDoUpdate({ target: t.courseModule.slug, set: excluded(t.courseModule, ['courseSlug', 'code', 'sortOrder']) });
 
     await tx
       .insert(t.lesson)
@@ -210,10 +220,12 @@ export async function seedCurriculum(db: Database, c: Curriculum, opts: { force?
     }
 
     if (c.quizzes.length) {
+      const quizRows = c.quizzes.map((q, i) => ({ slug: q.slug, title: q.title, description: q.description, level: q.level, sortOrder: i }));
       await tx
         .insert(t.quiz)
-        .values(c.quizzes.map((q, i) => ({ slug: q.slug, title: q.title, description: q.description, level: q.level, sortOrder: i })))
-        .onConflictDoUpdate({ target: t.quiz.slug, set: excluded(t.quiz, ['title', 'description', 'level', 'sortOrder']) });
+        .values(quizRows)
+        .onConflictDoUpdate({ target: t.quiz.slug, set: excluded(t.quiz, ['title', 'description', 'level', 'sortOrder']), ...(force ? {} : { setWhere: isNull(t.quiz.adminEditedAt) }) });
+      if (!force) await tx.insert(t.quiz).values(quizRows).onConflictDoUpdate({ target: t.quiz.slug, set: excluded(t.quiz, ['level', 'sortOrder']) });
       const qRows = c.quizzes.flatMap((q) =>
         q.questions.map((x, i) => ({
           id: x.id,
@@ -258,14 +270,21 @@ export async function seedCurriculum(db: Database, c: Curriculum, opts: { force?
       await tx
         .insert(t.assessmentQuestion)
         .values(aRows)
-        .onConflictDoUpdate({ target: t.assessmentQuestion.id, set: excluded(t.assessmentQuestion, ['assessmentSlug', 'skillSlug', 'level', 'prompt', 'choices', 'answerIndex', 'explanation', 'sortOrder']) });
+        .onConflictDoUpdate({
+          target: t.assessmentQuestion.id,
+          set: excluded(t.assessmentQuestion, ['assessmentSlug', 'skillSlug', 'level', 'prompt', 'choices', 'answerIndex', 'explanation', 'sortOrder']),
+          ...(force ? {} : { setWhere: isNull(t.assessmentQuestion.adminEditedAt) }),
+        });
+      if (!force) await tx.insert(t.assessmentQuestion).values(aRows).onConflictDoUpdate({ target: t.assessmentQuestion.id, set: excluded(t.assessmentQuestion, ['assessmentSlug', 'sortOrder']) });
     }
 
     if (c.achievements.length) {
+      const achievementRows = c.achievements.map((a, i) => ({ slug: a.slug, title: a.title, description: a.description, sortOrder: i }));
       await tx
         .insert(t.achievement)
-        .values(c.achievements.map((a, i) => ({ slug: a.slug, title: a.title, description: a.description, sortOrder: i })))
-        .onConflictDoUpdate({ target: t.achievement.slug, set: excluded(t.achievement, ['title', 'description', 'sortOrder']) });
+        .values(achievementRows)
+        .onConflictDoUpdate({ target: t.achievement.slug, set: excluded(t.achievement, ['title', 'description', 'sortOrder']), ...(force ? {} : { setWhere: isNull(t.achievement.adminEditedAt) }) });
+      if (!force) await tx.insert(t.achievement).values(achievementRows).onConflictDoUpdate({ target: t.achievement.slug, set: excluded(t.achievement, ['sortOrder']) });
     }
 
     const questionCount = c.quizzes.reduce((n, q) => n + q.questions.length, 0);

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageBody, PageHeader } from '@/components/shell/PageHeader';
+import { drawnDimensionKeys } from '@/curriculum/validate';
 import { ApiError } from '@/server/api/http';
 import { getProjectAdmin, listProjectsAdmin, listSkillsAdmin } from '@/server/services/admin';
 import { ProjectEditor } from './ProjectEditor';
@@ -61,10 +62,15 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ s
             steps: p.steps,
             commonMistakes: p.commonMistakes,
             validationChecklist: p.validationChecklist,
+            dimensions: p.dimensions.map((d) => ({ key: d.key, label: d.label, value: d.value, note: d.note })),
+            evidence: p.evidence.map((e) => ({ id: e.id, label: e.label, help: e.help, required: e.required, expected: e.expected ?? null, relTol: e.relTol ?? null, absTol: e.absTol ?? null, min: e.min ?? null, max: e.max ?? null })),
           }}
           skillOptions={skills.map((sk) => ({ slug: sk.slug, name: sk.name }))}
           prerequisiteOptions={earlier}
           dimensionKeys={p.dimensions.map((d) => d.key)}
+          dimensionKinds={Object.fromEntries(p.dimensions.map((d) => [d.key, d.kind]))}
+          evidenceKinds={Object.fromEntries(p.evidence.map((e) => [e.id, e.kind]))}
+          drawnKeys={[...drawnDimensionKeys(p)]}
         />
       </PageBody>
     </>

@@ -54,6 +54,8 @@ export interface SceneProps {
   onViewCube: () => void;
   onPlanePick: (p: PlaneId) => void;
   onRegionPick: () => void;
+  /** Pixels to move the view cube down (clear of floating bars in full view). */
+  cubeDrop?: number;
 }
 
 export default function Scene(props: SceneProps) {
@@ -324,7 +326,7 @@ function Contents(
       />
       <Demo demo={demo} palette={palette} reducedMotion={props.reducedMotion} onRegionPick={props.onRegionPick} />
 
-      <ViewCube palette={palette} apiRef={props.apiRef} onViewCube={props.onViewCube} />
+      <ViewCube palette={palette} apiRef={props.apiRef} onViewCube={props.onViewCube} drop={props.cubeDrop ?? 0} />
     </>
   );
 }
@@ -575,13 +577,13 @@ function Rig({
 
 /* ───────────────────────────── view cube ───────────────────────────── */
 
-function ViewCube({ palette, apiRef, onViewCube }: { palette: Palette; apiRef: MutableRefObject<SceneApi | null>; onViewCube: () => void }) {
+function ViewCube({ palette, apiRef, onViewCube, drop }: { palette: Palette; apiRef: MutableRefObject<SceneApi | null>; onViewCube: () => void; drop: number }) {
   const colors = useMemo(
     () => (palette.dark ? { color: '#1b2c43', textColor: '#e3e9f0', strokeColor: '#5c6f86' } : { color: '#ffffff', textColor: '#5c420f', strokeColor: '#cdb98a' }),
     [palette.dark],
   );
   return (
-    <GizmoHelper alignment="top-right" margin={[62, 62]}>
+    <GizmoHelper alignment="top-right" margin={[62, 62 + drop]}>
       <group scale={0.92}>
         <GizmoViewcube
           {...colors}

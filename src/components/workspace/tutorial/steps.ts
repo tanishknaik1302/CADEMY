@@ -150,10 +150,10 @@ export function tutorialSteps(ctx: { projectTotal: number; touch: boolean }): Tu
       chapter: 'The workspace',
       title: 'Moving around the app',
       body: [
-        'Outside the tutorial, clicking a part (or its name in the Parts list) opens that section.',
-        touch ? 'The menu button at the top opens the same sections.' : 'The menu on the left goes to the same places.',
+        'Outside the tutorial, clicking a part opens that section.',
+        touch ? 'The menu button at the top opens the same sections.' : 'The menu at the top (on the left after Exit full view) goes to the same places.',
         'In Learn, levels, modules and projects float on platforms too: click one to open it.',
-        'Open Onshape, just below My work in the menu, opens Onshape in a new tab.',
+        'Open Onshape, right after My work in the menu, opens Onshape in a new tab.',
         'Home brings you back here; Moving around the site shows where everything is.',
       ],
       camera: 'home',

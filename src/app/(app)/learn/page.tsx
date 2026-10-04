@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Stage, type StageItem } from '@/components/model3d/Stage';
-import { PageBody, PageHeader } from '@/components/shell/PageHeader';
+import { FullViewStage } from '@/components/model3d/FullViewStage';
+import type { StageItem } from '@/components/model3d/Stage';
+import { PageHeader } from '@/components/shell/PageHeader';
 import { ButtonLink } from '@/components/ui';
 import { pickShowcase } from '@/curriculum/models';
 import { requireUser } from '@/server/auth/session';
@@ -39,56 +40,53 @@ export default async function LearnPage() {
   }));
 
   return (
-    <>
-      <PageHeader
-        title="Choose a level"
-        lede={`From your first sketch to engineering capstones. ${allDone} of ${all} projects done.`}
-        actions={<ButtonLink href="/search">Find a project</ButtonLink>}
-      />
-      <PageBody>
-        {/* the floating levels are the menu; the cards stand in where 3D is unavailable */}
-        <Stage
-          tall
-          items={stage}
-          fallback={
-            <div className={s.grid}>
-              {levels.map(({ c, total, done, next }) => {
-                const isCurrent = c.level === current;
-                const complete = total > 0 && done === total;
-                return (
-                  <Link key={c.slug} href={`/learn/${c.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
-                    <div className={s.cardTop}>
-                      <span className={s.levelNo}>{c.level}</span>
-                      {complete || isCurrent ? (
-                        <span className={s.badge} data-tone={complete ? 'ok' : 'accent'}>
-                          {complete ? 'Complete' : 'You are here'}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span className={s.title}>{c.title}</span>
-                    <span className={s.sub}>{c.subtitle}</span>
-                    {isCurrent && next ? (
-                      <span className={s.next}>
-                        Next: <strong>{next.code}</strong> {next.title}
-                      </span>
-                    ) : null}
-                    <span className={s.meta}>
-                      <span className={s.bar} aria-hidden="true">
-                        <span
-                          style={{
-                            width: `${total ? (done / total) * 100 : 0}%`,
-                          }}
-                        />
-                      </span>
-                      {c.modules.length} modules · {done} of {total}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          }
+    // the floating levels are the menu (in full view on a desktop); the cards stand in where 3D is unavailable
+    <FullViewStage
+      header={
+        <PageHeader
+          title="Choose a level"
+          lede={`From your first sketch to engineering capstones. ${allDone} of ${all} projects done.`}
+          actions={<ButtonLink href="/search">Find a project</ButtonLink>}
         />
-      </PageBody>
-    </>
+      }
+      items={stage}
+      fallback={
+        <div className={s.grid}>
+          {levels.map(({ c, total, done, next }) => {
+            const isCurrent = c.level === current;
+            const complete = total > 0 && done === total;
+            return (
+              <Link key={c.slug} href={`/learn/${c.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
+                <div className={s.cardTop}>
+                  <span className={s.levelNo}>{c.level}</span>
+                  {complete || isCurrent ? (
+                    <span className={s.badge} data-tone={complete ? 'ok' : 'accent'}>
+                      {complete ? 'Complete' : 'You are here'}
+                    </span>
+                  ) : null}
+                </div>
+                <span className={s.title}>{c.title}</span>
+                <span className={s.sub}>{c.subtitle}</span>
+                {isCurrent && next ? (
+                  <span className={s.next}>
+                    Next: <strong>{next.code}</strong> {next.title}
+                  </span>
+                ) : null}
+                <span className={s.meta}>
+                  <span className={s.bar} aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${total ? (done / total) * 100 : 0}%`,
+                      }}
+                    />
+                  </span>
+                  {c.modules.length} modules · {done} of {total}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      }
+    />
   );
 }

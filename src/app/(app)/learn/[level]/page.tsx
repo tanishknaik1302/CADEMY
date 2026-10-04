@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Stage, type StageItem } from '@/components/model3d/Stage';
-import { PageBody, PageHeader } from '@/components/shell/PageHeader';
+import { FullViewStage } from '@/components/model3d/FullViewStage';
+import type { StageItem } from '@/components/model3d/Stage';
+import { PageHeader } from '@/components/shell/PageHeader';
 import { pickShowcase } from '@/curriculum/models';
 import { requireUser } from '@/server/auth/session';
 import { getContentIndex } from '@/server/services/content';
@@ -48,58 +49,56 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
   }));
 
   return (
-    <>
-      <PageHeader
-        eyebrow={
-          <>
-            <Link href="/learn">Learn</Link>
-            <span>/</span>
-            <span>Level {course.level}</span>
-          </>
-        }
-        title={`Level ${course.level}: ${course.title}`}
-        lede={`${course.description} ${done} of ${total} projects done.`}
-      />
-      <PageBody>
-        {/* the floating modules are the menu; the cards stand in where 3D is unavailable */}
-        <Stage
-          tall
-          items={stage}
-          fallback={
-            <div className={s.gridWide}>
-              {modules.map(({ m, done: md, total: mt, nextProject }) => {
-                const isCurrent = m.slug === current;
-                const complete = mt > 0 && md === mt;
-                return (
-                  <Link key={m.slug} href={`/learn/${course.slug}/${m.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
-                    <div className={s.cardTop}>
-                      <span className={s.code}>Module {m.code}</span>
-                      {complete || isCurrent ? (
-                        <span className={s.badge} data-tone={complete ? 'ok' : 'accent'}>
-                          {complete ? 'Complete' : 'Continue here'}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span className={s.title}>{m.title}</span>
-                    <span className={s.sub}>{m.summary}</span>
-                    {isCurrent && nextProject ? (
-                      <span className={s.next}>
-                        Next: <strong>{nextProject.code}</strong> {nextProject.title}
-                      </span>
-                    ) : null}
-                    <span className={s.meta}>
-                      <span className={s.bar} aria-hidden="true">
-                        <span style={{ width: `${mt ? (md / mt) * 100 : 0}%` }} />
-                      </span>
-                      {md} of {mt} projects
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+    // the floating modules are the menu (in full view on a desktop); the cards stand in where 3D is unavailable
+    <FullViewStage
+      header={
+        <PageHeader
+          eyebrow={
+            <>
+              <Link href="/learn">Learn</Link>
+              <span>/</span>
+              <span>Level {course.level}</span>
+            </>
           }
+          title={`Level ${course.level}: ${course.title}`}
+          lede={`${course.description} ${done} of ${total} projects done.`}
         />
-
+      }
+      items={stage}
+      fallback={
+        <div className={s.gridWide}>
+          {modules.map(({ m, done: md, total: mt, nextProject }) => {
+            const isCurrent = m.slug === current;
+            const complete = mt > 0 && md === mt;
+            return (
+              <Link key={m.slug} href={`/learn/${course.slug}/${m.slug}`} className={`${s.card} lift`} data-current={isCurrent} data-done={complete}>
+                <div className={s.cardTop}>
+                  <span className={s.code}>Module {m.code}</span>
+                  {complete || isCurrent ? (
+                    <span className={s.badge} data-tone={complete ? 'ok' : 'accent'}>
+                      {complete ? 'Complete' : 'Continue here'}
+                    </span>
+                  ) : null}
+                </div>
+                <span className={s.title}>{m.title}</span>
+                <span className={s.sub}>{m.summary}</span>
+                {isCurrent && nextProject ? (
+                  <span className={s.next}>
+                    Next: <strong>{nextProject.code}</strong> {nextProject.title}
+                  </span>
+                ) : null}
+                <span className={s.meta}>
+                  <span className={s.bar} aria-hidden="true">
+                    <span style={{ width: `${mt ? (md / mt) * 100 : 0}%` }} />
+                  </span>
+                  {md} of {mt} projects
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      }
+      below={
         <nav className={s.pager} aria-label="Other levels">
           {prev ? (
             <Link href={`/learn/${prev.slug}`} className={s.pagerLink}>
@@ -120,7 +119,7 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
             </Link>
           ) : null}
         </nav>
-      </PageBody>
-    </>
+      }
+    />
   );
 }

@@ -4,8 +4,10 @@ import { PrintAndModel } from '@/components/model3d/PrintAndModel';
 import { JetShowcase, Stage, type StageItem } from '@/components/model3d/Stage';
 import { LogoMark } from '@/components/shell/Logo';
 import { Alert, ButtonLink, Why } from '@/components/ui';
-import { courses, modules, projects, skills } from '@/curriculum';
-import { modelFor, pickShowcase } from '@/curriculum/models';
+import { projects as sourceProjects } from '@/curriculum';
+import { pickShowcase } from '@/curriculum/models';
+import { getContentIndex } from '@/server/services/content';
+import { getPartModels } from '@/server/services/models';
 import { INDEPENDENCE_LABEL, formatMinutes } from '@/lib/format';
 import s from './public.module.css';
 
@@ -18,27 +20,31 @@ const STEPS = [
 
 export default async function LandingPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
-  const sample = projects.find((p) => p.slug === 'v-belt-pulley') ?? projects.find((p) => p.drawing);
-  const byLevel = courses.map((c) => {
-    const mods = modules.filter((m) => m.course === c.slug);
-    const list = projects.filter((p) => mods.some((m) => m.slug === p.module));
-    return { course: c, count: list.length, first: list[0], last: list[list.length - 1] };
-  });
+  // levels, counts, titles and part sizes come from the database, so edits made in the admin area show here
+  const index = await getContentIndex();
+  const projects = [...index.projects].sort((a, b) => a.number - b.number);
+  // the sample drawing is the source's; its title and model follow the database
+  const sampleSource = sourceProjects.find((p) => p.slug === 'v-belt-pulley') ?? sourceProjects.find((p) => p.drawing);
+  const sampleMeta = sampleSource ? index.projectsBySlug.get(sampleSource.slug) : undefined;
+  const byLevel = [...index.courses]
+    .sort((a, b) => a.level - b.level)
+    .map((c) => {
+      const mods = new Set(index.modules.filter((m) => m.courseSlug === c.slug).map((m) => m.slug));
+      const list = projects.filter((p) => mods.has(p.moduleSlug));
+      return { course: c, list, count: list.length, first: list[0], last: list[list.length - 1] };
+    });
   const hours = Math.round(projects.reduce((a, p) => a + p.minutes, 0) / 60);
-  const model = (slug: string) => {
-    const p = projects.find((x) => x.slug === slug);
-    return p ? modelFor(slug, p.dimensions) : null;
-  };
+  const picks = byLevel.map(({ list }) => pickShowcase(list.map((p) => p.slug)));
+  const models = await getPartModels([...picks.flat(), ...(sampleSource ? [sampleSource.slug] : [])]);
   // each level as a platform with three of its parts, built from the projects' own dimensions
-  const levelStage: StageItem[] = byLevel.map(({ course, count }) => ({
+  const levelStage: StageItem[] = byLevel.map(({ course, count }, i) => ({
     id: course.slug,
     title: `Level ${course.level}`,
     sub: `${course.title} · ${count} projects`,
     href: `/curriculum#${course.slug}`,
-    specs: pickShowcase(projects.filter((p) => modules.some((m) => m.course === course.slug && m.slug === p.module)).map((p) => p.slug))
-      .map(model)
-      .filter((m) => m !== null),
+    specs: picks[i]!.map((slug) => models[slug]).filter((m) => m !== undefined),
   }));
+  const first = projects[0];
 
   return (
     <>
@@ -75,7 +81,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
         </figure>
       </section>
 
-      {sample?.drawing ? (
+      {sampleSource?.drawing ? (
         <section className={`${s.section} ${s.split}`} aria-labelledby="print-h">
           <div className={s.splitText}>
             <h2 id="print-h">Read the print, then model it</h2>
@@ -86,10 +92,10 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
               <li>The 3D model is built from the same numbers: turn it, then switch to the drawing</li>
             </ul>
             <p className="faint">
-              {sample.code} {sample.title} · Level {sample.level} · {INDEPENDENCE_LABEL[sample.independence]}
+              {sampleSource.code} {sampleMeta?.title ?? sampleSource.title} · Level {sampleSource.level} · {INDEPENDENCE_LABEL[sampleMeta?.independence ?? sampleSource.independence]}
             </p>
           </div>
-          <PrintAndModel drawing={sample.drawing} dims={sample.dimensions} code={sample.code} title={sample.title} model={model(sample.slug)} />
+          <PrintAndModel drawing={sampleSource.drawing} dims={sampleSource.dimensions} code={sampleSource.code} title={sampleMeta?.title ?? sampleSource.title} model={models[sampleSource.slug] ?? null} />
         </section>
       ) : null}
 
@@ -144,7 +150,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
         <div className={s.features}>
           <div>
             <h3>Skills, not just ticks</h3>
-            <p>{skills.length} skills, each with a short lesson. They move up only through completed projects.</p>
+            <p>{index.skills.size} skills, each with a short lesson. They move up only through completed projects.</p>
           </div>
           <div>
             <h3>Hints that teach</h3>
@@ -170,9 +176,9 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section className={`${s.section} ${s.cta}`} aria-labelledby="cta-h">
-        <h2 id="cta-h">Start with P-001</h2>
+        <h2 id="cta-h">Start with {first?.code ?? 'P-001'}</h2>
         <p className={s.lede}>
-          {projects[0] ? `${projects[0].title}: ${formatMinutes(projects[0].minutes)}, every click explained.` : 'Every click explained.'} You need a free Onshape account in another tab.
+          {first ? `${first.title}: ${formatMinutes(first.minutes)}, every click explained.` : 'Every click explained.'} You need a free Onshape account in another tab.
         </p>
         <div className="row" style={{ gap: 12 }}>
           <ButtonLink href="/sign-up" variant="primary">

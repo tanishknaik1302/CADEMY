@@ -24,6 +24,10 @@ interface TourApi {
   requestTutorial: () => void;
   /** Home's workspace registers how to start the tutorial while it is on screen. */
   registerTutorial: (start: (() => void) | null) => void;
+  /** Points at "Moving around the site" in the menu, recommending it (after the tutorial is skipped or done). */
+  suggestSiteTour: () => void;
+  dismissSuggestion: () => void;
+  suggesting: boolean;
 }
 
 const TourContext = createContext<TourApi | null>(null);
@@ -36,9 +40,22 @@ export function useTour(): TourApi {
 
 export function TourProvider({ children, setMenuOpen }: { children: ReactNode; setMenuOpen: (open: boolean) => void }) {
   const [index, setIndex] = useState<number | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
   const router = useRouter();
   const tutorialStarter = useRef<(() => void) | null>(null);
-  const start = useCallback(() => setIndex(0), []);
+  const start = useCallback(() => {
+    setSuggesting(false);
+    setIndex(0);
+  }, []);
+  const suggestSiteTour = useCallback(() => {
+    setSuggesting(true);
+    // on small screens the menu is a drawer: open it so the pointer has something to point at
+    if (window.matchMedia('(max-width: 900px)').matches) setMenuOpen(true);
+  }, [setMenuOpen]);
+  const dismissSuggestion = useCallback(() => {
+    setSuggesting(false);
+    if (window.matchMedia('(max-width: 900px)').matches) setMenuOpen(false);
+  }, [setMenuOpen]);
   const stop = useCallback(() => {
     setIndex(null);
     setMenuOpen(false);
@@ -52,7 +69,10 @@ export function TourProvider({ children, setMenuOpen }: { children: ReactNode; s
     if (tutorialStarter.current) tutorialStarter.current();
     else router.push('/dashboard?tutorial=1');
   }, [router, setMenuOpen]);
-  const api = useMemo(() => ({ start, stop, active: index !== null, requestTutorial, registerTutorial }), [start, stop, index, requestTutorial, registerTutorial]);
+  const api = useMemo(
+    () => ({ start, stop, active: index !== null, requestTutorial, registerTutorial, suggestSiteTour, dismissSuggestion, suggesting }),
+    [start, stop, index, requestTutorial, registerTutorial, suggestSiteTour, dismissSuggestion, suggesting],
+  );
   return (
     <TourContext.Provider value={api}>
       {children}
@@ -264,18 +284,81 @@ function TourOverlay({ index, setIndex, stop, setMenuOpen }: { index: number; se
 /** "Moving around the site" in the sidebar: the tour of where everything is. */
 export function SiteTourButton({ className, onStart }: { className?: string; onStart?: () => void }) {
   const tour = useTour();
+  const { suggesting, dismissSuggestion } = tour;
+  const button = useRef<HTMLButtonElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  // where the note goes: beside the button (the sidebar scrolls, so the note is drawn over the
+  // page), kept inside the window, with its arrow moved along its edge to point at the button
+  const [at, setAt] = useState<{ note: CSSProperties; arrow?: CSSProperties; side?: 'below' } | null>(null);
+  useEffect(() => {
+    if (!suggesting) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismissSuggestion();
+    };
+    const place = () => {
+      const r = button.current?.getBoundingClientRect();
+      if (!r || r.width === 0) return setAt(null);
+      if (window.matchMedia('(max-width: 900px)').matches) return setAt({ note: { left: r.left + 8, bottom: window.innerHeight - r.top + 14 } });
+      // a button in a bar at the top of the window (Home's full view): the note hangs below it
+      if (r.top < 120) {
+        const w = 280;
+        const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+        return setAt({ note: { left, top: r.bottom + 14 }, arrow: { left: r.left + r.width / 2 - left }, side: 'below' });
+      }
+      const h = noteRef.current?.offsetHeight ?? 240; // before the note is drawn, assume it is tall
+      const mid = r.top + r.height / 2;
+      const top = Math.max(12, Math.min(mid - h / 2, window.innerHeight - h - 12));
+      setAt({ note: { left: r.right + 16, top }, arrow: { top: Math.max(18, Math.min(mid - top, h - 18)) } });
+    };
+    // the drawer slides in on small screens: place once it has arrived, and on every change after
+    const id = window.setTimeout(place, 320);
+    place();
+    // listen for Esc from the next event on: the Esc that closed the tutorial may still be on its way
+    const keyId = window.setTimeout(() => window.addEventListener('keydown', onKey), 0);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.clearTimeout(id);
+      window.clearTimeout(keyId);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [suggesting, dismissSuggestion]);
+  const begin = () => {
+    onStart?.();
+    tour.start();
+  };
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={() => {
-        onStart?.();
-        tour.start();
-      }}
-    >
-      <IconCompass size={17} />
-      <span>{TOUR_NAME}</span>
-    </button>
+    <>
+      <button ref={button} type="button" className={className} onClick={begin}>
+        <IconCompass size={17} />
+        <span>{TOUR_NAME}</span>
+      </button>
+      {suggesting && at
+        ? createPortal(
+            <div ref={noteRef} className={s.suggest} data-side={at.side} style={at.note} role="dialog" aria-modal="false" aria-labelledby="suggest-title" data-testid="site-tour-suggestion">
+              <span className={s.suggestArrow} style={at.arrow} aria-hidden="true" />
+              <p id="suggest-title" className={s.suggestTitle}>
+                Recommended: {TOUR_NAME}
+              </p>
+              <ul className={`points ${s.suggestBody}`}>
+                <li>A one-minute tour of where everything is.</li>
+                <li>Skip it if you like; it stays here in the menu.</li>
+              </ul>
+              <div className={s.suggestActions}>
+                <button type="button" className={`${s.next} drafted drafted-fill`} onClick={begin} autoFocus>
+                  Start it
+                </button>
+                <button type="button" className={`${s.skip} drafted drafted-quiet`} onClick={dismissSuggestion}>
+                  Skip
+                </button>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
 

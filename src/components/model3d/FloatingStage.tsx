@@ -71,7 +71,21 @@ function coarsePointer() {
   return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 }
 
-export default function FloatingStage({ items, interactive = true, tall = false }: { items: StageItem[]; interactive?: boolean; tall?: boolean }) {
+export interface FloatingStageProps {
+  items: StageItem[];
+  interactive?: boolean;
+  tall?: boolean;
+  /**
+   * Fills its (fixed, full-window) parent instead of sitting in the page. `insetTop` and
+   * `insetBottom` are the pixels covered by the title and links over the scene: the platforms
+   * are framed in the space between, and the wheel zooms, since there is no page to scroll.
+   */
+  full?: boolean;
+  insetTop?: number;
+  insetBottom?: number;
+}
+
+export default function FloatingStage({ items, interactive = true, tall = false, full = false, insetTop = 0, insetBottom = 0 }: FloatingStageProps) {
   const router = useRouter();
   const wrap = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -154,8 +168,8 @@ export default function FloatingStage({ items, interactive = true, tall = false 
       ref={wrap}
       data-touch={touch || undefined}
       // on a phone two platforms fit across; the stage grows with the rows (see .stageTall)
-      style={{ cursor: hovered && interactive ? 'pointer' : undefined, ['--rows' as string]: Math.ceil(items.length / 2) }}
-      className={tall ? `${s.stage} ${s.stageTall}` : s.stage}
+      style={{ cursor: hovered && interactive ? 'pointer' : undefined, ['--rows' as string]: Math.ceil(items.length / 2), ['--inset-bottom' as string]: `${insetBottom}px` }}
+      className={full ? `${s.stage} ${s.stageFull}` : tall ? `${s.stage} ${s.stageTall}` : s.stage}
       onContextMenu={(e) => {
         if (!(e.target as HTMLElement).closest('a')) e.preventDefault();
       }}
@@ -167,7 +181,10 @@ export default function FloatingStage({ items, interactive = true, tall = false 
           motion={motion}
           hovered={hovered}
           opening={opening}
-          tall={tall}
+          tall={tall || full}
+          full={full}
+          insetTop={insetTop}
+          insetBottom={insetBottom}
           onHover={setHovered}
           onOpen={(id) => void open(id)}
           flyToRef={flyToRef}
@@ -220,7 +237,11 @@ export default function FloatingStage({ items, interactive = true, tall = false 
       }
       {interactive ? (
         <p className={s.stageHint}>
-          {opening ? 'Opening…' : touch ? 'Swipe to scroll · Two fingers to turn · Tap a platform to open it' : 'Drag to look around · Ctrl + scroll to zoom · Click a platform to open it'}
+          {opening
+            ? 'Opening…'
+            : touch
+              ? 'Swipe to scroll · Two fingers to turn · Tap a platform to open it'
+              : `Drag to look around · ${full ? 'Scroll' : 'Ctrl + scroll'} to zoom · Click a platform to open it`}
         </p>
       ) : null}
     </div>
@@ -230,6 +251,9 @@ export default function FloatingStage({ items, interactive = true, tall = false 
 interface ContentsProps {
   items: StageItem[];
   tall: boolean;
+  full: boolean;
+  insetTop: number;
+  insetBottom: number;
   interactive: boolean;
   motion: boolean;
   hovered: string | null;
@@ -435,10 +459,24 @@ function Projector({
   return null;
 }
 
-function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsProps & { positions: THREE.Vector3[] }) {
+function Rig({ items, interactive, flyToRef, positions, wrap, touch, full, insetTop, insetBottom }: ContentsProps & { positions: THREE.Vector3[] }) {
   const ref = useRef<CameraControlsImpl>(null);
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   const size = useThree((st) => st.size);
+  const invalidate = useThree((st) => st.invalidate);
+
+  // the view's centre sits in the middle of the space left between the title and the links
+  useEffect(() => {
+    const shift = Math.round((insetTop - insetBottom) / 2);
+    if (shift) camera.setViewOffset(size.width, size.height, 0, -shift, size.width, size.height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    invalidate();
+    return () => {
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    };
+  }, [camera, invalidate, size.width, size.height, insetTop, insetBottom]);
 
   const frameAll = useCallback(
     (animate: boolean) => {
@@ -453,8 +491,10 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
       // front row is nearer, so it needs more room than the back row
       const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
       const up = new THREE.Vector3().crossVectors(dir, right).normalize();
-      const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const tanH = tanV * camera.aspect;
+      const open = size.height > 0 ? Math.max(0.35, (size.height - insetTop - insetBottom) / size.height) : 1;
+      const tanFull = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const tanV = tanFull * open;
+      const tanH = tanFull * camera.aspect;
       const v = new THREE.Vector3();
       let dist = 0;
       for (const p of positions) {
@@ -472,7 +512,7 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
       const pos = dir.multiplyScalar(dist).add(target);
       void c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, animate);
     },
-    [camera, positions],
+    [camera, positions, size.height, insetTop, insetBottom],
   );
 
   useEffect(() => {
@@ -481,8 +521,9 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
     c.mouseButtons.left = interactive ? ACTION.ROTATE : ACTION.NONE;
     c.mouseButtons.middle = interactive ? ACTION.TRUCK : ACTION.NONE;
     c.mouseButtons.right = interactive ? ACTION.ROTATE : ACTION.NONE;
-    // the wheel scrolls the page; Ctrl/Cmd + wheel (and a trackpad pinch) zooms (see below)
-    c.mouseButtons.wheel = ACTION.NONE;
+    // the wheel scrolls the page; Ctrl/Cmd + wheel (and a trackpad pinch) zooms (see below).
+    // In full view there is no page to scroll, so the wheel zooms.
+    c.mouseButtons.wheel = full ? ACTION.DOLLY : ACTION.NONE;
     // on touch screens one finger scrolls the page and two turn the stage
     c.touches.one = interactive && !touch ? ACTION.TOUCH_ROTATE : ACTION.NONE;
     c.touches.two = interactive ? (touch ? ACTION.TOUCH_DOLLY_ROTATE : ACTION.TOUCH_DOLLY_TRUCK) : ACTION.NONE;
@@ -490,7 +531,7 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
     c.smoothTime = 0.3;
     // keep the view from going under the platforms
     c.maxPolarAngle = Math.PI * 0.49;
-  }, [interactive, touch]);
+  }, [interactive, touch, full]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -503,7 +544,7 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
     };
     const onWheel = (e: WheelEvent) => {
       const c = ref.current;
-      if (c) c.mouseButtons.wheel = e.ctrlKey || e.metaKey ? ACTION.DOLLY : ACTION.NONE;
+      if (c && !full) c.mouseButtons.wheel = e.ctrlKey || e.metaKey ? ACTION.DOLLY : ACTION.NONE;
     };
     el.addEventListener('pointerdown', onDown, true);
     el.addEventListener('wheel', onWheel, { capture: true, passive: true });
@@ -511,7 +552,7 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch }: ContentsP
       el.removeEventListener('pointerdown', onDown, true);
       el.removeEventListener('wheel', onWheel, true);
     };
-  }, [wrap, interactive]);
+  }, [wrap, interactive, full]);
 
   useEffect(() => frameAll(false), [frameAll, size.width, size.height]);
 

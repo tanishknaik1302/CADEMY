@@ -39,10 +39,10 @@ export function Solid({ geometry, look, position }: { geometry: THREE.BufferGeom
  */
 export const PART_LAYOUT: Record<PartId, { position: [number, number, number]; top: number; scale: number }> = {
   next: { position: [0, 0, 0], top: 3, scale: 1.5 },
-  learn: { position: [-58, 0, -62], top: STAIRS.steps * STAIRS.rise, scale: 1 },
-  practice: { position: [150, 0, -84], top: FLANGE.t + FLANGE.hubH, scale: 1 },
-  progress: { position: [132, 0, 46], top: 4 + BARS.max, scale: 1 },
-  work: { position: [-50, 0, 36], top: SHEET.h * Math.cos(SHEET.tilt) + 3, scale: 1 },
+  learn: { position: [-78, 0, -82], top: STAIRS.steps * STAIRS.rise, scale: 1 },
+  practice: { position: [196, 0, -108], top: FLANGE.t + FLANGE.hubH, scale: 1 },
+  progress: { position: [176, 0, 64], top: 4 + BARS.max, scale: 1 },
+  work: { position: [-70, 0, 52], top: SHEET.h * Math.cos(SHEET.tilt) + 3, scale: 1 },
 };
 
 interface PartProps {

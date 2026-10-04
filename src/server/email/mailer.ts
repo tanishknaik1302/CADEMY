@@ -38,10 +38,10 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
   }
 }
 
-export async function sendPasswordResetEmail(to: string, url: string): Promise<void> {
+export async function sendPasswordResetCode(to: string, code: string): Promise<void> {
   await sendEmail({
     to,
-    subject: 'Reset your CADEMY password',
-    text: `Someone asked to reset the password for this account.\n\nReset it here (the link expires in one hour):\n${url}\n\nIf this wasn't you, ignore this email and your password stays the same.`,
+    subject: `${code} is your CADEMY password reset code`,
+    text: `Someone asked to reset the password for this account.\n\nYour code: ${code}\n\nEnter it on the reset page within 10 minutes. Never share this code: CADEMY will never ask you for it.\n\nIf this wasn't you, ignore this email and your password stays the same.`,
   });
 }

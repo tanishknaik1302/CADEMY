@@ -32,7 +32,12 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'nav',
     menu: true,
     title: 'The menu',
-    body: ['Always on the left (the ☰ button on small screens).', 'Five sections: Home, Learn, Practice, Progress and My work.', 'Open Onshape sits just below them.'],
+    body: [
+      'On the left (the ☰ button on small screens).',
+      'In full view on Home and Learn, the same menu floats along the top.',
+      'Five sections: Home, Learn, Practice, Progress and My work.',
+      'Open Onshape sits just after them.',
+    ],
   },
   { id: 'home', path: '/dashboard', target: 'nav-home', menu: true, title: 'Home', body: ['The 3D workspace you start on.', 'Shows your next project and your path.'] },
   {

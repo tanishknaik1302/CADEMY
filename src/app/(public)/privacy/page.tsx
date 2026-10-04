@@ -88,8 +88,12 @@ export default function PrivacyPage() {
             finished. The administrator also reads problem reports you send, with your email so they can follow up, but does not see your notes, answers or portfolio through the site.
           </li>
           <li>
+            The administrator also sees site-wide totals worked out from everyone&apos;s activity, such as sign-ups and active learners per day, projects started and completed, average quiz
+            scores and placement results by level. These are counts and averages; they do not name anyone.
+          </li>
+          <li>
             The companies that host the site and its database store the data on our behalf, and, if password reset by email is switched on, an email delivery service receives your address to
-            send the reset link. They may not use it for anything else.
+            send the reset code. They may not use it for anything else.
           </li>
           <li>Anyone else only if the law requires it.</li>
         </ul>
@@ -101,7 +105,7 @@ export default function PrivacyPage() {
           <li>For as long as you have an account.</li>
           <li>Deleting your account removes everything listed above from the live database straight away.</li>
           <li>Copies in the hosting provider&apos;s backups expire on their normal schedule.</li>
-          <li>Sessions end after 30 days, and password reset links after one hour.</li>
+          <li>Sessions end after 30 days, and password reset codes after 10 minutes.</li>
         </ul>
       </section>
 

@@ -57,6 +57,24 @@ export function measuredValue(item: DrawingItem): number | null {
   }
 }
 
+/**
+ * Dimension-table keys that a drawing annotation measures. Their value must equal the drawn
+ * geometry, so they cannot change without redrawing the lines.
+ */
+export function drawnDimensionKeys(p: { dimensions: { key: string; kind: string }[]; drawing?: { views: { items: DrawingItem[] }[] } | null }): Set<string> {
+  const counts = new Set(p.dimensions.filter((d) => d.kind === 'count').map((d) => d.key));
+  const out = new Set<string>();
+  for (const view of p.drawing?.views ?? []) {
+    for (const item of view.items) {
+      if (!DIMENSION_ITEMS.has(item[0]) || measuredValue(item) === null) continue;
+      const label = labelOf(item);
+      const sized = label ? [...label.matchAll(LABEL_TOKEN)].map((m) => m[1]!).filter((k) => !counts.has(k)) : [];
+      if (sized.length === 1) out.add(sized[0]!);
+    }
+  }
+  return out;
+}
+
 function labelOf(item: DrawingItem): string | undefined {
   switch (item[0]) {
     case 'dh':

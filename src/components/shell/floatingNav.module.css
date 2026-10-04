@@ -1,0 +1,153 @@
+/* The menu floating at the top of Home's 3D space: plain text over the scene, lit on hover.
+   A soft fade from the scene's own top colour keeps it readable without drawing a box. */
+.bar {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 24px 22px 22px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ws-bg-top) 92%, transparent) 0%, color-mix(in srgb, var(--ws-bg-top) 55%, transparent) 60%, transparent 100%);
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.brand {
+  flex: none;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand:hover {
+  text-decoration: none;
+  color: var(--text);
+}
+/* the section tabs float a little into the scene */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+  transform: perspective(900px) rotateX(6deg);
+  transform-origin: 50% 100%;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 500 14.5px/1.2 var(--font-sans);
+  text-decoration: none;
+  text-shadow: 0 1px 8px var(--ws-bg-top);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.15s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+.tab svg {
+  color: var(--text-3);
+  flex: none;
+}
+/* lit on hover: brighter text, a line drawn under it like a highlighted edge */
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hi);
+  transform: scaleX(0);
+  transition: transform 0.18s var(--ease-out);
+}
+.tab:hover,
+.tab:focus-visible {
+  color: var(--text);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.tab:hover svg {
+  color: var(--hi);
+}
+.tab:hover::after,
+.tab:focus-visible::after {
+  transform: scaleX(1);
+}
+.tab[aria-current='page'] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.tab[aria-current='page']::after {
+  background: var(--accent);
+  transform: scaleX(1);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px 4px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out);
+}
+.icon:hover,
+.icon:focus-visible {
+  color: var(--hi);
+  background: color-mix(in srgb, var(--hi) 12%, transparent);
+}
+.legal {
+  display: inline-flex;
+  gap: 10px;
+  margin: 0 6px;
+  font-size: 13px;
+}
+.legal a {
+  color: var(--text-3);
+  text-decoration: none;
+}
+.legal a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+/* smaller desktops: tighter tabs, text-only tutorial buttons stay */
+@media (max-width: 1500px) {
+  .tab svg {
+    display: none;
+  }
+}
+@media (max-width: 1280px) {
+  .tab {
+    padding: 8px 7px;
+    font-size: 14px;
+  }
+  .tab svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab::after {
+    transition: none;
+  }
+}
