@@ -91,7 +91,7 @@ All settings are environment variables; `.env.example` documents each one. Only 
 | `BETTER_AUTH_SECRET` | always | Random, at least 32 bytes; never reuse between environments |
 | `BETTER_AUTH_URL` | always | The site's public URL, e.g. `https://academy.example.com` |
 | `ADMIN_EMAILS` | admin area | Comma-separated; these accounts see the admin area, including the accounts list |
-| `RESEND_API_KEY`, `EMAIL_FROM` | password reset in production | Without them the reset link is hidden in production |
+| `SMTP_USER`, `SMTP_PASS` | password reset in production (Gmail) | A Gmail address and a Google App password; or set `RESEND_API_KEY` + `EMAIL_FROM` for Resend. With neither, the reset link is hidden in production |
 
 ## License
 

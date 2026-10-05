@@ -9,7 +9,7 @@ import { authClient } from '@/lib/auth-client';
 import { LEGAL_VERSION } from '@/lib/legal';
 import s from '../auth.module.css';
 
-export function SignUpForm() {
+export function SignUpForm({ noPasswordReset }: { noPasswordReset: boolean }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -68,6 +68,9 @@ export function SignUpForm() {
       <Field label="Password" htmlFor="password" hint="At least 10 characters." error={passwordError}>
         <input id="password" type="password" autoComplete="new-password" required minLength={10} value={password} aria-invalid={Boolean(passwordError)} onChange={(e) => setPassword(e.target.value)} />
       </Field>
+      {noPasswordReset ? (
+        <Alert tone="info">Please don&apos;t forget your password. Password reset is not set up yet, so a forgotten password cannot be recovered.</Alert>
+      ) : null}
       <label className={s.consent}>
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         <span>

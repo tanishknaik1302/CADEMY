@@ -66,7 +66,8 @@ Production deployments on Vercel also apply new migrations themselves before bui
    | `BETTER_AUTH_URL` | the production URL, e.g. `https://your-app.vercel.app` |
    | `CONTACT_EMAIL` | the address shown in the Privacy Policy and Terms for questions and data requests |
    | `ADMIN_EMAILS` | your email (for example your Gmail), to get the admin area and its accounts list |
-   | `RESEND_API_KEY`, `EMAIL_FROM` | optional, for password reset |
+   | `SMTP_USER`, `SMTP_PASS` | optional, for password reset through Gmail: the Gmail address and a Google App password (needs 2-step verification) |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | optional, for password reset through Resend instead (needs a verified domain) |
 
 3. Deploy, then open `https://your-app/api/v1/health`. It returns `{"ok":true,…}` when the app can reach the database.
 4. Create your account on the site. If your email is in `ADMIN_EMAILS`, the admin area appears in the sidebar.
