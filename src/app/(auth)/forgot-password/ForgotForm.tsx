@@ -116,7 +116,7 @@ export function ForgotForm({ devMode }: { devMode: boolean }) {
       <div className="stack">
         <h1 className={s.title}>Password changed</h1>
         <p className={s.sub}>Sign in with your new password. Any other devices signed in to this account have been signed out.</p>
-        <Button variant="primary" onClick={() => router.push('/sign-in')}>
+        <Button variant="primary" onClick={() => router.push('/sign-in?reset=1')}>
           Sign in
         </Button>
       </div>
@@ -138,6 +138,7 @@ export function ForgotForm({ devMode }: { devMode: boolean }) {
         <Field label="Code" htmlFor="code">
           <input
             id="code"
+            type="text"
             className={s.code}
             inputMode="numeric"
             autoComplete="one-time-code"
