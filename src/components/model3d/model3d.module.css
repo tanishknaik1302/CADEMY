@@ -193,6 +193,10 @@
 .tagLine > * {
   white-space: nowrap;
 }
+/* the "Next: …" line may wrap inside a narrow tag rather than run past its edge */
+.tagLine > .tagSub {
+  white-space: normal;
+}
 /* touch screens: one finger scrolls the page (camera-controls sets touch-action: none inline on
    the canvas's container, so this needs !important); two fingers turn the stage */
 .stage[data-touch] > div:first-child,

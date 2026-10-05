@@ -628,3 +628,15 @@
 .exitFull {
   margin-left: 6px;
 }
+/* phones: compact part tags (name only until a part is pointed at or tapped), so they do not collide */
+@media (max-width: 560px) {
+  .tag {
+    padding: 3px 8px 4px;
+  }
+  .tagName {
+    font-size: 12px;
+  }
+  .tag[data-state='idle'] .tagStat {
+    display: none;
+  }
+}

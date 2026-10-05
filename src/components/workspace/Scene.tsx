@@ -105,6 +105,12 @@ export default function Scene(props: SceneProps) {
   const place = useCallback((key: string, x: number, y: number, visible: boolean) => {
     const el = labelEls.current.get(key);
     if (!el) return;
+    // part tags stay inside the view on narrow screens (they are centred on their point)
+    if (key.startsWith('tag-') && wrap.current) {
+      const half = ((el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) / 2;
+      const w = wrap.current.clientWidth;
+      if (half && w > half * 2 + 8) x = Math.min(Math.max(x, half + 4), w - half - 4);
+    }
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     el.style.visibility = visible ? '' : 'hidden';
   }, []);

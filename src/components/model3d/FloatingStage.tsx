@@ -128,6 +128,9 @@ export default function FloatingStage({ items, interactive = true, tall = false,
   const placed = useRef(new Map<string, string>());
   // each tag's width, kept by a ResizeObserver, so a tag near an edge can be kept inside the stage
   const tagWidths = useRef(new Map<string, number>());
+  // the tallest tag, so a narrow stage can keep that much room clear above the top row; it only
+  // grows (rounded up), so the reframing it causes cannot feed back into a loop
+  const [tagRoom, setTagRoom] = useState(0);
   useEffect(() => {
     const el = wrap.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -138,6 +141,8 @@ export default function FloatingStage({ items, interactive = true, tall = false,
         const key = (e.target as HTMLElement).dataset.key ?? '';
         widths.set(key, e.borderBoxSize?.[0]?.inlineSize ?? (e.target as HTMLElement).getBoundingClientRect().width);
         done.delete(key);
+        const h = Math.ceil((e.borderBoxSize?.[0]?.blockSize ?? (e.target as HTMLElement).getBoundingClientRect().height) / 8) * 8;
+        setTagRoom((prev) => (h > prev ? h : prev));
       }
     });
     el.querySelectorAll<HTMLElement>('[data-key]').forEach((tag) => ro.observe(tag));
@@ -185,6 +190,7 @@ export default function FloatingStage({ items, interactive = true, tall = false,
           full={full}
           insetTop={insetTop}
           insetBottom={insetBottom}
+          tagRoom={tagRoom}
           onHover={setHovered}
           onOpen={(id) => void open(id)}
           flyToRef={flyToRef}
@@ -254,6 +260,8 @@ interface ContentsProps {
   full: boolean;
   insetTop: number;
   insetBottom: number;
+  /** Height in px of the tallest name tag. */
+  tagRoom: number;
   interactive: boolean;
   motion: boolean;
   hovered: string | null;
@@ -459,11 +467,16 @@ function Projector({
   return null;
 }
 
-function Rig({ items, interactive, flyToRef, positions, wrap, touch, full, insetTop, insetBottom }: ContentsProps & { positions: THREE.Vector3[] }) {
+function Rig({ items, interactive, flyToRef, positions, wrap, touch, full, tagRoom, insetTop: outerTop, insetBottom: outerBottom }: ContentsProps & { positions: THREE.Vector3[] }) {
   const ref = useRef<CameraControlsImpl>(null);
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   const size = useThree((st) => st.size);
   const invalidate = useThree((st) => st.invalidate);
+  // On a narrow stage the name tags and the hint line are large next to the scene: keep screen
+  // space clear for them (above the top row's tags, below for the hint) rather than guessing in 3D.
+  const narrow = !full && size.width < 600;
+  const insetTop = outerTop + (narrow ? Math.max(56, tagRoom - 16) : 0);
+  const insetBottom = outerBottom + (narrow ? 46 : 0);
 
   // the view's centre sits in the middle of the space left between the title and the links
   useEffect(() => {
@@ -497,22 +510,24 @@ function Rig({ items, interactive, flyToRef, positions, wrap, touch, full, inset
       const tanH = tanFull * camera.aspect;
       const v = new THREE.Vector3();
       let dist = 0;
-      for (const p of positions) {
+      // taller tags (a "Next: …" line, "You are here") need more room above
+      positions.forEach((p, i) => {
+        const tagTop = items[i]?.note || items[i]?.current ? 104 : 76;
         const pts: [number, number, number][] = [];
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [-PLATFORM.h, PART_SIZE * 1.3]) pts.push([p.x + (sx * PLATFORM.w) / 2, y, p.z + (sz * PLATFORM.d) / 2]);
-        for (const sx of [-1, 1]) pts.push([p.x + sx * 44, 76, p.z]); // the tag above
+        for (const sx of [-1, 1]) pts.push([p.x + sx * 44, tagTop, p.z]); // the tag above
         pts.push([p.x, -24, p.z + PLATFORM.d / 2]); // room below for the hint line
         for (const [x, y, z] of pts) {
           v.set(x, y, z).sub(target);
           const depth = v.dot(dir);
           dist = Math.max(dist, depth + Math.abs(v.dot(right)) / tanH, depth + Math.abs(v.dot(up)) / tanV);
         }
-      }
+      });
       dist *= 1.04;
       const pos = dir.multiplyScalar(dist).add(target);
       void c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, animate);
     },
-    [camera, positions, size.height, insetTop, insetBottom],
+    [camera, positions, items, size.height, insetTop, insetBottom],
   );
 
   useEffect(() => {
