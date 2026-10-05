@@ -4,7 +4,7 @@ import * as t from '@/server/db/schema';
 import { getAuth, resetAuthForTests } from '@/server/auth/auth';
 import { accountsCsv, accountsOverview, listAccounts } from '@/server/services/accounts';
 import { recentActivity } from '@/server/services/activity';
-import { getProfile, skipOnboarding } from '@/server/services/profile';
+import { getProfile, markTutorialOffered, skipOnboarding } from '@/server/services/profile';
 import { createTestUser, setupTestDb, teardownTestDb, type TestConnection } from '../support/db';
 
 let conn: TestConnection;
@@ -58,6 +58,26 @@ describe('accounts CSV', () => {
     const [header, row] = csv.trim().split('\r\n');
     expect(header).toBe('"Email","Name","Joined","Last sign-in","Sign-ins","Setup done","Projects completed","Admin"');
     expect(row).toBe('"a@example.test","\'=HYPERLINK(""x"")","2026-01-01T00:00:00.000Z","","0","false","3","false"');
+  });
+});
+
+describe('tutorial offer', () => {
+  it('is recorded once per account', async () => {
+    const u = await createTestUser(conn, 'tutorial-once');
+    expect((await getProfile(u.id))?.tutorialOfferedAt).toBeNull();
+    expect(await markTutorialOffered(u.id)).toBe(true);
+    const first = (await getProfile(u.id))?.tutorialOfferedAt;
+    expect(first).not.toBeNull();
+    // a second sign-in, another device: already offered, and the first time is kept
+    expect(await markTutorialOffered(u.id)).toBe(false);
+    expect((await getProfile(u.id))?.tutorialOfferedAt?.getTime()).toBe(first?.getTime());
+  });
+
+  it('is offered only to the account it was recorded for', async () => {
+    const a = await createTestUser(conn, 'tutorial-a');
+    const b = await createTestUser(conn, 'tutorial-b');
+    await markTutorialOffered(a.id);
+    expect((await getProfile(b.id))?.tutorialOfferedAt).toBeNull();
   });
 });
 

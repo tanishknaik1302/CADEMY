@@ -63,8 +63,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // two it scrolled Home past the workspace
   return (
     <div>
-      {/* Arriving from setup (?tour=1) offers the tutorial; ?tutorial=1 (from the menu on another page) starts it. */}
-      <Workspace data={workspace} autoOffer={tour === '1'} autoTutorial={tutorial === '1'} />
+      {/* Arriving from setup (?tour=1) offers the tutorial, once per account; ?tutorial=1 (from the menu on another page) starts it. */}
+      <Workspace data={workspace} autoOffer={tour === '1' && !d.profile?.tutorialOffered} autoTutorial={tutorial === '1'} />
       <PageBody>
         {/* ───── the one main action ───── */}
         {d.continue ? (

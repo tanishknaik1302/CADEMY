@@ -189,6 +189,8 @@ export const profile = pgTable('profile', {
   placementLevel: integer('placement_level'),
   placementCompletedAt: ts('placement_completed_at'),
   onboardedAt: ts('onboarded_at'),
+  /** When the tutorial was offered on Home, after setup. It is offered once per account. */
+  tutorialOfferedAt: ts('tutorial_offered_at'),
   createdAt: created(),
   updatedAt: updated(),
 });

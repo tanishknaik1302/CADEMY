@@ -13,6 +13,7 @@ import { CameraControls, CameraControlsImpl, GizmoHelper, GizmoViewcube } from '
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import * as THREE from 'three';
+import { AdaptiveResolution } from '../model3d/AdaptiveResolution';
 import { DIM_LABELS, Demo } from './demo3d';
 import { TAG } from './geometry';
 import { usePalette, type Palette } from './palette';
@@ -145,6 +146,7 @@ export default function Scene(props: SceneProps) {
       >
         <Contents {...props} how={how} planeHover={planeHover} setPlaneHover={setPlaneHover} wrap={wrap} />
         <Projector labels={labels} place={place} />
+        <AdaptiveResolution />
       </Canvas>
       {glLost ? (
         <div className={s.glLost} role="status">

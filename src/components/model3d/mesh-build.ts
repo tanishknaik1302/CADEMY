@@ -7,17 +7,10 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildModel, cleanMeshBest } from '@/lib/model3d/build';
+import type { PartMesh } from '@/lib/model3d/mesh-file';
 import type { ModelSpec } from '@/lib/model3d/spec';
 
-export interface PartMesh {
-  /** Triangles (not indexed), already centred. */
-  positions: Float32Array;
-  normals: Float32Array;
-  /** Crease lines as point pairs, centred the same way. */
-  edges: Float32Array;
-  /** Size in mm before centring: x, y, z. */
-  size: [number, number, number];
-}
+export type { PartMesh };
 
 export function buildPartMesh(spec: ModelSpec): PartMesh {
   const clean = cleanMeshBest(buildModel(spec));

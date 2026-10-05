@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '../db/client';
 import { profile, user } from '../db/schema';
@@ -60,6 +60,16 @@ export async function skipOnboarding(u: { id: string; email: string; name: strin
   if (current.onboardedAt) return current;
   const rows = await getDb().update(profile).set({ onboardedAt: new Date() }).where(eq(profile.userId, u.id)).returning();
   return rows[0]!;
+}
+
+/** Records that the tutorial was offered on Home. True only the first time: it is offered once per account. */
+export async function markTutorialOffered(userId: string): Promise<boolean> {
+  const rows = await getDb()
+    .update(profile)
+    .set({ tutorialOfferedAt: new Date() })
+    .where(and(eq(profile.userId, userId), isNull(profile.tutorialOfferedAt)))
+    .returning({ userId: profile.userId });
+  return rows.length > 0;
 }
 
 export async function completeOnboarding(u: { id: string; email: string; name: string }, data: z.infer<typeof onboardingSchema>): Promise<Profile> {

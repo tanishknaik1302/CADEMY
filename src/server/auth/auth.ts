@@ -4,14 +4,29 @@
  * account deletion.
  * The instance is created lazily so importing this module never opens the database.
  */
+import { createHash } from 'node:crypto';
 import { betterAuth } from 'better-auth';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { consumeRateLimit } from '../api/rate-limit';
 import { getDb } from '../db/client';
 import { account, rateLimit, session, user, verification } from '../db/schema';
 import { isEmailConfigured, isPasswordResetAvailable, sendPasswordResetCode } from '../email/mailer';
 import { logActivity } from '../services/activity';
 import { primaryOrigin, siteOrigins } from './origins';
+
+/**
+ * Reset codes are limited per account as well as per network: at most this many an hour to one
+ * email address, whichever network asks. Counted before a new code is made, so a refused
+ * request never replaces a code that is already on its way.
+ */
+export const RESET_CODES_PER_ACCOUNT_PER_HOUR = 5;
+
+/** The counter key for an email address: a hash, so the counter table holds no addresses. */
+function resetCounterKey(email: string) {
+  return `reset-code:${createHash('sha256').update(email.trim().toLowerCase()).digest('hex').slice(0, 32)}`;
+}
 
 function createAuth() {
   const production = process.env.NODE_ENV === 'production';
@@ -69,6 +84,17 @@ function createAuth() {
     user: {
       deleteUser: { enabled: true },
     },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/email-otp/request-password-reset') return;
+        const email = (ctx.body as { email?: unknown } | undefined)?.email;
+        if (typeof email !== 'string' || !email.trim()) return;
+        // counted for every address, with or without an account, so the answer reveals nothing
+        if (!(await consumeRateLimit(resetCounterKey(email), RESET_CODES_PER_ACCOUNT_PER_HOUR, 60 * 60))) {
+          throw new APIError('TOO_MANY_REQUESTS', { code: 'TOO_MANY_REQUESTS', message: 'Too many code requests for this email. Try again in an hour.' });
+        }
+      }),
+    },
     rateLimit: {
       enabled: production || process.env.AUTH_RATE_LIMIT === 'true',
       storage: 'database',
@@ -77,9 +103,11 @@ function createAuth() {
       customRules: {
         '/sign-in/email': { window: 60, max: 10 },
         '/sign-up/email': { window: 60 * 60, max: 10 },
-        '/email-otp/request-password-reset': { window: 60 * 60, max: 5 },
-        '/email-otp/check-verification-otp': { window: 10 * 60, max: 10 },
-        '/email-otp/reset-password': { window: 10 * 60, max: 10 },
+        // Per network address, and a whole school can share one: kept high. Each account is limited
+        // separately (RESET_CODES_PER_ACCOUNT_PER_HOUR), and each code allows only 5 tries.
+        '/email-otp/request-password-reset': { window: 60 * 60, max: 60 },
+        '/email-otp/check-verification-otp': { window: 10 * 60, max: 100 },
+        '/email-otp/reset-password': { window: 10 * 60, max: 100 },
         '/delete-user': { window: 60 * 60, max: 5 },
       },
     },

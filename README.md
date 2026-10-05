@@ -44,10 +44,11 @@ PGlite allows one process at a time: stop `npm run dev` before running `db:migra
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Validates the curriculum, then builds for production |
+| `npm run dev` | Makes any missing ready-made 3D meshes, then starts the development server |
+| `npm run build` | Validates the curriculum, makes the ready-made 3D meshes, then builds for production |
 | `npm start` | Serves the production build |
-| `npm run check` | Typecheck, lint, tests and build |
+| `npm run check` | Typecheck, lint, drawing audit, tests and build |
+| `npm run meshes` | Builds every course part and the jet ahead of time into `public/models/` (not committed), so browsers download them instead of building them |
 | `npm test` | Unit and integration tests (Vitest, in-memory PostgreSQL) |
 | `npm run test:e2e` | Browser smoke tests (Playwright, uses Microsoft Edge by default) |
 | `npm run validate:curriculum` | Checks every project, drawing, skill, quiz and link |

@@ -6,7 +6,9 @@
  * to load or crashes, so the page around it keeps working.
  */
 import dynamic from 'next/dynamic';
-import { Component, lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { jetModel } from '@/lib/model3d/jet';
+import { fetchPrebuiltMesh } from '@/lib/model3d/mesh-file';
 import type { StageItem } from './FloatingStage';
 import s from './model3d.module.css';
 
@@ -96,6 +98,10 @@ export function Stage({ fallback, ...props }: { items: StageItem[]; interactive?
 export function JetShowcase({ fallback, caption, stageClassName, narrow = null }: { fallback: ReactNode; caption: ReactNode; stageClassName?: string; narrow?: ReactNode }) {
   const ok = useWebGLKnown();
   const wide = useMedia('(min-width: 861px)');
+  // start downloading the jet's ready-made mesh now, alongside the 3D code rather than after it
+  useEffect(() => {
+    if (ok && wide) void fetchPrebuiltMesh(jetModel());
+  }, [ok, wide]);
   if (wide === false) return <>{narrow}</>;
   const box = (content: ReactNode) => <div className={stageClassName}>{content}</div>;
   const frame = <div className={s.jet} aria-hidden="true" />;

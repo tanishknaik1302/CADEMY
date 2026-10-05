@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { requireUser } from '@/server/auth/session';
 import { ensureProfile } from '@/server/services/profile';
 import { PlacementChoice } from './PlacementChoice';
@@ -10,6 +11,8 @@ export const metadata: Metadata = { title: 'Welcome' };
 export default async function OnboardingPage() {
   const user = await requireUser('/onboarding');
   const profile = await ensureProfile(user);
+  // setup is asked once: an account that has answered goes Home
+  if (profile.onboardedAt) redirect('/dashboard');
   const firstName = profile.displayName.split(' ')[0] || 'there';
   return (
     <div className={s.wrap}>

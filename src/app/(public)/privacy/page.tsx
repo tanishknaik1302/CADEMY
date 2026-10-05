@@ -41,7 +41,7 @@ export default function PrivacyPage() {
             <strong>Sign-in sessions:</strong> a random session token, when it was created and when it expires. We do not store your IP address or browser details with it.
           </li>
           <li>
-            <strong>Settings:</strong> display name, units, typical session length and which items you want on your dashboard.
+            <strong>Settings:</strong> display name, units, typical session length, which items you want on your dashboard, and whether you have finished setup and been offered the tutorial (so it is offered only once).
           </li>
           <li>
             <strong>Learning records:</strong> the projects you start and complete, steps and checklist items you tick, measurements you enter, hints and solutions you open, quiz and placement
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
         <h2>Cookies</h2>
         <ul>
           <li>The site uses a single cookie that keeps you signed in.</li>
-          <li>Two small settings stay in your browser only: your light or dark choice, and whether you have already been offered the tutorial.</li>
+          <li>One small setting stays in your browser only: your light or dark choice.</li>
           <li>
             Details are in the <Link href="/cookies">Cookie Policy</Link>.
           </li>

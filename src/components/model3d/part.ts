@@ -1,17 +1,18 @@
 'use client';
 
 /**
- * Shared pieces for showing parts in 3D: building each model once (in Web Workers, so pages
- * stay responsive while parts are built), centring, and the CAD look (flat-shaded solid with
- * crisp edge lines) used by the project viewer, the floating stages and the jet.
+ * Shared pieces for showing parts in 3D: getting each model's mesh once (downloaded ready-made
+ * when the build made one, see lib/model3d/mesh-file.ts; otherwise built in Web Workers, so
+ * pages stay responsive while parts are built), centring, and the CAD look (flat-shaded solid
+ * with crisp edge lines) used by the project viewer, the floating stages and the jet.
  */
 import { useEffect, useReducer } from 'react';
 import * as THREE from 'three';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
+import { fetchPrebuiltMesh, type PartMesh } from '@/lib/model3d/mesh-file';
 import type { ModelSpec } from '@/lib/model3d/spec';
-import { buildPartMesh, type PartMesh } from './mesh-build';
 
 /** A built part: its mesh (centred on X and Z, standing on Y = 0), edge lines and size in mm. */
 export interface Part {
@@ -86,16 +87,24 @@ function startWorker() {
 function pump() {
   if (!queue.length) return;
   if (workersFailed || typeof Worker === 'undefined') {
-    // no workers: build on the main thread, one part per task so the page can still paint
+    // no workers: build on the main thread, one part per task so the page can still paint. The
+    // building code is loaded only here, so pages that never need it do not download it.
     const job = queue.shift()!;
-    setTimeout(() => {
-      try {
-        job.resolve(buildPartMesh(job.spec));
-      } catch (error) {
-        job.reject(error instanceof Error ? error : new Error(String(error)));
-      }
-      pump();
-    }, 0);
+    import('./mesh-build')
+      .then(
+        ({ buildPartMesh }) =>
+          new Promise<PartMesh>((resolve, reject) =>
+            setTimeout(() => {
+              try {
+                resolve(buildPartMesh(job.spec));
+              } catch (error) {
+                reject(error);
+              }
+            }, 0),
+          ),
+      )
+      .then(job.resolve, (error: unknown) => job.reject(error instanceof Error ? error : new Error(String(error))))
+      .finally(pump);
     return;
   }
   // start workers only as there is work for them (a page with one part needs one), up to the pool size
@@ -132,7 +141,7 @@ export function loadPart(spec: ModelSpec): Promise<Part> {
   if (done) return Promise.resolve(done);
   let p = pending.get(key);
   if (!p) {
-    p = buildMesh(spec).then((m) => {
+    p = fetchPrebuiltMesh(spec).then((m) => m ?? buildMesh(spec)).then((m) => {
       const part = fromMesh(m);
       parts.set(key, part);
       pending.delete(key);

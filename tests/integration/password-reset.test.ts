@@ -6,7 +6,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as t from '@/server/db/schema';
-import { getAuth, resetAuthForTests } from '@/server/auth/auth';
+import { getAuth, RESET_CODES_PER_ACCOUNT_PER_HOUR, resetAuthForTests } from '@/server/auth/auth';
 import { setupTestDb, teardownTestDb, type TestConnection } from '../support/db';
 
 const sent: { to: string; subject: string; text: string; from: string }[] = [];
@@ -214,6 +214,30 @@ describe('forgot password', () => {
     const res = await getAuth().api.requestPasswordResetEmailOTP({ body: { email } });
     expect(res).toEqual({ success: true });
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('sends at most 5 codes an hour to one account, without cancelling the last one', async () => {
+    const { email } = await makeUser('limit@example.test');
+    let last = '';
+    for (let i = 0; i < RESET_CODES_PER_ACCOUNT_PER_HOUR; i++) last = await requestCode(i % 2 ? email.toUpperCase() : email);
+    const before = sent.length;
+    const refused = await getAuth()
+      .api.requestPasswordResetEmailOTP({ body: { email: 'Limit@Example.test' } })
+      .catch((e: { statusCode?: number; body?: { code?: string } }) => e);
+    expect(refused).toMatchObject({ statusCode: 429, body: { code: 'TOO_MANY_REQUESTS' } });
+    expect(sent.length).toBe(before);
+    // the refused request made no new code, so the last one emailed still works
+    expect(await outcome(reset(email, last, 'second password 2'))).toBe('OK');
+    // other accounts are not affected
+    const other = await makeUser('other-limit@example.test');
+    await requestCode(other.email);
+  });
+
+  it('limits an unknown email the same way, so the answer reveals nothing', async () => {
+    for (let i = 0; i < RESET_CODES_PER_ACCOUNT_PER_HOUR; i++) {
+      expect(await outcome(getAuth().api.requestPasswordResetEmailOTP({ body: { email: 'ghost@example.test' } }))).toBe('OK');
+    }
+    expect(await outcome(getAuth().api.requestPasswordResetEmailOTP({ body: { email: 'ghost@example.test' } }))).toBe('TOO_MANY_REQUESTS');
   });
 
   it('keeps the code sign-in and the old reset-by-link endpoints switched off', async () => {

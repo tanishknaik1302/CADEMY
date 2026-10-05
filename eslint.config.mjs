@@ -21,6 +21,8 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     'coverage/**',
+    // local scratch scripts, not part of the app (excluded from git in .git/info/exclude)
+    '.local-tests/**',
     'next-env.d.ts',
   ]),
 ]);

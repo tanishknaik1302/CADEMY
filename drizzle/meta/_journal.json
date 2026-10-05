@@ -29,6 +29,13 @@
       "when": 1791139248354,
       "tag": "0003_admin_edits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791181630553,
+      "tag": "0004_tutorial_offered",
+      "breakpoints": true
     }
   ]
 }

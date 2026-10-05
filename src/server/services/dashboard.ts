@@ -87,6 +87,7 @@ export async function getDashboard(userId: string) {
       placementLevel: l.profile.placementLevel,
       placementDone: Boolean(l.profile.placementCompletedAt),
       onboarded: Boolean(l.profile.onboardedAt),
+      tutorialOffered: Boolean(l.profile.tutorialOfferedAt),
       dailyPractice: l.profile.dailyPractice,
       remindUnfinished: l.profile.remindUnfinished,
       remindReview: l.profile.remindReview,

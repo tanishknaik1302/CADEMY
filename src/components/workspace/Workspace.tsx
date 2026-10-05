@@ -6,16 +6,17 @@
  * part. Clicking a part flies the camera to it and opens that section. The sidebar stays the
  * main navigation; this is a second, spatial way into the same pages.
  *
- * It also runs the tutorial (tutorial/steps.ts). New users are offered it after setup
- * (/dashboard?tour=1); anyone can start it from Tutorial in the menu or in Settings
- * (/dashboard?tutorial=1 from other pages). Whether the offer was answered is remembered in
- * this browser only (localStorage), like the theme; nothing is stored on the server.
+ * It also runs the tutorial (tutorial/steps.ts). It is offered once per account, when a new
+ * user first arrives after setup (/dashboard?tour=1); the account records that it was offered,
+ * so signing in again, on any device, never asks again. Anyone can start it from Tutorial in
+ * the menu or in Settings (/dashboard?tutorial=1 from other pages).
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { api } from '@/lib/api-client';
 import { IconArrowRight, IconCurriculum, IconHelp, IconPortfolio, IconPractice, IconSkills } from '../icons';
 import { CadLoader } from '../shell/CadLoader';
 import { FloatingNav } from '../shell/FloatingNav';
@@ -65,26 +66,6 @@ function useMedia(query: string) {
     () => window.matchMedia(query).matches,
     () => false,
   );
-}
-
-const OFFER_KEY = 'cademy-tutorial-offered';
-function readOffered() {
-  try {
-    return localStorage.getItem(OFFER_KEY) === '1';
-  } catch {
-    return true; // storage blocked: do not nag on every visit
-  }
-}
-function markOffered() {
-  try {
-    localStorage.setItem(OFFER_KEY, '1');
-  } catch {
-    // storage blocked: the offer may appear again on the next visit, which is harmless
-  }
-}
-function subscribeStorage(cb: () => void) {
-  window.addEventListener('storage', cb);
-  return () => window.removeEventListener('storage', cb);
 }
 
 /* ───────────────────────────── the modelling demo, step by step ───────────────────────────── */
@@ -148,7 +129,6 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   const webgl = useSyncExternalStore(noop, hasWebGL, () => true);
   const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
   const touch = useMedia('(pointer: coarse)');
-  const offered = useSyncExternalStore(subscribeStorage, readOffered, () => true);
   const client = useSyncExternalStore(
     noop,
     () => true,
@@ -186,7 +166,16 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   const demo = useMemo(() => demoFor(cur?.demo ?? 'off', demoX), [cur, demoX]);
   const cameraKey: CameraKey = !cur ? 'home' : cur.id === 'sketch-plane' && demoX.picked ? 'cad-top' : cur.id === 'extrude' && demoX.extruded ? 'cad-part' : cur.camera;
   const focusMode = full || cur !== null;
-  const showOffer = client && webgl && cur === null && !offerClosed && !tour.active && (firstVisit || !offered);
+  const showOffer = client && webgl && cur === null && !offerClosed && !tour.active && firstVisit;
+
+  // the offer is shown once per account: record it as soon as it appears
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (!showOffer || recorded.current) return;
+    recorded.current = true;
+    // if this fails the offer may appear once more after setup, which is harmless
+    void api('/api/v1/me/tutorial-offered', { method: 'POST' }).catch(() => undefined);
+  }, [showOffer]);
 
   // arriving with ?tour=1 or ?tutorial=1: tidy the address once the request has been read
   useEffect(() => {
@@ -196,7 +185,6 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   /* ── tutorial control ── */
 
   const startTutorial = useCallback(() => {
-    markOffered();
     setOfferClosed(true);
     setSelected(null);
     setNote(null);
@@ -207,7 +195,6 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
   }, []);
 
   const endTutorial = useCallback((message: string | null) => {
-    markOffered();
     setStep(null);
     setSelected(null);
     setNote(null);
@@ -536,15 +523,12 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
 
       {showOffer ? (
         <TutorialOffer
-          firstVisit={firstVisit}
           onTake={startTutorial}
           onSiteTour={() => {
-            markOffered();
             setOfferClosed(true);
             tour.start();
           }}
           onSkip={() => {
-            markOffered();
             setOfferClosed(true);
             setToast('Both tutorials are in the menu (Tutorial, and Moving around the site) and in Settings.');
             tour.suggestSiteTour();
@@ -557,7 +541,7 @@ export function Workspace({ data, autoTutorial, autoOffer }: { data: WorkspaceDa
 
 /* ───────────────────────────── pieces ───────────────────────────── */
 
-function TutorialOffer({ firstVisit, onTake, onSiteTour, onSkip }: { firstVisit: boolean; onTake: () => void; onSiteTour: () => void; onSkip: () => void }) {
+function TutorialOffer({ onTake, onSiteTour, onSkip }: { onTake: () => void; onSiteTour: () => void; onSkip: () => void }) {
   const take = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     take.current?.focus();
@@ -570,7 +554,7 @@ function TutorialOffer({ firstVisit, onTake, onSiteTour, onSkip }: { firstVisit:
   return createPortal(
     <div className={s.offerLayer}>
       <div className={s.offer} role="dialog" aria-modal="true" aria-labelledby="offer-title" aria-describedby="offer-body">
-        <h2 id="offer-title">{firstVisit ? 'Welcome! Where would you like to start?' : 'New: the site is now in 3D'}</h2>
+        <h2 id="offer-title">Welcome! Where would you like to start?</h2>
         <ul id="offer-body" className={s.offerPoints}>
           <li>
             <strong>Tutorial</strong>: how to move around this 3D workspace, and the basics of CAD and Onshape. About five minutes.

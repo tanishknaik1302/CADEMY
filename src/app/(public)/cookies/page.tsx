@@ -44,16 +44,13 @@ export default function CookiesPage() {
       </section>
 
       <section>
-        <h2>Two settings kept in your browser</h2>
+        <h2>One setting kept in your browser</h2>
         <ul>
           <li>
             <code>theme</code>: your light or dark choice, so the site looks the same next time. Removed when you pick &quot;Match device&quot; in Settings.
           </li>
-          <li>
-            <code>cademy-tutorial-offered</code>: notes that the tutorial was offered on Home, so the offer does not appear again. You can still start the tutorial from the sidebar or Settings.
-          </li>
-          <li>Both are in your browser&apos;s local storage: they are not cookies and are never sent to the site.</li>
-          <li>They stay on that device until you clear the site&apos;s data in your browser.</li>
+          <li>It is in your browser&apos;s local storage: it is not a cookie and is never sent to the site.</li>
+          <li>It stays on that device until you clear the site&apos;s data in your browser.</li>
         </ul>
       </section>
 

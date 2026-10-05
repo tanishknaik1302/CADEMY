@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import type { ModelSpec } from '@/lib/model3d/spec';
 import { usePalette, type Palette } from '../workspace/palette';
 import { SketchSpinner } from '../shell/CadLoader';
+import { AdaptiveResolution } from './AdaptiveResolution';
 import { bodyMaterial, disposeLines, edgeLines, useParts, type Part } from './part';
 import s from './model3d.module.css';
 
@@ -27,6 +28,7 @@ export default function ModelViewer({ spec, label }: { spec: ModelSpec; label: s
       <div ref={wrap} className={s.viewerCanvas} onContextMenu={(e) => e.preventDefault()} role="img" aria-label={`3D model of ${label}`}>
         <Canvas frameloop="demand" flat dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} camera={{ fov: 28, near: 0.5, far: 20000, position: [200, 160, 240] }}>
           {part ? <Model part={part} nonce={nonce} wrap={wrap} /> : null}
+          <AdaptiveResolution />
         </Canvas>
         {part ? null : (
           <span className={s.viewerLoading}>

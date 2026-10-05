@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { jetModel } from '@/lib/model3d/jet';
 import { SketchSpinner } from '../shell/CadLoader';
 import { usePalette, type Palette } from '../workspace/palette';
+import { AdaptiveResolution } from './AdaptiveResolution';
 import { disposeLines, edgeLines, sharedBodyMaterial, useParts, type Part } from './part';
 import s from './model3d.module.css';
 
@@ -48,6 +49,7 @@ export default function JetShowcase() {
     <div ref={wrap} className={s.jet} role="img" aria-label="3D model of the CADEMY jet. Drag to turn it." onContextMenu={(e) => e.preventDefault()}>
       <Canvas frameloop={motion && onScreen && part ? 'always' : 'demand'} flat dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} camera={{ fov: 26, near: 1, far: 20000, position: [260, 170, 330] }}>
         {part ? <Jet part={part} motion={motion} /> : null}
+        <AdaptiveResolution />
       </Canvas>
       {part ? null : (
         <span className={s.viewerLoading}>

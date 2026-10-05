@@ -8,8 +8,8 @@
     "node": ">=20.9"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "npm run validate:curriculum && next build",
+    "dev": "npm run meshes && next dev",
+    "build": "npm run validate:curriculum && npm run meshes && next build",
     "vercel-build": "tsx scripts/deploy-migrate.ts && npm run build",
     "start": "next start",
     "lint": "eslint .",
@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "validate:curriculum": "tsx scripts/validate-curriculum.ts",
     "audit:drawings": "tsx scripts/audit-drawings.ts",
+    "meshes": "tsx scripts/build-meshes.ts",
     "curriculum:matrix": "tsx scripts/curriculum-matrix.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",

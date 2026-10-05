@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test('the landing page names the curriculum and offers sign-up', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn Onshape by building 150');
-  await expect(page.getByRole('link', { name: /create a free account/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learning Computer-Aided Design');
+  await expect(page.getByText('A mechanical CAD curriculum for Onshape')).toBeVisible();
+  await expect(page.getByRole('link', { name: /create a free account/i }).first()).toBeVisible();
 });
 
 test('the public curriculum lists every level', async ({ page }) => {

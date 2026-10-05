@@ -40,3 +40,6 @@ legacy/
 
 # notes for the next Claude session
 HANDOFF.md
+
+# ready-made part meshes, made by scripts/build-meshes.ts on every build
+/public/models/

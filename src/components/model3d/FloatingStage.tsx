@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import * as THREE from 'three';
 import type { ModelSpec } from '@/lib/model3d/spec';
 import { usePalette, type Palette } from '../workspace/palette';
+import { AdaptiveResolution } from './AdaptiveResolution';
 import { disposeLines, edgeLines, sharedBodyMaterial, useParts, type Part as BuiltPart } from './part';
 import s from './model3d.module.css';
 
@@ -199,6 +200,7 @@ export default function FloatingStage({ items, interactive = true, tall = false,
           touch={touch}
           wrap={wrap}
         />
+        <AdaptiveResolution />
       </Canvas>
       {
         <div className={s.labels}>
