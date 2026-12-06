@@ -26,7 +26,8 @@ export default function PrivacyPage() {
         <ul>
           <li>CADEMY is an independent learning site, not affiliated with Onshape or PTC.</li>
           <li>
-            It is run by <strong>{owner}</strong>, who is responsible for your data and can be reached at <a href={`mailto:${email}`}>{email}</a>.
+            It is run by <strong>{owner}</strong>, who is responsible for your data and can be reached {email ? 'at ' : 'through '}
+            {email ? <a href={`mailto:${email}`}>{email}</a> : <Link href="/report">Report a problem</Link>}.
           </li>
         </ul>
       </section>
@@ -41,7 +42,8 @@ export default function PrivacyPage() {
             <strong>Sign-in sessions:</strong> a random session token, when it was created and when it expires. We do not store your IP address or browser details with it.
           </li>
           <li>
-            <strong>Settings:</strong> display name, units, typical session length, which items you want on your dashboard, and whether you have finished setup and been offered the tutorial (so it is offered only once).
+            <strong>Settings:</strong> display name, units, typical session length, which items you want on your dashboard, and whether you have finished setup and been offered the tutorial (so it is
+            offered only once).
           </li>
           <li>
             <strong>Learning records:</strong> the projects you start and complete, steps and checklist items you tick, measurements you enter, hints and solutions you open, quiz and placement
@@ -84,16 +86,16 @@ export default function PrivacyPage() {
         <ul>
           <li>You, when signed in.</li>
           <li>
-            The site administrator can see a list of accounts with each email address, name, join date, last sign-in, number of sign-ins, number of projects completed and whether setup was
-            finished. The administrator also reads problem reports you send, with your email so they can follow up, but does not see your notes, answers or portfolio through the site.
+            The site administrator can see a list of accounts with each email address, name, join date, last sign-in, number of sign-ins, number of projects completed and whether setup was finished.
+            The administrator also reads problem reports you send, with your email so they can follow up, but does not see your notes, answers or portfolio through the site.
           </li>
           <li>
-            The administrator also sees site-wide totals worked out from everyone&apos;s activity, such as sign-ups and active learners per day, projects started and completed, average quiz
-            scores and placement results by level. These are counts and averages; they do not name anyone.
+            The administrator also sees site-wide totals worked out from everyone&apos;s activity, such as sign-ups and active learners per day, projects started and completed, average quiz scores and
+            placement results by level. These are counts and averages; they do not name anyone.
           </li>
           <li>
-            The companies that host the site and its database store the data on our behalf, and, if password reset by email is switched on, an email delivery service receives your address to
-            send the reset code. They may not use it for anything else.
+            The companies that host the site and its database store the data on our behalf, and, if password reset by email is switched on, an email delivery service receives your address to send the
+            reset code. They may not use it for anything else.
           </li>
           <li>Anyone else only if the law requires it.</li>
         </ul>
@@ -113,8 +115,8 @@ export default function PrivacyPage() {
         <h2>Your choices and rights</h2>
         <ul>
           <li>
-            <strong>Get a copy:</strong> Settings → Your data → Download my data. It is a JSON file of your account, settings, learning records, activity, notes, bookmarks and portfolio
-            entries; screenshots are listed by caption and id, and you can save the images themselves from your portfolio.
+            <strong>Get a copy:</strong> Settings → Your data → Download my data. It is a JSON file of your account, settings, learning records, activity, notes, bookmarks and portfolio entries;
+            screenshots are listed by caption and id, and you can save the images themselves from your portfolio.
           </li>
           <li>
             <strong>Correct it:</strong> change your name, units and preferences in Settings.
@@ -123,8 +125,8 @@ export default function PrivacyPage() {
             <strong>Delete it:</strong> Settings → Delete account. It takes effect immediately and cannot be undone.
           </li>
           <li>
-            For anything else, such as objecting to a use of your data, contact {owner} at <a href={`mailto:${email}`}>{email}</a>. Depending on where you live, you can
-            also complain to your data protection authority.
+            For anything else, such as objecting to a use of your data, contact {owner} {email ? 'at ' : 'through '}
+            {email ? <a href={`mailto:${email}`}>{email}</a> : <Link href="/report">Report a problem</Link>}. Depending on where you live, you can also complain to your data protection authority.
           </li>
         </ul>
       </section>

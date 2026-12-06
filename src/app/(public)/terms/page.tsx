@@ -15,7 +15,8 @@ export default function TermsPage() {
         <h1>Terms of Service</h1>
         <p className={s.meta}>Last updated {LEGAL_UPDATED}</p>
         <p className={s.summary}>
-          CADEMY is a free site for learning mechanical CAD in Onshape, run by {owner}. By creating an account you agree to these terms. Please also read the <Link href="/privacy">Privacy Policy</Link>.
+          CADEMY is a free site for learning mechanical CAD in Onshape, run by {owner}. By creating an account you agree to these terms. Please also read the{' '}
+          <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </header>
 
@@ -89,7 +90,7 @@ export default function TermsPage() {
           <li>If these terms change, the date at the top changes.</li>
           <li>Material changes are announced on the site before they apply.</li>
           <li>
-            Questions: {owner}, <a href={`mailto:${email}`}>{email}</a>.
+            Questions: {owner}, {email ? <a href={`mailto:${email}`}>{email}</a> : <Link href="/report">Report a problem</Link>}.
           </li>
         </ul>
       </section>

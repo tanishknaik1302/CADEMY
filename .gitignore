@@ -38,7 +38,7 @@ Thumbs.db
 # the original single-page prototype, kept on disk for reference only
 legacy/
 
-# notes for the next Claude session
+# local working notes
 HANDOFF.md
 
 # ready-made part meshes, made by scripts/build-meshes.ts on every build

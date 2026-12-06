@@ -64,7 +64,7 @@ Production deployments on Vercel also apply new migrations themselves before bui
    | `DATABASE_URL` | the **pooled** connection string |
    | `BETTER_AUTH_SECRET` | your generated secret |
    | `BETTER_AUTH_URL` | the production URL, e.g. `https://your-app.vercel.app` |
-   | `CONTACT_EMAIL` | the address shown in the Privacy Policy and Terms for questions and data requests |
+   | `CONTACT_EMAIL`, `SITE_OWNER` | the address and name shown in the Privacy Policy and Terms for questions and data requests (without an address, those pages point to Report a problem) |
    | `ADMIN_EMAILS` | your email (for example your Gmail), to get the admin area and its accounts list |
    | `SMTP_USER`, `SMTP_PASS` | optional, for password reset through Gmail: the Gmail address and a Google App password (needs 2-step verification) |
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, for password reset through Resend instead (needs a verified domain) |
